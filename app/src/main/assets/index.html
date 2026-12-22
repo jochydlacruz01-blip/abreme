@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;padding:14px;font:16px sans-serif;background:#eef3f1;color:#12261f}
+header{background:#0d4f3c;color:#fff;padding:16px;border-radius:14px}
+#disp{font-size:34px;font-weight:700}
+h2{font-size:18px;margin:22px 0 8px}
+input,select,button,textarea{font:inherit;width:100%;box-sizing:border-box;padding:11px;margin:4px 0;border:1px solid #9db5ac;border-radius:8px;background:#fff;color:inherit}
+button{background:#0d4f3c;color:#fff;border:0}
+.f{display:flex;gap:8px;align-items:center}
+.i{background:#fff;padding:10px;border-bottom:1px solid #dde6e2;display:flex;justify-content:space-between;gap:8px}
+.i button{width:auto;padding:6px 10px;margin:0 0 0 4px}
+progress{width:100%;accent-color:#0d4f3c}
+.mal{color:#b3261e;font-weight:700}
+</style></head><body>
+<header><input type="month" id="mes"><div>Disponible</div><div id="disp"></div><div id="det"></div></header>
+<h2 id="tit">Nuevo movimiento</h2>
+<select id="tipo"><option value="g">Gasto</option><option value="i">Ingreso</option></select>
+<select id="cat"></select>
+<input id="monto" inputmode="decimal" placeholder="Monto en RD$">
+<input type="date" id="fecha">
+<input id="nota" placeholder="Nota (opcional)">
+<button id="guardar">Guardar</button>
+<label class="f"><input type="checkbox" id="fijo" style="width:auto"> Repetir cada mes (gasto o ingreso fijo)</label>
+<h2>Gastos por categoría y presupuesto</h2><div id="cats"></div>
+<div class="f"><select id="pcat"></select><input id="pmonto" inputmode="decimal" placeholder="Límite mensual"></div>
+<button id="pbtn">Guardar límite (vacío = quitar)</button>
+<h2>Fijos mensuales</h2><div id="fijos"></div><button id="aplicar">Registrar los fijos de este mes</button>
+<h2>Movimientos</h2><input id="buscar" placeholder="Buscar"><div id="lista"></div>
+<h2>Reportes y respaldo</h2>
+<button id="csv">Compartir mes (CSV para Excel)</button>
+<button id="resp">Compartir respaldo completo</button>
+<textarea id="txt" rows="3" placeholder="Pega aquí un respaldo para restaurarlo"></textarea>
+<button id="rest">Restaurar respaldo</button>
+<script src="calc.js"></script><script src="app.js"></script>
+</body></html>
