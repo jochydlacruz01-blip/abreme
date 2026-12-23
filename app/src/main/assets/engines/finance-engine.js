@@ -81,6 +81,36 @@ function addRecurrence(state,recurrence){
  if(s.recurrences.some(x=>x.id===row.id))fail('Regla recurrente duplicada');
  s.recurrences.push(row);validateState(s);return s;
 }
+function renameAccount(state,accountId,name,auditId,dateValue){
+ const s=clone(state),account=s.accounts.find(a=>a.id===accountId);
+ if(!account)fail('Cuenta inexistente');
+ if(typeof name!=='string'||!name.trim()||!id(auditId)||s.audit.some(a=>a.id===auditId)||!date(dateValue))fail('Nombre o auditoría de cuenta inválidos');
+ account.name=name.trim();s.audit.push({id:auditId,action:'account.renamed',entityId:accountId,date:dateValue});validateState(s);return s;
+}
+function updateDebtPrincipal(state,debtId,principal,auditId,dateValue){
+ const s=clone(state),debt=s.debts.find(d=>d.id===debtId);
+ if(!debt)fail('Deuda inexistente');money(principal);
+ if(!principal||principal<debt.paid||!id(auditId)||s.audit.some(a=>a.id===auditId)||!date(dateValue))fail('Principal inválido o inferior a lo ya pagado');
+ debt.principal=principal;s.audit.push({id:auditId,action:'debt.principal.updated',entityId:debtId,amount:principal,date:dateValue});validateState(s);return s;
+}
+function updateGoalTarget(state,goalId,target,auditId,dateValue){
+ const s=clone(state),goal=s.goals.find(g=>g.id===goalId);
+ if(!goal)fail('Meta inexistente');money(target);
+ if(!target||target<goal.saved||!id(auditId)||s.audit.some(a=>a.id===auditId)||!date(dateValue))fail('Objetivo inválido o inferior a lo ahorrado');
+ goal.target=target;s.audit.push({id:auditId,action:'goal.target.updated',entityId:goalId,amount:target,date:dateValue});validateState(s);return s;
+}
+function removeBudget(state,category,month,auditId,dateValue){
+ const s=clone(state),index=s.budgets.findIndex(b=>b.category===category&&b.month===month);
+ if(index<0)fail('Presupuesto inexistente');
+ if(!id(auditId)||s.audit.some(a=>a.id===auditId)||!date(dateValue))fail('Auditoría de presupuesto inválida');
+ s.budgets.splice(index,1);s.audit.push({id:auditId,action:'budget.removed',entityId:category+'@'+month,date:dateValue});validateState(s);return s;
+}
+function removeRecurrence(state,recurrenceId,auditId,dateValue){
+ const s=clone(state),index=s.recurrences.findIndex(r=>r.id===recurrenceId);
+ if(index<0)fail('Regla recurrente inexistente');
+ if(!id(auditId)||s.audit.some(a=>a.id===auditId)||!date(dateValue))fail('Auditoría de regla recurrente inválida');
+ s.recurrences.splice(index,1);s.audit.push({id:auditId,action:'recurrence.removed',entityId:recurrenceId,date:dateValue});validateState(s);return s;
+}
 function addDebtPayment(state,debtId,amount,txId,dateValue){const s=clone(state),d=s.debts.find(x=>x.id===debtId);if(!d)fail('Deuda inexistente');money(amount);if(!id(txId)||s.audit.some(a=>a.id==='audit-'+txId)||!date(dateValue)||!amount||safeAdd(d.paid,amount)>d.principal)fail('Pago inválido o supera saldo pendiente');d.paid+=amount;s.audit.push({id:'audit-'+txId,action:'debt.payment',entityId:debtId,amount,date:dateValue});validateState(s);return s;}
 function payDebtFromAccount(state,debtId,accountId,amount,txId,dateValue,category='Pago de deuda'){
  const current=state.debts.find(x=>x.id===debtId);if(!current)fail('Deuda inexistente');
@@ -106,6 +136,6 @@ function reconcile(s,statement){const b=accountBalances(s);const account=s.accou
 function monthlyReport(s,month,currency){validateState(s);if(!validMonth(month)||typeof currency!=='string'||!/^[A-Z]{3}$/.test(currency))fail('Mes o moneda inválidos');const ids=new Set(s.accounts.filter(a=>a.currency===currency).map(a=>a.id));let income=0,expense=0;for(const t of s.transactions){if(!ids.has(t.accountId)||t.date.slice(0,7)!==month)continue;if(t.type==='income')income=safeAdd(income,t.amount);if(t.type==='expense')expense=safeAdd(expense,t.amount);}return {month,currency,income,expense,net:safeAdd(income,-expense)};}
 function exportBackup(s){validateState(s);return JSON.stringify({app:'MiSueldo',schema:SCHEMA,data:s});}
 function importBackup(raw){const x=typeof raw==='string'?JSON.parse(raw):raw;if(!x||x.app!=='MiSueldo'||x.schema!==SCHEMA)fail('Respaldo incompatible');validateState(x.data);return clone(x.data);}
-const api={SCHEMA,createState,validateState,addAccount,postTransaction,reverseTransaction,accountBalances,totalByCurrency,createDebt,createGoal,setBudget,addRecurrence,addDebtPayment,payDebtFromAccount,contribute,contributeFromAccount,budgetStatus,generateRecurring,reconcile,monthlyReport,exportBackup,importBackup};
+const api={SCHEMA,createState,validateState,addAccount,renameAccount,postTransaction,reverseTransaction,accountBalances,totalByCurrency,createDebt,createGoal,updateDebtPrincipal,updateGoalTarget,setBudget,removeBudget,addRecurrence,removeRecurrence,addDebtPayment,payDebtFromAccount,contribute,contributeFromAccount,budgetStatus,generateRecurring,reconcile,monthlyReport,exportBackup,importBackup};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;root.MiSueldoFinance=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
