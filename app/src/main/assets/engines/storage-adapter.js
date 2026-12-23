@@ -2,6 +2,8 @@
 (function(root){
 'use strict';
 const fail=m=>{throw new Error(m)};
+const validDate=s=>{if(typeof s!=='string'||!/^\\d{4}-\\d{2}-\\d{2}$/.test(s))return false;const d=new Date(s+'T00:00:00Z');return !Number.isNaN(d.valueOf())&&d.toISOString().slice(0,10)===s;};
+const validMonth=s=>{if(typeof s!=='string'||!/^\\d{4}-\\d{2}$/.test(s))return false;const [y,m]=s.split('-').map(Number);return y>=1&&m>=1&&m<=12;};
 function migrateLegacyDatabase(legacy,options={}){
  const E=root.MiSueldoFinance;
  if(!E)fail('Motor financiero no disponible');
@@ -9,23 +11,23 @@ function migrateLegacyDatabase(legacy,options={}){
  const currency=options.currency||'DOP';
  if(!/^[A-Z]{3}$/.test(currency))fail('Moneda inválida');
  const s=E.createState();
- s.accounts.push({id:'legacy-cash',name:'Efectivo',currency,openingBalance:0,createdAt:options.migrationDate||(legacy.movs[0]&&legacy.movs[0].fecha)||(legacy.fijos[0]&&legacy.fijos[0].desde+'-01')||'1970-01-01'});
+ const createdAt=options.migrationDate||(legacy.movs[0]&&legacy.movs[0].fecha)||(legacy.fijos[0]&&validMonth(legacy.fijos[0].desde)?legacy.fijos[0].desde+'-01':'1970-01-01');
+ if(!validDate(createdAt))fail('Fecha de migración inválida');
+ s.accounts.push({id:'legacy-cash',name:'Efectivo',currency,openingBalance:0,createdAt});
  const fixedById=new Map();
  for(const f of legacy.fijos){
-  if(!f||typeof f.id!=='string'||fixedById.has(f.id)||!['i','g'].includes(f.tipo)||!Number.isSafeInteger(f.monto)||f.monto<=0||typeof f.cat!=='string'||!f.cat.trim()||!Number.isInteger(f.dia)||f.dia<1||f.dia>31||typeof f.desde!=='string'||!/^\d{4}-\d{2}$/.test(f.desde))fail('Movimiento fijo heredado inválido');
+  if(!f||typeof f.id!=='string'||!f.id||fixedById.has(f.id)||!['i','g'].includes(f.tipo)||!Number.isSafeInteger(f.monto)||f.monto<=0||typeof f.cat!=='string'||!f.cat.trim()||!Number.isInteger(f.dia)||f.dia<1||f.dia>31||!validMonth(f.desde)||(f.nota!==undefined&&typeof f.nota!=='string'))fail('Movimiento fijo heredado inválido');
   fixedById.set(f.id,f);
   s.recurrences.push({id:'legacy-fixed-'+f.id,type:f.tipo==='i'?'income':'expense',accountId:'legacy-cash',category:f.cat,amount:f.monto,day:f.dia,startDate:f.desde+'-01',name:f.nota||''});
  }
  const seen=new Set();
  for(const m of legacy.movs){
-  if(!m||typeof m.id!=='string'||!m.id||seen.has(m.id)||!['i','g'].includes(m.tipo)||!Number.isSafeInteger(m.monto)||m.monto<=0||typeof m.cat!=='string'||!m.cat.trim()||typeof m.fecha!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(m.fecha))fail('Movimiento heredado inválido');
+  if(!m||typeof m.id!=='string'||!m.id||seen.has(m.id)||!['i','g'].includes(m.tipo)||!Number.isSafeInteger(m.monto)||m.monto<=0||typeof m.cat!=='string'||!m.cat.trim()||!validDate(m.fecha)||(m.nota!==undefined&&typeof m.nota!=='string')||(m.fid!==undefined&&m.fid!==null&&(typeof m.fid!=='string'||!fixedById.has(m.fid))))fail('Movimiento heredado inválido');
   seen.add(m.id);
-  if(m.fid&&!fixedById.has(m.fid))fail('Movimiento vinculado a un fijo inexistente');
-  const row={id:'legacy-mov-'+m.id,type:m.tipo==='i'?'income':'expense',accountId:'legacy-cash',category:m.cat,amount:m.monto,date:m.fecha,note:typeof m.nota==='string'?m.nota:'',legacyId:m.id};
+  const row={id:'legacy-mov-'+m.id,type:m.tipo==='i'?'income':'expense',accountId:'legacy-cash',category:m.cat,amount:m.monto,date:m.fecha,note:m.nota||'',legacyId:m.id};
   if(m.fid)row.recurrenceKey='legacy-fixed-'+m.fid+'@'+m.fecha.slice(0,7);
   s.transactions.push(row);
  }
- // Los presupuestos heredados no tienen período asociado; se conservan intactos en legacyPreserved.
  E.validateState(s);
  return {app:'MiSueldo',storageSchema:1,migratedFrom:'legacy-db-v1',data:s,legacyPreserved:{pres:JSON.parse(JSON.stringify(legacy.pres))}};
 }
@@ -39,13 +41,11 @@ function loadOrMigrate(storage,legacy,options={}){
   root.MiSueldoFinance.validateState(envelope.data);
   return {state:envelope.data,migrated:false};
  }
- const envelope=migrateLegacyDatabase(legacy,options);
- const serialized=JSON.stringify(envelope);
+ const envelope=migrateLegacyDatabase(legacy,options),serialized=JSON.stringify(envelope);
  storage.setItem(STORAGE_KEY,serialized);
  const verified=storage.getItem(STORAGE_KEY);
  if(verified!==serialized)fail('No se pudo verificar la escritura de la migración');
- const parsed=JSON.parse(verified);
- root.MiSueldoFinance.validateState(parsed.data);
+ const parsed=JSON.parse(verified);root.MiSueldoFinance.validateState(parsed.data);
  return {state:parsed.data,migrated:true,legacyPreserved:parsed.legacyPreserved};
 }
 function exportStorageBackup(envelope){
