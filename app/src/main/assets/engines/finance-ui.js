@@ -17,7 +17,7 @@ function refresh(){
   const s=W.getState(localStorage),v=W.balances(localStorage);
   const query=$('finance-tx-search').value.trim().toLowerCase(),selectedMonth=$('finance-tx-month').value||month();
   $('finance-transactions').innerHTML=s.transactions.filter(t=>t.date.startsWith(selectedMonth)&&[t.category,t.note,t.type].join(' ').toLowerCase().includes(query)).sort((a,b)=>b.date.localeCompare(a.date)).map(t=>'<div class=\"i\">'+esc(t.date)+' · '+esc(t.type)+' · '+esc(t.category||t.type)+' · '+money(t.amount)+' · '+esc(t.note||'')+'</div>').join('')||'Sin movimientos en este periodo.';
-  $('finance-accounts').innerHTML=v.accounts.map(a=>'<div class="i">'+esc(a.name)+' · '+a.currency+' · <b>'+money(v.balances[a.id])+'</b></div>').join('')||'Sin cuentas.';
+  $('finance-accounts').innerHTML=v.accounts.map(a=>{const card=a.kind==='credit_card'?W.creditCardStatus(localStorage,a.id):null;return '<div class="i">'+esc(a.name)+' · '+a.currency+' · <b>'+money(v.balances[a.id])+'</b>'+(card?' · Deuda '+money(card.owed)+' · Disponible '+money(card.available)+' / '+money(card.creditLimit)+' · Utilización '+(card.utilizationBps/100).toFixed(2)+'% · Cierre día '+card.statementClosingDay+' · Pago día '+card.paymentDueDay:'')+'</div>';}).join('')||'Sin cuentas.';
   document.querySelectorAll('[data-account-options]').forEach(el=>{const old=el.value;el.innerHTML=v.accounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+' ('+a.currency+')</option>').join('');if(v.accounts.some(a=>a.id===old))el.value=old;});
   document.querySelectorAll('[data-debt-options]').forEach(el=>{const old=el.value;el.innerHTML=s.debts.map(d=>'<option value=\"'+esc(d.id)+'\">'+esc(d.name)+' · Pendiente '+money(d.principal-d.paid)+'</option>').join('');if(s.debts.some(d=>d.id===old))el.value=old;});
   document.querySelectorAll('[data-rule-options]').forEach(el=>{const old=el.value;el.innerHTML=s.recurrences.map(r=>'<option value=\"'+esc(r.id)+'\">'+esc(r.name||r.category)+' · '+r.type+'</option>').join('');if(s.recurrences.some(r=>r.id===old))el.value=old;});
@@ -37,7 +37,7 @@ function date(form){return field(form,'date')||today();}
 function submit(form){
  const action=form.dataset.financeAction, f=n=>field(form,n), id=newId();let result;
  switch(action){
- case 'account':result=W.addAccount(localStorage,{id,name:f('name'),currency:f('currency').toUpperCase(),openingBalance:f('opening')?cents(f('opening')):0,createdAt:date(form)});break;
+ case 'account':{const kind=f('kind')||'cash',row={id,name:f('name'),currency:f('currency').toUpperCase(),openingBalance:f('opening')?cents(f('opening')):0,createdAt:date(form),kind};if(kind==='credit_card'){row.creditLimit=cents(f('creditLimit'));row.statementClosingDay=Number(f('statementClosingDay'));row.paymentDueDay=Number(f('paymentDueDay'));}result=W.addAccount(localStorage,row);break;}
  case 'rename-account':result=W.renameAccount(localStorage,account(form),f('name'),'audit-'+id,date(form));break;
  case 'transaction':result=W.postTransaction(localStorage,{id,type:f('type'),accountId:account(form),category:f('category'),amount:cents(f('amount')),date:date(form),note:f('note')});break;
  case 'transfer':result=W.postTransaction(localStorage,{id,type:'transfer',accountId:account(form,'fromAccountId'),toAccountId:account(form,'toAccountId'),amount:cents(f('amount')),date:date(form),note:f('note')});break;
