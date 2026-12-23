@@ -57,7 +57,7 @@ test('no sobrescribe un almacenamiento financiero existente dañado',()=>{
 });
 test('si falla la escritura no se altera la base heredada',()=>{
  const old=legacy(),before=JSON.stringify(old);
- const storage={getItem:()=>null,setItem:()=>{throw new Error('quota')}};
+ const storage={getItem:()=>null,setItem:()=>{throw new Error('quota')},removeItem:()=>{}};
  assert.throws(()=>A.loadOrMigrate(storage,old));
  assert.equal(JSON.stringify(old),before);
 });
@@ -102,7 +102,7 @@ test('rechaza límites de presupuestos heredados inválidos antes de migrar',()=
 
 test('la vista previa de migración no escribe ni modifica la base heredada',()=>{
  const old=legacy(),before=JSON.stringify(old),values=new Map([['db',before]]);
- const storage={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,v)};
+ const storage={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
  const preview=A.previewLegacyMigration(old,{currency:'DOP'});
  assert.deepEqual(preview.summary,{accounts:1,transactions:3,recurrences:1,preservedBudgets:1,currency:'DOP'});
  assert.equal(values.size,1);
@@ -204,6 +204,19 @@ test('restauración informa fallo crítico cuando no puede limpiar una escritura
  const raw=A.exportStorageBackup(A.migrateLegacyDatabase(legacy(),{currency:'DOP'}));
  assert.throws(()=>A.restoreStorageBackup(storage,raw),/no pudo limpiarse/);
  assert.equal(values.has(A.STORAGE_KEY),true);
+});
+test('migración confirmada elimina la escritura parcial cuando falla su verificación',()=>{
+ const values=new Map();let writes=0;
+ const storage={getItem:k=>values.get(k)||null,setItem:(k,v)=>{writes++;values.set(k,v.slice(0,12));},removeItem:k=>values.delete(k)};
+ const preview=A.previewLegacyMigration(legacy(),{currency:'DOP'});
+ assert.throws(()=>A.commitPreparedMigration(storage,preview.envelope),/verificar/);
+ assert.equal(values.has(A.STORAGE_KEY),false);
+});
+test('migración confirmada exige capacidad de rollback antes de escribir',()=>{
+ const values=new Map(),storage={getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v)};
+ const preview=A.previewLegacyMigration(legacy(),{currency:'DOP'});
+ assert.throws(()=>A.commitPreparedMigration(storage,preview.envelope),/rollback seguro/);
+ assert.equal(values.has(A.STORAGE_KEY),false);
 });
 test('la fecha de apertura migrada usa el movimiento histórico más antiguo aunque el arreglo no esté ordenado',()=>{
  const data={movs:[{id:'later',tipo:'i',cat:'Trabajo',monto:100,fecha:'2026-03-10'},{id:'earlier',tipo:'g',cat:'Comida',monto:50,fecha:'2026-01-05'}],fijos:[],pres:{}};
