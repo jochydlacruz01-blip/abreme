@@ -35,7 +35,7 @@ test('workspace no persiste operaciones inválidas y conserva el estado anterior
 });
 test('workspace restaura estado anterior si falla la verificación de escritura',()=>{
  const {storage}=activated(),before=storage.map.get(A.STORAGE_KEY);
- const broken={getItem:k=>storage.getItem(k),setItem:(k,v)=>storage.setItem(k,v+'x'),removeItem:k=>storage.removeItem(k)};
+ let writes=0;const broken={getItem:k=>storage.getItem(k),setItem:(k,v)=>{writes++;storage.setItem(k,writes===1?v+'x':v);},removeItem:k=>storage.removeItem(k)};
  assert.throws(()=>W.adjustBalance(broken,'legacy-cash',90000,'rollback-adjust','2026-04-06','Prueba'));
  assert.equal(storage.map.get(A.STORAGE_KEY),before);
 });
