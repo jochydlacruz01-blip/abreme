@@ -192,6 +192,20 @@ test('ajuste de saldo registra diferencia como movimiento y no muta el estado pr
  assert.throws(()=>E.adjustAccountBalance(adjusted,'cash',100,'adjust-4','2026-02-30','Fecha inválida'));
  assert.throws(()=>E.adjustAccountBalance(adjusted,'cash',100,'adjust-1','2026-04-03','Duplicado'));
 });
+test('ajuste de saldo de tarjeta interpreta el objetivo como deuda positiva sin crear ingresos operativos',()=>{
+ let s=E.createState();
+ s=E.addAccount(s,{id:'adjust-card',name:'Tarjeta',currency:'DOP',openingBalance:0,createdAt:'2026-04-01',kind:'credit_card',creditLimit:50000,statementClosingDay:25,paymentDueDay:10});
+ s=E.postTransaction(s,{id:'adjust-card-buy',type:'expense',accountId:'adjust-card',category:'Compras',amount:25000,date:'2026-04-02'});
+ const reduced=E.adjustAccountBalance(s,'adjust-card',15000,'adjust-card-credit','2026-04-03','Saldo verificado del emisor');
+ assert.equal(E.accountBalances(reduced)['adjust-card'],-15000);
+ assert.equal(reduced.transactions.at(-1).type,'income');
+ assert.equal(E.monthlyReport(reduced,'2026-04','DOP').income,0);
+ const increased=E.adjustAccountBalance(reduced,'adjust-card',18000,'adjust-card-debit','2026-04-04','Corrección de saldo pendiente');
+ assert.equal(E.accountBalances(increased)['adjust-card'],-18000);
+ assert.equal(increased.transactions.at(-1).type,'expense');
+ assert.equal(E.monthlyReport(increased,'2026-04','DOP').expense,25000);
+ assert.throws(()=>E.adjustAccountBalance(increased,'adjust-card',18000,'adjust-card-same','2026-04-05','Sin diferencia'),/ya coincide/);
+});
 test('conciliación calcula saldo a fecha de corte y registra discrepancia sin alterar movimientos',()=>{
  let s=base();
  s=E.postTransaction(s,{id:'rec-income',type:'income',accountId:'bank',category:'Nómina',amount:7000,date:'2026-04-01'});
