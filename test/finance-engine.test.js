@@ -479,3 +479,52 @@ test('estado de cuenta ajusta cortes de día 31 en febrero y vencimiento al mes 
  assert.throws(()=>E.creditCardStatement(s,'missing-card','2026-02'),/inexistente/);
  assert.throws(()=>E.creditCardStatement(s,'card-feb','2026-13'),/Mes de corte/);
 });
+
+
+test('reversión de transferencia exige que el importe completo siga disponible en destino',()=>{
+ let s=E.createState();
+ s=E.addAccount(s,{id:'source',name:'Origen',currency:'DOP',openingBalance:50000,createdAt:'2026-01-01'});
+ s=E.addAccount(s,{id:'destination',name:'Destino',currency:'DOP',openingBalance:0,createdAt:'2026-01-01'});
+ const transfer=E.postTransaction(s,{id:'transfer-reversible',type:'transfer',accountId:'source',toAccountId:'destination',amount:20000,date:'2026-04-01'});
+ const reversed=E.reverseTransaction(transfer,'transfer-reversible','transfer-reversal-ok','2026-04-02');
+ assert.equal(E.accountBalances(reversed).source,50000);
+ assert.equal(E.accountBalances(reversed).destination,0);
+ assert.equal(reversed.transactions.at(-1).reversalOf,'transfer-reversible');
+ const partiallySpent=E.postTransaction(transfer,{id:'destination-spend-partial',type:'expense',accountId:'destination',category:'Compra',amount:5000,date:'2026-04-02'});
+ const before=structuredClone(partiallySpent);
+ assert.throws(()=>E.reverseTransaction(partiallySpent,'transfer-reversible','transfer-reversal-partial','2026-04-03'),/Fondos insuficientes/);
+ assert.deepEqual(partiallySpent,before);
+ const fullySpent=E.postTransaction(transfer,{id:'destination-spend-full',type:'expense',accountId:'destination',category:'Compra',amount:20000,date:'2026-04-02'});
+ assert.throws(()=>E.reverseTransaction(fullySpent,'transfer-reversible','transfer-reversal-full','2026-04-03'),/Fondos insuficientes/);
+ assert.equal(E.accountBalances(fullySpent).destination,0);
+});
+
+test('reversión de conversión exige el importe recibido íntegro y conserva tasa e importes',()=>{
+ let s=E.createState();
+ s=E.addAccount(s,{id:'dop',name:'DOP',currency:'DOP',openingBalance:50000,createdAt:'2026-01-01'});
+ s=E.addAccount(s,{id:'usd',name:'USD',currency:'USD',openingBalance:0,createdAt:'2026-01-01'});
+ const fx=E.postCurrencyExchange(s,{id:'fx-reversible',fromAccountId:'dop',toAccountId:'usd',fromAmount:10000,toAmount:580,rateNumerator:29,rateDenominator:500,date:'2026-04-01'});
+ const reversed=E.reverseTransaction(fx,'fx-reversible','fx-reversal-ok','2026-04-02');
+ assert.equal(E.accountBalances(reversed).dop,50000);
+ assert.equal(E.accountBalances(reversed).usd,0);
+ assert.equal(reversed.transactions.at(-1).amount,580);
+ assert.equal(reversed.transactions.at(-1).toAmount,10000);
+ assert.equal(reversed.transactions.at(-1).rateNumerator,'500');
+ assert.equal(reversed.transactions.at(-1).rateDenominator,'29');
+ const spent=E.postTransaction(fx,{id:'usd-spent',type:'expense',accountId:'usd',category:'Compra',amount:100,date:'2026-04-02'});
+ assert.throws(()=>E.reverseTransaction(spent,'fx-reversible','fx-reversal-spent','2026-04-03'),/Fondos insuficientes/);
+ assert.equal(E.accountBalances(spent).usd,480);
+});
+
+test('revertir un pago de tarjeta respeta el límite de crédito al devolver la deuda',()=>{
+ let s=E.createState();
+ s=E.addAccount(s,{id:'cash-pay',name:'Efectivo',currency:'DOP',openingBalance:20000,createdAt:'2026-01-01'});
+ s=E.addAccount(s,{id:'card-pay',name:'Tarjeta',currency:'DOP',openingBalance:0,createdAt:'2026-01-01',kind:'credit_card',creditLimit:10000,statementClosingDay:25,paymentDueDay:10});
+ s=E.postTransaction(s,{id:'card-purchase-reversal-test',type:'expense',accountId:'card-pay',category:'Compras',amount:8000,date:'2026-04-01'});
+ s=E.postTransaction(s,{id:'card-payment-reversal-test',type:'transfer',accountId:'cash-pay',toAccountId:'card-pay',amount:5000,date:'2026-04-02'});
+ assert.equal(E.accountBalances(s)['card-pay'],-3000);
+ const reversed=E.reverseTransaction(s,'card-payment-reversal-test','card-payment-reversal-entry','2026-04-03');
+ assert.equal(E.accountBalances(reversed)['card-pay'],-8000);
+ assert.equal(E.creditCardStatus(reversed,'card-pay').available,2000);
+ assert.throws(()=>E.reverseTransaction(s,'card-payment-reversal-test','card-payment-reversal-entry-2','2026-04-03'),/ya fue revertido/);
+});
