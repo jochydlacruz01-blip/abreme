@@ -62,8 +62,7 @@ $('resp').onclick=()=>compartir(JSON.stringify(db));
 $('rest').onclick=()=>{
   try{
     const n=JSON.parse($('txt').value);
-    const ok=m=>Number.isSafeInteger(m.monto)&&m.monto>0&&CATS[m.tipo]&&CATS[m.tipo].includes(m.cat);
-    if(!n.movs.every(m=>ok(m)&&/^\d{4}-\d\d-\d\d$/.test(m.fecha)&&/^\w+$/.test(m.id))||!n.fijos.every(f=>ok(f)&&/^\w+$/.test(f.id)&&Number.isInteger(f.dia))||!n.pres)throw 0;
+    if(!validarRespaldoHeredado(n,CATS))throw 0;
     if(confirm('Esto reemplaza tus datos actuales. ¿Continuar?')){db=n;$('txt').value='';limpiar();salvar()}
   }catch(e){alert('Respaldo no válido')}
 };
