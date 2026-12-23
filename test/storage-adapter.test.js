@@ -62,6 +62,13 @@ test('si falla la escritura no se altera la base heredada',()=>{
  assert.equal(JSON.stringify(old),before);
 });
 
+test('la migración automática elimina una escritura parcial si la verificación falla',()=>{
+ const values=new Map(),old=legacy();
+ const storage={getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v.slice(0,20)),removeItem:k=>values.delete(k)};
+ assert.throws(()=>A.loadOrMigrate(storage,old,{currency:'DOP'}),/verificar/);
+ assert.equal(values.has(A.STORAGE_KEY),false);
+ assert.deepEqual(old,legacy());
+});
 test('respaldo completo conserva los presupuestos heredados',()=>{
  const envelope=A.migrateLegacyDatabase(legacy(),{currency:'DOP'});
  const raw=A.exportStorageBackup(envelope);
