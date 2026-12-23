@@ -180,3 +180,10 @@ test('recuperación restaura el respaldo anterior si falla la verificación de e
  assert.throws(()=>A.replaceStorageBackup(storage,replacement,current),/verificar/);
  assert.equal(values.get(A.STORAGE_KEY),current);
 });
+
+
+test('la fecha de apertura migrada usa el movimiento histórico más antiguo aunque el arreglo no esté ordenado',()=>{
+ const data={movs:[{id:'later',tipo:'i',cat:'Trabajo',monto:100,fecha:'2026-03-10'},{id:'earlier',tipo:'g',cat:'Comida',monto:50,fecha:'2026-01-05'}],fijos:[],pres:{}};
+ const migrated=A.migrateLegacyDatabase(data,{currency:'DOP',migrationDate:'2026-05-01'});
+ assert.equal(migrated.data.accounts[0].createdAt,'2026-01-05');
+});
