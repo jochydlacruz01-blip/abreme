@@ -71,7 +71,7 @@ test('respaldo completo conserva los presupuestos heredados',()=>{
 });
 test('rechaza respaldo con presupuestos heredados malformados',()=>{
  const envelope=A.migrateLegacyDatabase(legacy(),{currency:'DOP'});
- envelope.legacyPreserved={pres:[]};
+ envelope.legacyPreserved={pres:{Comida:'20000'}};
  assert.throws(()=>A.exportStorageBackup(envelope));
 });
 
