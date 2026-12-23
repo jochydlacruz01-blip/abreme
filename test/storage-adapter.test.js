@@ -1,0 +1,40 @@
+const test=require('node:test');const assert=require('node:assert/strict');
+const E=require('../app/src/main/assets/engines/finance-engine.js');
+global.MiSueldoFinance=E;
+const A=require('../app/src/main/assets/engines/storage-adapter.js');
+const legacy=()=>({movs:[
+{id:'m1',tipo:'i',cat:'Sueldo',monto:125000,fecha:'2026-02-01',nota:'Nómina'},
+{id:'m2',tipo:'g',cat:'Comida',monto:2500,fecha:'2026-02-02',nota:'Compra'},
+{id:'m3',fid:'f1',tipo:'g',cat:'Alquiler',monto:30000,fecha:'2026-02-05',nota:'Renta'}
+],fijos:[{id:'f1',tipo:'g',cat:'Alquiler',monto:30000,dia:5,nota:'Renta',desde:'2026-01'}],pres:{Comida:20000}});
+test('migra movimientos y cuentas sin alterar la base antigua',()=>{
+ const old=legacy(),before=JSON.stringify(old);
+ const result=A.migrateLegacyDatabase(old,{currency:'DOP'});
+ assert.equal(JSON.stringify(old),before);
+ assert.equal(result.data.accounts[0].id,'legacy-cash');
+ assert.equal(E.accountBalances(result.data)['legacy-cash'],92500);
+ assert.equal(result.data.transactions.length,3);
+ assert.equal(result.data.recurrences.length,1);
+ assert.deepEqual(result.legacyPreserved.pres,{Comida:20000});
+});
+test('una migración repetida produce el mismo resultado y no duplica registros',()=>{
+ const old=legacy();
+ const a=A.migrateLegacyDatabase(old,{currency:'DOP'});
+ const b=A.migrateLegacyDatabase(old,{currency:'DOP'});
+ assert.deepEqual(a,b);
+ assert.equal(a.data.transactions.length,3);
+});
+test('movimientos históricos vinculados al fijo impiden duplicado del mes',()=>{
+ const result=A.migrateLegacyDatabase(legacy(),{currency:'DOP'});
+ const generated=E.generateRecurring(result.data,'2026-02');
+ assert.equal(generated.created,0);
+ const next=E.generateRecurring(result.data,'2026-03');
+ assert.equal(next.created,1);
+});
+test('rechaza IDs repetidos, fechas imposibles y monedas inválidas',()=>{
+ const bad=legacy();bad.movs.push({...bad.movs[0]});
+ assert.throws(()=>A.migrateLegacyDatabase(bad,{currency:'DOP'}));
+ const badDate=legacy();badDate.movs[0].fecha='2026-02-30';
+ assert.throws(()=>A.migrateLegacyDatabase(badDate,{currency:'DOP'}));
+ assert.throws(()=>A.migrateLegacyDatabase(legacy(),{currency:'DOP$'}));
+});
