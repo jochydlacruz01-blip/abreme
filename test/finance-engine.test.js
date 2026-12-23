@@ -133,3 +133,42 @@ test('impide revertir una reversión y evita duplicar el efecto contable',()=>{
  assert.equal(E.accountBalances(once).cash,100000);
  assert.equal(once.transactions.length,2);
 });
+
+test('renombra cuenta conservando identidad, moneda, saldo e historial',()=>{
+ const s=base(),renamed=E.renameAccount(s,'cash','Efectivo principal','audit-rename-1','2026-03-01');
+ assert.equal(renamed.accounts[0].name,'Efectivo principal');
+ assert.equal(renamed.accounts[0].currency,'DOP');
+ assert.equal(E.accountBalances(renamed).cash,100000);
+ assert.equal(s.accounts[0].name,'Efectivo');
+ assert.equal(renamed.audit[0].action,'account.renamed');
+ assert.throws(()=>E.renameAccount(renamed,'cash',' ','audit-rename-2','2026-03-02'));
+});
+test('actualiza principal de deuda y objetivo sin reducirlos por debajo de lo pagado o ahorrado',()=>{
+ let s=base();
+ s=E.createDebt(s,{id:'loan-edit',name:'Préstamo',principal:20000,createdAt:'2026-01-01'});
+ s=E.addDebtPayment(s,'loan-edit',5000,'loan-paid','2026-02-01');
+ const debt=E.updateDebtPrincipal(s,'loan-edit',25000,'audit-debt-edit','2026-03-01');
+ assert.equal(debt.debts[0].principal,25000);
+ assert.equal(debt.debts[0].paid,5000);
+ assert.throws(()=>E.updateDebtPrincipal(debt,'loan-edit',4000,'audit-debt-bad','2026-03-02'));
+ s=E.createGoal(s,{id:'goal-edit',name:'Viaje',target:10000,createdAt:'2026-01-01'});
+ s=E.contribute(s,'goal-edit',3000,'goal-paid','2026-02-01');
+ const goal=E.updateGoalTarget(s,'goal-edit',15000,'audit-goal-edit','2026-03-01');
+ assert.equal(goal.goals[0].target,15000);
+ assert.equal(goal.goals[0].saved,3000);
+ assert.throws(()=>E.updateGoalTarget(goal,'goal-edit',2000,'audit-goal-bad','2026-03-02'));
+});
+test('eliminar presupuesto y regla recurrente conserva transacciones e historial',()=>{
+ let s=base();
+ s=E.setBudget(s,{id:'food-budget',category:'Comida',month:'2026-03',limit:10000});
+ s=E.addRecurrence(s,{id:'rent-rule',type:'expense',accountId:'cash',category:'Alquiler',amount:5000,day:5,startDate:'2026-01-01'});
+ s=E.postTransaction(s,{id:'old-rent',type:'expense',accountId:'cash',category:'Alquiler',amount:5000,date:'2026-03-05'});
+ const removedBudget=E.removeBudget(s,'Comida','2026-03','audit-budget-remove','2026-03-06');
+ assert.equal(removedBudget.budgets.length,0);
+ const removedRule=E.removeRecurrence(removedBudget,'rent-rule','audit-rule-remove','2026-03-06');
+ assert.equal(removedRule.recurrences.length,0);
+ assert.equal(removedRule.transactions.length,1);
+ assert.equal(E.accountBalances(removedRule).cash,95000);
+ assert.throws(()=>E.removeBudget(removedRule,'Comida','2026-03','audit-budget-again','2026-03-07'));
+ assert.throws(()=>E.removeRecurrence(removedRule,'rent-rule','audit-rule-again','2026-03-07'));
+});
