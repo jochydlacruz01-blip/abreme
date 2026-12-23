@@ -292,3 +292,28 @@ test('rechaza desbordamiento agregado al registrar o importar movimientos',()=>{
  const corrupt=structuredClone(s);corrupt.transactions.push({id:'overflow-import',type:'income',accountId:'near-limit',category:'Ingreso',amount:1,date:'2026-04-01'});
  assert.throws(()=>E.importBackup({app:'MiSueldo',schema:E.SCHEMA,data:corrupt}),/seguro|desbordamiento/i);
 });
+
+test('calendario de deuda calcula principal, interés simple mensual y vencimientos sin errores de redondeo',()=>{
+ let s=base();
+ s=E.createDebt(s,{id:'loan-schedule',name:'Préstamo calendario',principal:10000,createdAt:'2026-01-01',annualRateBps:1200,installments:3,firstDueDate:'2026-01-31'});
+ const schedule=E.debtSchedule(s.debts[0]);
+ assert.deepEqual(schedule.rows.map(x=>x.dueDate),['2026-01-31','2026-02-28','2026-03-31']);
+ assert.deepEqual(schedule.rows.map(x=>x.principal),[3333,3333,3334]);
+ assert.deepEqual(schedule.rows.map(x=>x.interest),[100,67,33]);
+ assert.equal(schedule.totalPrincipal,10000);
+ assert.equal(schedule.totalInterest,200);
+ assert.equal(schedule.totalPayment,10200);
+ assert.equal(schedule.remainingBalance,0);
+ assert.equal(s.debts[0].paid,0);
+});
+test('calendario de deuda refleja principal pendiente y rechaza configuración incompleta',()=>{
+ const debt={id:'loan-open',name:'Préstamo',principal:12000,paid:4000,createdAt:'2026-01-01',annualRateBps:0,installments:4,firstDueDate:'2026-04-15'};
+ const schedule=E.debtSchedule(debt);
+ assert.equal(schedule.remainingBalance,0);
+ assert.equal(schedule.totalPrincipal,8000);
+ assert.equal(schedule.totalInterest,0);
+ assert.equal(schedule.rows.length,2);
+ let s=base();
+ assert.throws(()=>E.createDebt(s,{id:'bad-loan',name:'Incompleto',principal:10000,createdAt:'2026-01-01',annualRateBps:1200}),/Calendario/);
+ assert.throws(()=>E.debtSchedule({...debt,annualRateBps:-1}),/calendario/);
+});
