@@ -59,6 +59,19 @@ $('csv').onclick=()=>{
   compartir('Fecha,Tipo,Categoría,Monto,Nota\n'+db.movs.filter(m=>m.fecha.startsWith($('mes').value)).map(m=>[m.fecha,m.tipo==='i'?'Ingreso':'Gasto',q(m.cat),(m.monto/100).toFixed(2),q(m.nota)].join(',')).join('\n'));
 };
 $('resp').onclick=()=>compartir(JSON.stringify(db));
+$('previsualizar').onclick=()=>{
+  const out=$('migracion');
+  try{
+    if(!window.MiSueldoStorageAdapter||!window.MiSueldoFinance)throw new Error('El motor de migración no está disponible.');
+    const preview=MiSueldoStorageAdapter.previewLegacyMigration(db,{currency:'DOP',migrationDate:hoy});
+    const x=preview.summary;
+    out.innerHTML='<div class="i" style="display:block;margin-top:8px"><b>Vista previa válida · sin cambios guardados</b><br>'+
+      'Cuentas: '+x.accounts+'<br>Movimientos: '+x.transactions+'<br>Reglas fijas: '+x.recurrences+'<br>Presupuestos heredados preservados: '+x.preservedBudgets+'<br>Moneda inicial: '+esc(x.currency)+
+      '<br><span>La clave actual "db" permanece intacta. No se ha escrito en el almacenamiento del nuevo motor.</span></div>';
+  }catch(e){
+    out.innerHTML='<div class="i mal" role="alert">No se puede preparar la migración: '+esc(e&&e.message?e.message:'datos inválidos')+'. Tus datos actuales no se modificaron.</div>';
+  }
+};
 $('rest').onclick=()=>{
   try{
     const n=JSON.parse($('txt').value);
