@@ -407,3 +407,37 @@ test('respaldo rechaza reversión de pago de deuda alterada o sin movimiento ori
  orphan.transactions.at(-1).reversalOf='missing-payment';
  assert.throws(()=>E.importBackup({app:'MiSueldo',schema:E.SCHEMA,data:orphan}),/reversión/);
 });
+
+
+test('estado de cuenta de tarjeta delimita ciclo, separa compras, pagos y créditos',()=>{
+ let s=base();
+ s=E.addAccount(s,{id:'card-statement',name:'Visa',currency:'DOP',openingBalance:0,createdAt:'2026-01-01',kind:'credit_card',creditLimit:100000,statementClosingDay:25,paymentDueDay:10});
+ s=E.postTransaction(s,{id:'card-before-cycle',type:'expense',accountId:'card-statement',category:'Compras',amount:7000,date:'2026-03-25'});
+ s=E.postTransaction(s,{id:'card-cycle-purchase-1',type:'expense',accountId:'card-statement',category:'Compras',amount:10000,date:'2026-03-26'});
+ s=E.postTransaction(s,{id:'card-cycle-payment',type:'transfer',accountId:'bank',toAccountId:'card-statement',amount:5000,date:'2026-04-12'});
+ s=E.postTransaction(s,{id:'card-cycle-refund',type:'income',accountId:'card-statement',category:'Devolución',amount:1000,date:'2026-04-15'});
+ s=E.postTransaction(s,{id:'card-cycle-purchase-2',type:'expense',accountId:'card-statement',category:'Compras',amount:20000,date:'2026-04-25'});
+ s=E.postTransaction(s,{id:'card-next-cycle-purchase',type:'expense',accountId:'card-statement',category:'Compras',amount:9000,date:'2026-04-26'});
+ const before=structuredClone(s),statement=E.creditCardStatement(s,'card-statement','2026-04');
+ assert.deepEqual(statement,{accountId:'card-statement',currency:'DOP',closingMonth:'2026-04',periodStart:'2026-03-26',closingDate:'2026-04-25',paymentDueDate:'2026-05-10',previousBalance:7000,purchases:30000,credits:1000,payments:5000,closingBalance:31000,minimumPayment:null,interestCharged:0});
+ assert.deepEqual(s,before);
+ assert.equal(E.monthlyReport(s,'2026-04','DOP').expense,29000);
+});
+
+test('estado de cuenta ajusta cortes de día 31 en febrero y vencimiento al mes siguiente',()=>{
+ let s=E.createState();
+ s=E.addAccount(s,{id:'card-feb',name:'Mastercard',currency:'DOP',openingBalance:0,createdAt:'2026-01-01',kind:'credit_card',creditLimit:50000,statementClosingDay:31,paymentDueDay:5});
+ s=E.postTransaction(s,{id:'card-jan-charge',type:'expense',accountId:'card-feb',category:'Compras',amount:1000,date:'2026-01-30'});
+ s=E.postTransaction(s,{id:'card-feb-charge',type:'expense',accountId:'card-feb',category:'Compras',amount:2000,date:'2026-02-28'});
+ s=E.postTransaction(s,{id:'card-mar-charge',type:'expense',accountId:'card-feb',category:'Compras',amount:3000,date:'2026-03-01'});
+ const statement=E.creditCardStatement(s,'card-feb','2026-02');
+ assert.equal(statement.periodStart,'2026-02-01');
+ assert.equal(statement.closingDate,'2026-02-28');
+ assert.equal(statement.paymentDueDate,'2026-03-05');
+ assert.equal(statement.previousBalance,1000);
+ assert.equal(statement.purchases,2000);
+ assert.equal(statement.closingBalance,3000);
+ assert.throws(()=>E.creditCardStatement(s,'card-feb','2025-12'),/precede a la apertura/);
+ assert.throws(()=>E.creditCardStatement(s,'missing-card','2026-02'),/inexistente/);
+ assert.throws(()=>E.creditCardStatement(s,'card-feb','2026-13'),/Mes de corte/);
+});
