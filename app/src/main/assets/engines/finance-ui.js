@@ -5,7 +5,7 @@ const $=id=>document.getElementById(id),W=window.MiSueldoFinanceWorkspace,KEY='m
 if(!W)return;
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');},month=()=>today().slice(0,7),newId=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
 const cents=v=>{const n=Number(String(v).replace(/,/g,''));if(!Number.isFinite(n)||n<=0||!/^\d+(?:\.\d{1,2})?$/.test(String(v).trim()))throw Error('Importe inválido; usa hasta dos decimales.');const x=Math.round(n*100);if(!Number.isSafeInteger(x)||x<=0)throw Error('Importe fuera del límite seguro.');return x;};
-const percentBps=v=>{if(!/^(?:\\d+)(?:\\.\\d{1,2})?$/.test(String(v).trim()))throw Error('Interés anual inválido.');const n=Number(v);if(!Number.isFinite(n)||n<0||n>1000)throw Error('El interés anual debe estar entre 0% y 1000%.');return Math.round(n*100);};
+const percentBps=v=>{if(!/^(?:\d+)(?:\.\d{1,2})?$/.test(String(v).trim()))throw Error('Interés anual inválido.');const n=Number(v);if(!Number.isFinite(n)||n<0||n>1000)throw Error('El interés anual debe estar entre 0% y 1000%.');return Math.round(n*100);};
 const money=n=>(n<0?'-':'')+' '+(Math.abs(n)/100).toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const status=(msg,bad=false)=>{const el=$('finance-status');el.textContent=msg;el.className=bad?'mal':'ok';};
