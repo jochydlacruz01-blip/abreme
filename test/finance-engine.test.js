@@ -317,3 +317,31 @@ test('calendario de deuda refleja principal pendiente y rechaza configuración i
  assert.throws(()=>E.createDebt(s,{id:'bad-loan',name:'Incompleto',principal:10000,createdAt:'2026-01-01',annualRateBps:1200}),/Calendario/);
  assert.throws(()=>E.debtSchedule({...debt,annualRateBps:-1}),/calendario/);
 });
+
+
+test('pago de deuda separa capital de intereses en caja, deuda, reportes y respaldo',()=>{
+ let s=base();
+ s=E.createDebt(s,{id:'loan-split',name:'Préstamo separado',principal:20000,createdAt:'2026-04-01'});
+ const paid=E.payDebtFromAccount(s,'loan-split','cash',3000,250,'loan-split-payment','2026-04-12');
+ assert.equal(E.accountBalances(paid).cash,96750);
+ assert.equal(paid.debts[0].paid,3000);
+ assert.deepEqual(E.monthlyReport(paid,'2026-04','DOP'),{month:'2026-04',currency:'DOP',income:0,expense:250,net:-250});
+ assert.equal(paid.transactions.at(-1).type,'debt_payment');
+ assert.equal(paid.transactions.at(-1).amount,3250);
+ assert.equal(paid.transactions.at(-1).principalAmount,3000);
+ assert.equal(paid.transactions.at(-1).interestAmount,250);
+ const restored=E.importBackup(E.exportBackup(paid));
+ assert.deepEqual(restored,paid);
+ assert.equal(E.accountBalances(restored).cash,96750);
+ assert.throws(()=>E.payDebtFromAccount(paid,'loan-split','cash',18000,0,'loan-split-overpay','2026-04-13'),/capital pagado/);
+ assert.throws(()=>E.payDebtFromAccount(paid,'missing','cash',1,0,'loan-split-missing','2026-04-13'),/inexistente/);
+});
+test('presupuesto de intereses de deuda cuenta solo el coste financiero',()=>{
+ let s=base();
+ s=E.createDebt(s,{id:'loan-budget',name:'Préstamo presupuesto',principal:10000,createdAt:'2026-04-01'});
+ s=E.setBudget(s,{id:'interest-budget',category:'Intereses de deuda',month:'2026-04',limit:1000});
+ s=E.payDebtFromAccount(s,'loan-budget','cash',2000,350,'loan-budget-payment','2026-04-12');
+ const status=E.budgetStatus(s,'2026-04')[0];
+ assert.equal(status.spent,350);
+ assert.equal(status.remaining,650);
+});
