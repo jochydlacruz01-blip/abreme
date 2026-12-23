@@ -66,11 +66,15 @@ function commitPreparedMigration(storage,envelope){
  const checked=importStorageBackup(verified);
  return {state:checked.data,legacyPreserved:checked.legacyPreserved,committed:true};
 }
+function validatePreservedBudgets(preserved){
+ if(!preserved||typeof preserved!=='object'||!preserved.pres||typeof preserved.pres!=='object'||Array.isArray(preserved.pres))fail('Presupuestos heredados inválidos');
+ for(const [category,limit] of Object.entries(preserved.pres))if(typeof category!=='string'||!category.trim()||!Number.isSafeInteger(limit)||limit<=0)fail('Presupuesto heredado preservado inválido');
+ return preserved;
+}
 function exportStorageBackup(envelope){
  if(!envelope||envelope.app!=='MiSueldo'||envelope.storageSchema!==1||!envelope.data)fail('Respaldo financiero inválido');
  root.MiSueldoFinance.validateState(envelope.data);
- const preserved=envelope.legacyPreserved||{pres:{}};
- if(!preserved||typeof preserved!=='object'||!preserved.pres||typeof preserved.pres!=='object'||Array.isArray(preserved.pres))fail('Datos heredados preservados inválidos');
+ const preserved=validatePreservedBudgets(envelope.legacyPreserved||{pres:{}});
  return JSON.stringify({app:'MiSueldo',storageSchema:1,migratedFrom:envelope.migratedFrom||'unknown',data:envelope.data,legacyPreserved:preserved});
 }
 function restoreStorageBackup(storage,raw){
@@ -89,8 +93,7 @@ function importStorageBackup(raw){
  let envelope;try{envelope=typeof raw==='string'?JSON.parse(raw):raw}catch(e){fail('Respaldo ilegible');}
  if(!envelope||envelope.app!=='MiSueldo'||envelope.storageSchema!==1||!envelope.data)fail('Respaldo incompatible');
  root.MiSueldoFinance.validateState(envelope.data);
- const preserved=envelope.legacyPreserved||{pres:{}};
- if(!preserved||typeof preserved!=='object'||!preserved.pres||typeof preserved.pres!=='object'||Array.isArray(preserved.pres))fail('Presupuestos heredados inválidos');
+ const preserved=validatePreservedBudgets(envelope.legacyPreserved||{pres:{}});
  return JSON.parse(JSON.stringify({app:'MiSueldo',storageSchema:1,migratedFrom:envelope.migratedFrom||'unknown',data:envelope.data,legacyPreserved:preserved}));
 }
 const api={STORAGE_KEY,migrateLegacyDatabase,previewLegacyMigration,commitPreparedMigration,loadOrMigrate,exportStorageBackup,importStorageBackup,restoreStorageBackup};
