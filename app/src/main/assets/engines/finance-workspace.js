@@ -18,6 +18,7 @@ function recordReconciliation(storage,statement,auditId){const {E}=deps();let re
 function exchange(storage,details){return mutate(storage,'postCurrencyExchange',[details]);}
 function reverse(storage,transactionId,reversalId,date,note){return mutate(storage,'reverseTransaction',[transactionId,reversalId,date,note]);}
 function createDebt(storage,debt){return mutate(storage,'createDebt',[debt]);}
+function debtSchedule(storage,debtId){const {E}=deps(),debt=getState(storage).debts.find(d=>d.id===debtId);if(!debt)fail('Deuda inexistente');return E.debtSchedule(debt);}
 function payDebt(storage,debtId,accountId,amount,txId,date,category){return mutate(storage,'payDebtFromAccount',[debtId,accountId,amount,txId,date,category]);}
 function updateDebt(storage,debtId,principal,auditId,date){return mutate(storage,'updateDebtPrincipal',[debtId,principal,auditId,date]);}
 function createGoal(storage,goal){return mutate(storage,'createGoal',[goal]);}
@@ -35,7 +36,7 @@ function balances(storage){const {E}=deps(),s=getState(storage);return {accounts
 function exportBackup(storage){const {A}=deps();return A.exportStorageBackup(read(storage).envelope);}
 function restore(storage,raw){const {A}=deps();return A.restoreStorageBackup(storage,raw);}
 function replaceBackup(storage,raw,expectedCurrentRaw){const {A}=deps();return A.replaceStorageBackup(storage,raw,expectedCurrentRaw);}
-const api={activate,getState,addAccount,renameAccount,postTransaction,adjustBalance,reconcile,recordReconciliation,exchange,reverse,createDebt,payDebt,updateDebt,createGoal,contribute,withdrawGoal,updateGoal,setBudget,removeBudget,addRecurrence,removeRecurrence,generateRecurring,report,budgetStatus,balances,exportBackup,restore,replaceBackup};
+const api={activate,getState,addAccount,renameAccount,postTransaction,adjustBalance,reconcile,recordReconciliation,exchange,reverse,createDebt,debtSchedule,payDebt,updateDebt,createGoal,contribute,withdrawGoal,updateGoal,setBudget,removeBudget,addRecurrence,removeRecurrence,generateRecurring,report,budgetStatus,balances,exportBackup,restore,replaceBackup};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.MiSueldoFinanceWorkspace=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
