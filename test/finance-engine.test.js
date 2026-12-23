@@ -16,7 +16,8 @@ test('rechaza reglas recurrentes asociadas a cuentas inexistentes',()=>{let s=ba
 test('rechaza desbordamiento al acumular saldos y reportes',()=>{
  let s=E.createState();
  s=E.addAccount(s,{id:'huge',name:'Cuenta',currency:'DOP',openingBalance:Number.MAX_SAFE_INTEGER,createdAt:'2026-01-01'});
- assert.throws(()=>E.postTransaction(s,{id:'overflow',type:'income',accountId:'huge',category:'Ingreso',amount:1,date:'2026-01-02'}) && E.accountBalances(E.postTransaction(s,{id:'overflow2',type:'income',accountId:'huge',category:'Ingreso',amount:1,date:'2026-01-02'})));
+ const withIncome=E.postTransaction(s,{id:'overflow',type:'income',accountId:'huge',category:'Ingreso',amount:1,date:'2026-01-02'});
+ assert.throws(()=>E.accountBalances(withIncome));
  let t=base();
  t=E.postTransaction(t,{id:'big1',type:'income',accountId:'cash',category:'Sueldo',amount:Number.MAX_SAFE_INTEGER,date:'2026-02-01'});
  t=E.postTransaction(t,{id:'big2',type:'income',accountId:'cash',category:'Sueldo',amount:1,date:'2026-02-02'});
