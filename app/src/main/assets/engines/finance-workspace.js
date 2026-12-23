@@ -8,6 +8,7 @@ function persist(storage,previousRaw,envelope){const {A}=deps(),serialized=A.exp
 function update(storage,operation){const {E}=deps(),loaded=read(storage),next=operation(loaded.envelope.data);E.validateState(next);const envelope={...loaded.envelope,data:next};persist(storage,loaded.raw,envelope);return next;}
 function activate(storage,preparedEnvelope){const {A}=deps();return A.commitPreparedMigration(storage,preparedEnvelope);}
 function getState(storage){return read(storage).envelope.data;}
+function addAccount(storage,account){const {E}=deps();return update(storage,s=>E.addAccount(s,account));}
 function adjustBalance(storage,accountId,targetBalance,transactionId,date,reason){const {E}=deps();return update(storage,s=>E.adjustAccountBalance(s,accountId,targetBalance,transactionId,date,reason));}
 function reconcile(storage,statement){const {E}=deps();return E.reconcile(getState(storage),statement);}
 function recordReconciliation(storage,statement,auditId){const {E}=deps();let result;const state=update(storage,s=>{const out=E.recordReconciliation(s,statement,auditId);result=out.result;return out.state;});return {state,result};}
@@ -16,7 +17,7 @@ function reverse(storage,transactionId,reversalId,date,note){const {E}=deps();re
 function report(storage,month,currency){const {E}=deps();return E.monthlyReport(getState(storage),month,currency);}
 function exportBackup(storage){const {A}=deps();return A.exportStorageBackup(read(storage).envelope);}
 function restore(storage,raw){const {A}=deps();return A.restoreStorageBackup(storage,raw);}
-const api={activate,getState,adjustBalance,reconcile,recordReconciliation,exchange,reverse,report,exportBackup,restore};
+const api={activate,getState,addAccount,adjustBalance,reconcile,recordReconciliation,exchange,reverse,report,exportBackup,restore};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.MiSueldoFinanceWorkspace=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
