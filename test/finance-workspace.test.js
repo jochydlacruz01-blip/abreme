@@ -57,7 +57,7 @@ test('workspace integra deudas, metas, presupuestos y reglas recurrentes con per
  assert.equal(state.goals[0].saved,2000);
  assert.equal(W.budgetStatus(storage,'2026-04')[0].spent,10000);
  assert.equal(state.transactions.filter(t=>t.recurrenceKey==='rule-ui-1@2026-04').length,1);
- assert.equal(W.report(storage,'2026-04','DOP').expense,20000);
+ assert.equal(W.report(storage,'2026-04','DOP').expense,18000); // Excluye la transferencia de ahorro; incluye gasto original, deuda e Internet.
  assert.equal(W.balances(storage).balances['legacy-cash'],80000);
 });
 test('workspace no altera datos ante pagos, aportes o reglas inválidas',()=>{
