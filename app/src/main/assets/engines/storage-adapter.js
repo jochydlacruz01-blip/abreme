@@ -102,7 +102,7 @@ function replaceStorageBackup(storage,raw,expectedCurrentRaw){
 function importStorageBackup(raw){
  let envelope;try{envelope=typeof raw==='string'?JSON.parse(raw):raw}catch(e){fail('Respaldo ilegible');}
  if(!envelope||envelope.app!=='MiSueldo'||envelope.storageSchema!==1||!envelope.data)fail('Respaldo incompatible');
- root.MiSueldoFinance.validateState(envelope.data);
+ root.MiSueldoFinance.validateState(envelope.data);root.MiSueldoFinance.accountBalances(envelope.data);
  const preserved=validatePreservedBudgets(envelope.legacyPreserved||{pres:{}});
  return JSON.parse(JSON.stringify({app:'MiSueldo',storageSchema:1,migratedFrom:envelope.migratedFrom||'unknown',data:envelope.data,legacyPreserved:preserved}));
 }
