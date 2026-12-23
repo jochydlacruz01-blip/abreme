@@ -21,10 +21,10 @@ function validateState(s){
  const accounts=new Set(s.accounts.map(a=>a.id));
  s.accounts.forEach(a=>{if(typeof a.name!=='string'||!a.name.trim()||typeof a.currency!=='string'||!/^[A-Z]{3}$/.test(a.currency))fail('Cuenta inválida');money(a.openingBalance);if(!date(a.createdAt))fail('Fecha de cuenta inválida');});
  s.transactions.forEach(t=>{if(!['income','expense','transfer'].includes(t.type)||!date(t.date)||!id(t.accountId)||!accounts.has(t.accountId))fail('Movimiento inválido');money(t.amount);if(t.amount===0)fail('El importe debe ser mayor que cero');if(t.type==='transfer'&&(!accounts.has(t.toAccountId)||t.toAccountId===t.accountId))fail('Transferencia inválida');if(t.type!=='transfer'&&typeof t.category!=='string')fail('Categoría inválida');});
- s.debts.forEach(d=>{if(typeof d.name!=='string'||!d.name.trim()||!date(d.createdAt))fail('Deuda inválida');money(d.principal);money(d.paid);if(d.paid>d.principal)fail('Pagos superan el principal');});
- s.goals.forEach(g=>{if(typeof g.name!=='string'||!date(g.createdAt))fail('Meta inválida');money(g.target);money(g.saved);});
- s.budgets.forEach(b=>{if(typeof b.category!=='string'||!validMonth(b.month))fail('Presupuesto inválido');money(b.limit);});
- s.recurrences.forEach(r=>{if(!['income','expense'].includes(r.type)||!date(r.startDate)||!Number.isInteger(r.day)||r.day<1||r.day>31||!accounts.has(r.accountId)||typeof r.category!=='string'||!r.category)fail('Regla recurrente inválida');money(r.amount);});
+ s.debts.forEach(d=>{if(typeof d.name!=='string'||!d.name.trim()||!date(d.createdAt))fail('Deuda inválida');money(d.principal);money(d.paid);if(d.principal===0||d.paid>d.principal)fail('Pagos superan el principal o principal inválido');});
+ s.goals.forEach(g=>{if(typeof g.name!=='string'||!date(g.createdAt))fail('Meta inválida');money(g.target);money(g.saved);if(g.target===0||g.saved>g.target)fail('Ahorro supera el objetivo o meta inválida');});
+ s.budgets.forEach(b=>{if(typeof b.category!=='string'||!validMonth(b.month))fail('Presupuesto inválido');money(b.limit);if(b.limit===0)fail('Límite de presupuesto inválido');});
+ s.recurrences.forEach(r=>{if(!['income','expense'].includes(r.type)||!date(r.startDate)||!Number.isInteger(r.day)||r.day<1||r.day>31||!accounts.has(r.accountId)||typeof r.category!=='string'||!r.category)fail('Regla recurrente inválida');money(r.amount);if(r.amount===0)fail('Importe recurrente inválido');});
  s.audit.forEach(a=>{if(typeof a.action!=='string'||!a.action||!id(a.entityId)||!date(a.date))fail('Registro de auditoría inválido');if(a.amount!==undefined)money(a.amount);});
  return true;
 }
