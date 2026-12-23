@@ -12,6 +12,39 @@ button{background:#0d4f3c;color:#fff;border:0}
 progress{width:100%;accent-color:#0d4f3c}
 .mal{color:#b3261e;font-weight:700}
 #finance-panel{margin-top:14px}#finance-panel form{background:#fff;padding:10px;border-radius:10px;margin:8px 0}#finance-panel button{margin-top:6px}.ok{color:#0d6848;font-weight:700}.mal{color:#b3261e;font-weight:700}
+
+/* MiSueldo UI refinement: responsive financial workspace, presentation only. */
+:root{color-scheme:light;--ms-ink:#142b25;--ms-muted:#60766e;--ms-green:#08785a;--ms-deep:#073e32;--ms-line:#dce9e3;--ms-paper:#fff;--ms-gold:#d6a94d}
+*{box-sizing:border-box}
+body{max-width:1180px;margin:0 auto;padding:clamp(14px,3vw,30px);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5;color:var(--ms-ink);background:radial-gradient(ellipse at 10% 0%,#d9eee4 0,transparent 42%),linear-gradient(145deg,#f5f8f6,#eaf2ee)}
+header{position:relative;overflow:hidden;background:linear-gradient(120deg,#073e32,#08785a 68%,#15936c);border:1px solid #3b9b79;border-radius:22px;padding:clamp(20px,4vw,34px);box-shadow:0 16px 38px #063f3024}
+header:after{content:"";position:absolute;width:230px;height:230px;border:1px solid #ffffff25;border-radius:50%;right:-65px;top:-105px;box-shadow:0 0 0 24px #ffffff0b,0 0 0 50px #ffffff08;pointer-events:none}
+header #disp{font-size:clamp(32px,6vw,48px);letter-spacing:-1.5px;margin:4px 0;color:#fff}
+header #det{color:#d9f2e7}
+h2{color:#174d3c;font-size:clamp(17px,2vw,20px);font-weight:750;letter-spacing:-.25px;margin:28px 0 10px;padding-bottom:8px;border-bottom:1px solid #cbded4}
+#finance-panel{margin-top:22px}
+#finance-panel>h2{margin-top:30px}
+#finance-panel form{border:1px solid var(--ms-line);border-radius:15px;padding:15px;margin:10px 0;background:linear-gradient(160deg,#fff,#fbfdfc);box-shadow:0 5px 18px #173f2b0a;transition:border-color .18s,box-shadow .18s}
+#finance-panel form:focus-within{border-color:#80bda4;box-shadow:0 7px 22px #08785a14}
+input,select,textarea{border:1px solid #cbdad2;border-radius:10px;background:#fff;color:var(--ms-ink);min-height:44px;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{outline:0;border-color:#168a66;box-shadow:0 0 0 3px #168a661c}
+button{min-height:44px;border-radius:10px;background:linear-gradient(135deg,#08785a,#07533f);font-weight:700;letter-spacing:.1px;box-shadow:0 4px 10px #07533f1c;transition:transform .15s,filter .15s,box-shadow .15s}
+button:hover{filter:brightness(1.07);box-shadow:0 7px 15px #07533f25}
+button:active{transform:translateY(1px)}
+button:focus-visible{outline:3px solid #d6a94d;outline-offset:2px}
+.i{border:1px solid #e1ebe5;border-radius:12px;margin:7px 0;padding:12px;background:#fff;box-shadow:0 3px 12px #173f2b08;align-items:center;flex-wrap:wrap}
+.i b{color:#075b43}
+#finance-totals,#finance-accounts,#finance-debts,#finance-goals,#finance-budgets,#finance-rules,#finance-audit,#finance-transactions{margin:10px 0}
+#finance-status{position:sticky;bottom:10px;z-index:5;margin-top:16px;padding:10px 14px;border-radius:12px;background:#073e32;color:#fff;box-shadow:0 8px 24px #073e3230}
+#finance-status:empty{display:none}
+#legacy-panel{background:#ffffffb8;border:1px solid #dce9e3;border-radius:20px;padding:clamp(12px,2vw,20px);box-shadow:0 8px 28px #173f2b0a}
+#finance-activate{margin:14px 0;background:linear-gradient(135deg,#b58a36,#8c6723)}
+#finance-panel>.i:first-child{background:linear-gradient(145deg,#e7f5ed,#fff);border-color:#b9d9c8;padding:18px}
+#finance-panel small,#finance-panel p{color:var(--ms-muted)}
+@media(min-width:760px){#finance-panel form[data-finance-action="account"],#finance-panel form[data-finance-action="transaction"],#finance-panel form[data-finance-action="transfer"],#finance-panel form[data-finance-action="exchange"],#finance-panel form[data-finance-action="debt"],#finance-panel form[data-finance-action="debt-pay"],#finance-panel form[data-finance-action="goal"],#finance-panel form[data-finance-action="goal-add"],#finance-panel form[data-finance-action="goal-withdraw"]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#finance-panel form[data-finance-action] button{grid-column:1/-1}#finance-panel form[data-finance-action] small,#finance-panel form[data-finance-action] p{grid-column:1/-1}}
+@media(max-width:520px){body{padding:10px}header{border-radius:16px}#finance-panel form{padding:11px}h2{margin-top:22px}.i{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
+
 </style></head><body>
 <div id="legacy-panel">
 <header><input type="month" id="mes"><div>Disponible</div><div id="disp"></div><div id="det"></div></header>
