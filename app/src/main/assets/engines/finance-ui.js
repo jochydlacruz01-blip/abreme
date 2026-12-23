@@ -4,7 +4,7 @@
 const $=id=>document.getElementById(id),W=window.MiSueldoFinanceWorkspace,KEY='misueldo.finance.v1';
 if(!W)return;
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');},month=()=>today().slice(0,7),newId=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
-const cents=v=>{const n=Number(String(v).replace(/,/g,''));if(!Number.isFinite(n)||n<=0||!/^\d+(?:\.\d{1,2})?$/.test(String(v).trim()))throw Error('Importe inválido; usa hasta dos decimales.');const x=Math.round(n*100);if(!Number.isSafeInteger(x)||x<=0)throw Error('Importe fuera del límite seguro.');return x;};
+const cents=(v,allowZero=false)=>{const n=Number(String(v).replace(/,/g,''));if(!Number.isFinite(n)||n<0||(!allowZero&&n===0)||!/^\\d+(?:\\.\\d{1,2})?$/.test(String(v).trim()))throw Error('Importe inválido; usa hasta dos decimales.');const x=Math.round(n*100);if(!Number.isSafeInteger(x)||x<0||(!allowZero&&x===0))throw Error('Importe fuera del límite seguro.');return x;};
 const percentBps=v=>{if(!/^(?:\d+)(?:\.\d{1,2})?$/.test(String(v).trim()))throw Error('Interés anual inválido.');const n=Number(v);if(!Number.isFinite(n)||n<0||n>1000)throw Error('El interés anual debe estar entre 0% y 1000%.');return Math.round(n*100);};
 const money=n=>(n<0?'-':'')+' '+(Math.abs(n)/100).toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -47,7 +47,7 @@ function submit(form){
  case 'exchange':result=W.exchange(localStorage,{id,fromAccountId:account(form,'fromAccountId'),toAccountId:account(form,'toAccountId'),fromAmount:cents(f('fromAmount')),toAmount:cents(f('toAmount')),rateNumerator:f('numerator'),rateDenominator:f('denominator'),date:date(form),note:f('note')});break;
  case 'debt':{const rate=f('annualRate'),count=f('installments'),first=f('firstDueDate'),debt={id,name:f('name'),principal:cents(f('principal')),createdAt:date(form)};if(rate||count||first){if(!rate||!count||!first)throw Error('Completa interés anual, número de cuotas y primer vencimiento, o deja los tres vacíos.');debt.annualRateBps=percentBps(rate);debt.installments=Number(count);debt.firstDueDate=first;}result=W.createDebt(localStorage,debt);break;}
  case 'debt-update':result=W.updateDebt(localStorage,f('debtId'),cents(f('principal')),'audit-'+id,date(form));break;
- case 'debt-pay':result=W.payDebt(localStorage,f('debtId'),account(form),cents(f('principalAmount')),cents(f('interestAmount')||'0'),id,date(form));break;
+ case 'debt-pay':result=W.payDebt(localStorage,f('debtId'),account(form),cents(f('principalAmount')),cents(f('interestAmount')||'0',true),id,date(form));break;
  case 'goal':result=W.createGoal(localStorage,{id,name:f('name'),target:cents(f('target')),createdAt:date(form)});break;
  case 'goal-update':result=W.updateGoal(localStorage,f('goalId'),cents(f('target')),'audit-'+id,date(form));break;
  case 'goal-add':result=W.contribute(localStorage,f('goalId'),account(form),cents(f('amount')),id,date(form));break;
