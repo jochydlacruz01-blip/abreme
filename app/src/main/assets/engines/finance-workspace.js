@@ -21,7 +21,8 @@ function createDebt(storage,debt){return mutate(storage,'createDebt',[debt]);}
 function payDebt(storage,debtId,accountId,amount,txId,date,category){return mutate(storage,'payDebtFromAccount',[debtId,accountId,amount,txId,date,category]);}
 function updateDebt(storage,debtId,principal,auditId,date){return mutate(storage,'updateDebtPrincipal',[debtId,principal,auditId,date]);}
 function createGoal(storage,goal){return mutate(storage,'createGoal',[goal]);}
-function contribute(storage,goalId,accountId,amount,txId,date,category){return mutate(storage,'contributeFromAccount',[goalId,accountId,amount,txId,date,category]);}
+function contribute(storage,goalId,accountId,amount,txId,date){return mutate(storage,'contributeFromAccount',[goalId,accountId,amount,txId,date]);}
+function withdrawGoal(storage,goalId,accountId,amount,txId,date){return mutate(storage,'withdrawFromGoal',[goalId,accountId,amount,txId,date]);}
 function updateGoal(storage,goalId,target,auditId,date){return mutate(storage,'updateGoalTarget',[goalId,target,auditId,date]);}
 function setBudget(storage,budget){return mutate(storage,'setBudget',[budget]);}
 function removeBudget(storage,category,month,auditId,date){return mutate(storage,'removeBudget',[category,month,auditId,date]);}
@@ -34,7 +35,7 @@ function balances(storage){const {E}=deps(),s=getState(storage);return {accounts
 function exportBackup(storage){const {A}=deps();return A.exportStorageBackup(read(storage).envelope);}
 function restore(storage,raw){const {A}=deps();return A.restoreStorageBackup(storage,raw);}
 function replaceBackup(storage,raw,expectedCurrentRaw){const {A}=deps();return A.replaceStorageBackup(storage,raw,expectedCurrentRaw);}
-const api={activate,getState,addAccount,renameAccount,postTransaction,adjustBalance,reconcile,recordReconciliation,exchange,reverse,createDebt,payDebt,updateDebt,createGoal,contribute,updateGoal,setBudget,removeBudget,addRecurrence,removeRecurrence,generateRecurring,report,budgetStatus,balances,exportBackup,restore,replaceBackup};
+const api={activate,getState,addAccount,renameAccount,postTransaction,adjustBalance,reconcile,recordReconciliation,exchange,reverse,createDebt,payDebt,updateDebt,createGoal,contribute,withdrawGoal,updateGoal,setBudget,removeBudget,addRecurrence,removeRecurrence,generateRecurring,report,budgetStatus,balances,exportBackup,restore,replaceBackup};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.MiSueldoFinanceWorkspace=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
