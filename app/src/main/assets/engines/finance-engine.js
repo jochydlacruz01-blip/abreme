@@ -44,6 +44,29 @@ function accountBalances(s){
  return out;
 }
 function totalByCurrency(s){const b=accountBalances(s),r={};s.accounts.forEach(a=>r[a.currency]=safeAdd(r[a.currency]||0,b[a.id]));return r;}
+function createDebt(state,debt){
+ const s=clone(state),row={id:debt.id,name:typeof debt.name==='string'?debt.name.trim():'',principal:money(debt.principal),paid:0,createdAt:debt.createdAt};
+ if(!row.principal||s.debts.some(x=>x.id===row.id))fail('Deuda inválida o duplicada');
+ s.debts.push(row);s.audit.push({id:'audit-debt-'+row.id,action:'debt.created',entityId:row.id,date:row.createdAt,amount:row.principal});validateState(s);return s;
+}
+function createGoal(state,goal){
+ const s=clone(state),row={id:goal.id,name:typeof goal.name==='string'?goal.name.trim():'',target:money(goal.target),saved:0,createdAt:goal.createdAt};
+ if(!row.target||s.goals.some(x=>x.id===row.id))fail('Meta inválida o duplicada');
+ s.goals.push(row);s.audit.push({id:'audit-goal-'+row.id,action:'goal.created',entityId:row.id,date:row.createdAt,amount:row.target});validateState(s);return s;
+}
+function setBudget(state,budget){
+ const s=clone(state),row={id:budget.id,category:typeof budget.category==='string'?budget.category.trim():'',month:budget.month,limit:money(budget.limit)};
+ if(!row.category||!validMonth(row.month)||!row.limit)fail('Presupuesto inválido');
+ const index=s.budgets.findIndex(x=>x.category===row.category&&x.month===row.month);
+ if(index>=0){row.id=s.budgets[index].id;s.budgets[index]=row;}
+ else{s.budgets.push(row);}
+ validateState(s);return s;
+}
+function addRecurrence(state,recurrence){
+ const s=clone(state),row={...recurrence};
+ if(s.recurrences.some(x=>x.id===row.id))fail('Regla recurrente duplicada');
+ s.recurrences.push(row);validateState(s);return s;
+}
 function addDebtPayment(state,debtId,amount,txId,dateValue){const s=clone(state),d=s.debts.find(x=>x.id===debtId);if(!d)fail('Deuda inexistente');money(amount);if(!id(txId)||s.audit.some(a=>a.id==='audit-'+txId)||!date(dateValue)||!amount||safeAdd(d.paid,amount)>d.principal)fail('Pago inválido o supera saldo pendiente');d.paid+=amount;s.audit.push({id:'audit-'+txId,action:'debt.payment',entityId:debtId,amount,date:dateValue});validateState(s);return s;}
 function contribute(state,goalId,amount,entryId,dateValue){const s=clone(state),g=s.goals.find(x=>x.id===goalId);if(!g)fail('Meta inexistente');money(amount);if(!id(entryId)||s.audit.some(a=>a.id==='audit-'+entryId)||!date(dateValue)||!amount||safeAdd(g.saved,amount)>g.target)fail('Aporte inválido o supera objetivo');g.saved+=amount;s.audit.push({id:'audit-'+entryId,action:'goal.contribution',entityId:goalId,amount,date:dateValue});validateState(s);return s;}
 function budgetStatus(s,month){validateState(s);if(!validMonth(month))fail('Mes inválido');return s.budgets.filter(b=>b.month===month).map(b=>{const spent=s.transactions.filter(t=>t.type==='expense'&&t.date.slice(0,7)===month&&t.category===b.category).reduce((n,t)=>safeAdd(n,t.amount),0);return {...b,spent,remaining:b.limit-spent,over:spent>b.limit};});}
@@ -53,6 +76,6 @@ function reconcile(s,statement){const b=accountBalances(s);const account=s.accou
 function monthlyReport(s,month,currency){validateState(s);if(!validMonth(month)||typeof currency!=='string'||!/^[A-Z]{3}$/.test(currency))fail('Mes o moneda inválidos');const ids=new Set(s.accounts.filter(a=>a.currency===currency).map(a=>a.id));let income=0,expense=0;for(const t of s.transactions){if(!ids.has(t.accountId)||t.date.slice(0,7)!==month)continue;if(t.type==='income')income=safeAdd(income,t.amount);if(t.type==='expense')expense=safeAdd(expense,t.amount);}return {month,currency,income,expense,net:safeAdd(income,-expense)};}
 function exportBackup(s){validateState(s);return JSON.stringify({app:'MiSueldo',schema:SCHEMA,data:s});}
 function importBackup(raw){const x=typeof raw==='string'?JSON.parse(raw):raw;if(!x||x.app!=='MiSueldo'||x.schema!==SCHEMA)fail('Respaldo incompatible');validateState(x.data);return clone(x.data);}
-const api={SCHEMA,createState,validateState,addAccount,postTransaction,accountBalances,totalByCurrency,addDebtPayment,contribute,budgetStatus,generateRecurring,reconcile,monthlyReport,exportBackup,importBackup};
+const api={SCHEMA,createState,validateState,addAccount,postTransaction,accountBalances,totalByCurrency,createDebt,createGoal,setBudget,addRecurrence,addDebtPayment,contribute,budgetStatus,generateRecurring,reconcile,monthlyReport,exportBackup,importBackup};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;root.MiSueldoFinance=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
