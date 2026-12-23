@@ -187,3 +187,9 @@ test('la fecha de apertura migrada usa el movimiento histórico más antiguo aun
  const migrated=A.migrateLegacyDatabase(data,{currency:'DOP',migrationDate:'2026-05-01'});
  assert.equal(migrated.data.accounts[0].createdAt,'2026-01-05');
 });
+
+
+test('la vista previa y migración rechazan historiales que desbordan el saldo acumulado',()=>{
+ const data={movs:[{id:'max-income',tipo:'i',cat:'Trabajo',monto:Number.MAX_SAFE_INTEGER,fecha:'2026-01-01'},{id:'extra-income',tipo:'i',cat:'Trabajo',monto:1,fecha:'2026-01-02'}],fijos:[],pres:{}};
+ assert.throws(()=>A.previewLegacyMigration(data,{currency:'DOP',migrationDate:'2026-01-03'}),/límite seguro/);
+});
