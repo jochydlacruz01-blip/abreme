@@ -139,7 +139,6 @@ test('restaura respaldo financiero en almacenamiento vacío y verifica lectura p
  assert.equal(restored.state.transactions.length,3);
  assert.deepEqual(restored.legacyPreserved,{pres:{Comida:20000}});
  assert.equal(values.get('db'),JSON.stringify(legacy()));
- assert.deepEqual(A.restoreStorageBackup, A.restoreStorageBackup);
 });
 test('restauración rechaza almacenamiento ocupado o respaldo corrupto sin sobrescribir',()=>{
  const occupied=new Map([[A.STORAGE_KEY,'datos actuales']]);
