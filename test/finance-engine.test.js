@@ -547,3 +547,17 @@ test('valida fondos de transferencias por fecha y no por orden de inserción',()
 
 
 test('rechaza movimientos anteriores a la apertura de las cuentas',()=>{let s=E.createState();s=E.addAccount(s,{id:'new-cash',name:'Efectivo nuevo',currency:'DOP',openingBalance:10000,createdAt:'2026-02-01'});assert.throws(()=>E.postTransaction(s,{id:'before-opening-income',type:'income',accountId:'new-cash',category:'Sueldo',amount:1000,date:'2026-01-31'}),/precede a la apertura/);s=E.addAccount(s,{id:'later-bank',name:'Banco posterior',currency:'DOP',openingBalance:0,createdAt:'2026-03-01'});assert.throws(()=>E.postTransaction(s,{id:'before-destination-opening',type:'transfer',accountId:'new-cash',toAccountId:'later-bank',amount:1000,date:'2026-02-28'}),/cuenta de destino/);const corrupt=E.createState();corrupt.accounts.push({id:'old-account',name:'Cuenta',currency:'DOP',openingBalance:0,createdAt:'2026-02-01'});corrupt.transactions.push({id:'corrupt-old-income',type:'income',accountId:'old-account',category:'Ingreso',amount:100,date:'2026-01-31'});assert.throws(()=>E.importBackup(E.exportBackupUnchecked?E.exportBackupUnchecked(corrupt):{app:'MiSueldo',schema:1,data:corrupt}),/precede a la apertura/);});
+
+test('valida que el capital pagado coincida con el historial y que ningún pago preceda a la deuda',()=>{
+ let s=base();
+ s=E.createDebt(s,{id:'ledger-loan',name:'Préstamo auditado',principal:30000,createdAt:'2026-02-01'});
+ const paid=E.payDebtFromAccount(s,'ledger-loan','cash',7000,500,'ledger-loan-payment','2026-03-10');
+ assert.equal(paid.debts[0].paid,7000);
+ const tampered=structuredClone(paid);
+ tampered.debts[0].paid=8000;
+ assert.throws(()=>E.importBackup({app:'MiSueldo',schema:E.SCHEMA,data:tampered}),/no coincide con su historial/);
+ assert.throws(()=>E.postTransaction(s,{id:'early-debt-payment',type:'debt_payment',debtId:'ledger-loan',accountId:'cash',category:'Intereses de deuda',principalAmount:500,interestAmount:100,amount:600,date:'2026-01-31'}),/anterior a su creación/);
+ const reversed=E.reverseDebtPayment(paid,'ledger-loan-payment','ledger-loan-reversal','2026-03-11');
+ assert.equal(reversed.debts[0].paid,0);
+ assert.equal(E.importBackup(E.exportBackup(reversed)).debts[0].paid,0);
+});
