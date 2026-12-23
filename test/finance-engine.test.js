@@ -256,3 +256,15 @@ test('conversión rechaza misma moneda, tasa cero, importes fuera de rango y cue
  assert.throws(()=>E.postCurrencyExchange(s,{id:'fx-overflow',fromAccountId:'cash',toAccountId:'usd-limits',fromAmount:Number.MAX_SAFE_INTEGER+1,toAmount:100,rateNumerator:1,rateDenominator:1,date:'2026-04-01'}));
  assert.throws(()=>E.postCurrencyExchange(s,{id:'fx-no-account',fromAccountId:'missing',toAccountId:'usd-limits',fromAmount:100,toAmount:100,rateNumerator:1,rateDenominator:1,date:'2026-04-01'}));
 });
+
+
+test('ajuste de saldo no puede fecharse antes del último movimiento de la cuenta',()=>{
+ let s=base();s=E.postTransaction(s,{id:'chronology-base',type:'income',accountId:'cash',category:'Ingreso',amount:1000,date:'2026-04-10'});
+ assert.throws(()=>E.adjustAccountBalance(s,'cash',102000,'chronology-adjust','2026-04-09','Corrección'),/preceder/);
+});
+test('la validación de respaldo rechaza reversiones huérfanas o inconsistentes',()=>{
+ let s=base();s=E.postTransaction(s,{id:'history-income',type:'income',accountId:'cash',category:'Trabajo',amount:1000,date:'2026-04-01'});
+ const corrupt=structuredClone(s);
+ corrupt.transactions.push({id:'orphan-reversal',type:'expense',accountId:'cash',category:'Trabajo',amount:1000,date:'2026-04-02',reversalOf:'missing-original'});
+ assert.throws(()=>E.importBackup({app:'MiSueldo',schema:E.SCHEMA,data:corrupt}),/reversión/);
+});
