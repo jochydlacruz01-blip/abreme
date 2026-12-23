@@ -45,6 +45,19 @@ button:focus-visible{outline:3px solid #d6a94d;outline-offset:2px}
 @media(max-width:520px){body{padding:10px}header{border-radius:16px}#finance-panel form{padding:11px}h2{margin-top:22px}.i{align-items:flex-start}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 
+
+/* Financial workspace navigation: separate modules without changing finance logic. */
+#finance-nav{display:flex;gap:7px;overflow-x:auto;padding:8px 2px 12px;margin:8px 0 16px;position:sticky;top:0;z-index:4;background:#eef4f0;scrollbar-width:thin}
+#finance-nav button{flex:0 0 auto;width:auto;min-height:42px;padding:9px 15px;border:1px solid #c8ddd2;background:#fff;color:#245344;box-shadow:none;border-radius:12px;white-space:nowrap}
+#finance-nav button[aria-selected="true"]{background:linear-gradient(135deg,#08785a,#07533f);border-color:#08785a;color:#fff;box-shadow:0 5px 14px #07533f24}
+.finance-pane{min-width:0;animation:financePaneIn .16s ease-out}
+.finance-pane[hidden]{display:none}
+.finance-pane>h2:first-child{margin-top:10px}
+@keyframes financePaneIn{from{opacity:.75;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@media(min-width:900px){#finance-nav{flex-wrap:wrap;overflow:visible;position:static}#finance-nav button{flex:1 1 auto}}
+@media(max-width:520px){#finance-nav{margin-left:-10px;margin-right:-10px;padding-left:10px;padding-right:10px}#finance-nav button{font-size:14px;padding:8px 12px}}
+@media(prefers-reduced-motion:reduce){.finance-pane{animation:none}}
+
 </style></head><body>
 <div id="legacy-panel">
 <header><input type="month" id="mes"><div>Disponible</div><div id="disp"></div><div id="det"></div></header>
