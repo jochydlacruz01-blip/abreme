@@ -253,6 +253,7 @@ test('conversión rechaza misma moneda, tasa cero, importes fuera de rango y cue
  let s=base();s=E.addAccount(s,{id:'usd-limits',name:'USD',currency:'USD',openingBalance:0,createdAt:'2026-01-01'});
  assert.throws(()=>E.postCurrencyExchange(s,{id:'fx-same',fromAccountId:'cash',toAccountId:'bank',fromAmount:100,toAmount:100,rateNumerator:1,rateDenominator:1,date:'2026-04-01'}));
  assert.throws(()=>E.postCurrencyExchange(s,{id:'fx-zero',fromAccountId:'cash',toAccountId:'usd-limits',fromAmount:100,toAmount:100,rateNumerator:0,rateDenominator:1,date:'2026-04-01'}));
+ assert.throws(()=>E.postCurrencyExchange(s,{id:'fx-rate-overflow',fromAccountId:'cash',toAccountId:'usd-limits',fromAmount:100,toAmount:100,rateNumerator:'9007199254740992',rateDenominator:1,date:'2026-04-01'}));
  assert.throws(()=>E.postCurrencyExchange(s,{id:'fx-overflow',fromAccountId:'cash',toAccountId:'usd-limits',fromAmount:Number.MAX_SAFE_INTEGER+1,toAmount:100,rateNumerator:1,rateDenominator:1,date:'2026-04-01'}));
  assert.throws(()=>E.postCurrencyExchange(s,{id:'fx-no-account',fromAccountId:'missing',toAccountId:'usd-limits',fromAmount:100,toAmount:100,rateNumerator:1,rateDenominator:1,date:'2026-04-01'}));
 });
