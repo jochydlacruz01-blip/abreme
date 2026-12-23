@@ -10,7 +10,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const status=(msg,bad=false)=>{const el=$('finance-status');el.textContent=msg;el.className=bad?'mal':'ok';};
 const active=()=>localStorage.getItem(KEY)!==null;
 function refresh(){
- const panel=$('finance-panel');if(!active()){panel.hidden=true;$('finance-activate').hidden=false;return;}
+ const panel=$('finance-panel'),enabled=active();$('legacy-panel').hidden=enabled;if(!enabled){panel.hidden=true;$('finance-activate').hidden=false;return;}
  panel.hidden=false;$('finance-activate').hidden=true;
  try{
   const s=W.getState(localStorage),v=W.balances(localStorage);
@@ -69,4 +69,5 @@ $('finance-activate').addEventListener('click',()=>{
 document.addEventListener('submit',e=>{const form=e.target.closest('form[data-finance-action]');if(!form)return;e.preventDefault();try{submit(form);form.reset();refresh();}catch(err){status(err.message||'No se pudo completar la operación.',true);}});
 $('finance-backup-copy').addEventListener('click',()=>{const el=$('finance-backup-text');el.select();try{document.execCommand('copy');status('Respaldo copiado. Verifica y conserva una copia externa.');}catch(e){status('Selecciona el texto y cópialo manualmente.');}});
 refresh();
+$('finance-tx-search').addEventListener('input',refresh);$('finance-tx-month').addEventListener('change',refresh);
 })();
