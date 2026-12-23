@@ -203,6 +203,19 @@ test('conciliación de tarjeta compara deuda positiva del emisor con saldo conta
  assert.equal(E.accountBalances(mismatch.state)['reconcile-card'],-25000);
  assert.equal(mismatch.state.transactions.length,s.transactions.length);
 });
+test('revertir ajuste de saldo conserva su naturaleza y no altera ingresos ni gastos operativos',()=>{
+ let s=base();
+ s=E.setBudget(s,{id:'adjust-budget',category:'Ajuste de saldo',month:'2026-04',limit:5000});
+ const adjusted=E.adjustAccountBalance(s,'cash',105000,'adjust-reversible','2026-04-02','Arqueo corregido');
+ assert.equal(E.monthlyReport(adjusted,'2026-04','DOP').income,0);
+ assert.equal(E.monthlyReport(adjusted,'2026-04','DOP').expense,0);
+ const reversed=E.reverseTransaction(adjusted,'adjust-reversible','adjust-reversal','2026-04-03','Revertir arqueo');
+ assert.equal(E.accountBalances(reversed).cash,100000);
+ assert.equal(reversed.transactions.at(-1).adjustment,true);
+ assert.deepEqual(E.monthlyReport(reversed,'2026-04','DOP'),{month:'2026-04',currency:'DOP',income:0,expense:0,net:0});
+ assert.equal(E.budgetStatus(reversed,'2026-04')[0].spent,0);
+ assert.throws(()=>E.reverseTransaction(reversed,'adjust-reversible','adjust-reversal-again','2026-04-04'),/ya fue revertido/);
+});
 test('ajuste de saldo de tarjeta interpreta el objetivo como deuda positiva sin crear ingresos operativos',()=>{
  let s=E.createState();
  s=E.addAccount(s,{id:'adjust-card',name:'Tarjeta',currency:'DOP',openingBalance:0,createdAt:'2026-04-01',kind:'credit_card',creditLimit:50000,statementClosingDay:25,paymentDueDay:10});
