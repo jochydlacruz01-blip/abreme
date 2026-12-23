@@ -528,3 +528,16 @@ test('revertir un pago de tarjeta respeta el límite de crédito al devolver la 
  assert.equal(E.creditCardStatus(reversed,'card-pay').available,2000);
  assert.throws(()=>E.reverseTransaction(s,'card-payment-reversal-test','card-payment-reversal-entry-2','2026-04-03'),/ya fue revertido/);
 });
+
+
+test('restauración rechaza historial manipulado que revierte fondos ya gastados',()=>{
+ let s=E.createState();
+ s=E.addAccount(s,{id:'backup-source',name:'Origen',currency:'DOP',openingBalance:30000,createdAt:'2026-01-01'});
+ s=E.addAccount(s,{id:'backup-destination',name:'Destino',currency:'DOP',openingBalance:0,createdAt:'2026-01-01'});
+ s=E.postTransaction(s,{id:'backup-transfer',type:'transfer',accountId:'backup-source',toAccountId:'backup-destination',amount:20000,date:'2026-04-01'});
+ s=E.postTransaction(s,{id:'backup-spend',type:'expense',accountId:'backup-destination',category:'Compra',amount:15000,date:'2026-04-02'});
+ const corrupt=structuredClone(s);
+ corrupt.transactions.push({id:'backup-fake-reversal',type:'transfer',accountId:'backup-destination',toAccountId:'backup-source',amount:20000,date:'2026-04-03',reversalOf:'backup-transfer'});
+ assert.throws(()=>E.importBackup({app:'MiSueldo',schema:E.SCHEMA,data:corrupt}),/fondos insuficientes/i);
+ assert.equal(E.accountBalances(s)['backup-destination'],5000);
+});
