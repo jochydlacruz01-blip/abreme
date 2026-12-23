@@ -33,4 +33,31 @@ function fechaFija(mes,dia){
   const [a,m]=mes.split('-').map(Number);
   return mes+'-'+String(Math.min(dia,new Date(a,m,0).getDate())).padStart(2,'0');
 }
-if(typeof module!=='undefined')module.exports={aCentavos,dinero,resumen,porDia,fechaFija};
+
+function fechaISOValida(s){
+  if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;
+  const d=new Date(s+'T00:00:00Z');
+  return !Number.isNaN(d.valueOf())&&d.toISOString().slice(0,10)===s;
+}
+function mesValido(s){
+  if(typeof s!=='string'||!/^\d{4}-\d{2}$/.test(s))return false;
+  const [y,m]=s.split('-').map(Number);
+  return y>=1&&m>=1&&m<=12;
+}
+function validarRespaldoHeredado(n,cats){
+  if(!n||typeof n!=='object'||Array.isArray(n)||!Array.isArray(n.movs)||!Array.isArray(n.fijos)||!n.pres||typeof n.pres!=='object'||Array.isArray(n.pres))return false;
+  const fixed=new Map(),movementIds=new Set();
+  for(const f of n.fijos){
+    if(!f||typeof f!=='object'||typeof f.id!=='string'||!f.id||fixed.has(f.id)||!['i','g'].includes(f.tipo)||!cats[f.tipo]?.includes(f.cat)||!Number.isSafeInteger(f.monto)||f.monto<=0||!Number.isInteger(f.dia)||f.dia<1||f.dia>31||!mesValido(f.desde)||(f.nota!==undefined&&typeof f.nota!=='string'))return false;
+    fixed.set(f.id,f);
+  }
+  for(const m of n.movs){
+    if(!m||typeof m!=='object'||typeof m.id!=='string'||!m.id||movementIds.has(m.id)||!['i','g'].includes(m.tipo)||!cats[m.tipo]?.includes(m.cat)||!Number.isSafeInteger(m.monto)||m.monto<=0||!fechaISOValida(m.fecha)||(m.nota!==undefined&&typeof m.nota!=='string')||(m.fid!==undefined&&m.fid!==null&&(typeof m.fid!=='string'||!fixed.has(m.fid))))return false;
+    movementIds.add(m.id);
+  }
+  for(const [category,amount] of Object.entries(n.pres)){
+    if(!cats.g.includes(category)||!Number.isSafeInteger(amount)||amount<=0)return false;
+  }
+  return true;
+}
+if(typeof module!=='undefined')module.exports={aCentavos,dinero,resumen,porDia,fechaFija,validarRespaldoHeredado};
