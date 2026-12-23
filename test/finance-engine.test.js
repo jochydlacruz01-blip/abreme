@@ -419,7 +419,7 @@ test('estado de cuenta de tarjeta delimita ciclo, separa compras, pagos y crédi
  s=E.postTransaction(s,{id:'card-cycle-purchase-2',type:'expense',accountId:'card-statement',category:'Compras',amount:20000,date:'2026-04-25'});
  s=E.postTransaction(s,{id:'card-next-cycle-purchase',type:'expense',accountId:'card-statement',category:'Compras',amount:9000,date:'2026-04-26'});
  const before=structuredClone(s),statement=E.creditCardStatement(s,'card-statement','2026-04');
- assert.deepEqual(statement,{accountId:'card-statement',currency:'DOP',closingMonth:'2026-04',periodStart:'2026-03-26',closingDate:'2026-04-25',paymentDueDate:'2026-05-10',previousBalance:7000,purchases:30000,credits:1000,payments:5000,closingBalance:31000,minimumPayment:null,interestCharged:0});
+ assert.deepEqual(statement,{accountId:'card-statement',currency:'DOP',closingMonth:'2026-04',periodStart:'2026-03-26',closingDate:'2026-04-25',paymentDueDate:'2026-05-10',previousBalance:7000,purchases:30000,credits:1000,payments:5000,closingBalance:31000});
  assert.deepEqual(s,before);
  assert.equal(E.monthlyReport(s,'2026-04','DOP').expense,29000);
 });
