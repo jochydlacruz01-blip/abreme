@@ -33,7 +33,7 @@ function migrateLegacyDatabase(legacy,options={}){
   if(m.fid)row.recurrenceKey='legacy-fixed-'+m.fid+'@'+m.fecha.slice(0,7);
   s.transactions.push(row);
  }
- E.validateState(s);
+ E.validateState(s);E.accountBalances(s);
  return {app:'MiSueldo',storageSchema:1,migratedFrom:'legacy-db-v1',data:s,legacyPreserved:{pres:JSON.parse(JSON.stringify(legacy.pres))}};
 }
 const STORAGE_KEY='misueldo.finance.v1';
