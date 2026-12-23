@@ -111,7 +111,7 @@ test('la vista previa de migración no escribe ni modifica la base heredada',()=
 });
 test('la confirmación explícita guarda en clave separada y no sobrescribe una migración previa',()=>{
  const old=legacy(),before=JSON.stringify(old),values=new Map([['db',before]]);
- const storage={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,v)};
+ const storage={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
  const preview=A.previewLegacyMigration(old,{currency:'DOP'});
  const result=A.commitPreparedMigration(storage,preview.envelope);
  assert.equal(result.committed,true);
