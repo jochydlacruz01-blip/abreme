@@ -46,7 +46,7 @@ function submit(form){
  case 'exchange':result=W.exchange(localStorage,{id,fromAccountId:account(form,'fromAccountId'),toAccountId:account(form,'toAccountId'),fromAmount:cents(f('fromAmount')),toAmount:cents(f('toAmount')),rateNumerator:f('numerator'),rateDenominator:f('denominator'),date:date(form),note:f('note')});break;
  case 'debt':{const rate=f('annualRate'),count=f('installments'),first=f('firstDueDate'),debt={id,name:f('name'),principal:cents(f('principal')),createdAt:date(form)};if(rate||count||first){if(!rate||!count||!first)throw Error('Completa interés anual, número de cuotas y primer vencimiento, o deja los tres vacíos.');debt.annualRateBps=percentBps(rate);debt.installments=Number(count);debt.firstDueDate=first;}result=W.createDebt(localStorage,debt);break;}
  case 'debt-update':result=W.updateDebt(localStorage,f('debtId'),cents(f('principal')),'audit-'+id,date(form));break;
- case 'debt-pay':result=W.payDebt(localStorage,f('debtId'),account(form),cents(f('amount')),id,date(form));break;
+ case 'debt-pay':result=W.payDebt(localStorage,f('debtId'),account(form),cents(f('principalAmount')),cents(f('interestAmount')||'0'),id,date(form));break;
  case 'goal':result=W.createGoal(localStorage,{id,name:f('name'),target:cents(f('target')),createdAt:date(form)});break;
  case 'goal-update':result=W.updateGoal(localStorage,f('goalId'),cents(f('target')),'audit-'+id,date(form));break;
  case 'goal-add':result=W.contribute(localStorage,f('goalId'),account(form),cents(f('amount')),id,date(form));break;
