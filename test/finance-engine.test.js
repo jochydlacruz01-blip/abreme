@@ -522,6 +522,8 @@ test('reversión de conversión exige el importe recibido íntegro y conserva ta
  assert.equal(reversed.transactions.at(-1).toAmount,10000);
  assert.equal(reversed.transactions.at(-1).rateNumerator,'500');
  assert.equal(reversed.transactions.at(-1).rateDenominator,'29');
+ const alteredRate=structuredClone(reversed);alteredRate.transactions.at(-1).rateNumerator='1';
+ assert.throws(()=>E.importBackup({app:'MiSueldo',schema:E.SCHEMA,data:alteredRate}),/tasas o cuentas/);
  const spent=E.postTransaction(fx,{id:'usd-spent',type:'expense',accountId:'usd',category:'Compra',amount:100,date:'2026-04-02'});
  assert.throws(()=>E.reverseTransaction(spent,'fx-reversible','fx-reversal-spent','2026-04-03'),/Fondos insuficientes/);
  assert.equal(E.accountBalances(spent).usd,480);
