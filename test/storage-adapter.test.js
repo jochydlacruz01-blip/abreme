@@ -61,3 +61,16 @@ test('si falla la escritura no se altera la base heredada',()=>{
  assert.throws(()=>A.loadOrMigrate(storage,old));
  assert.equal(JSON.stringify(old),before);
 });
+
+test('respaldo completo conserva los presupuestos heredados',()=>{
+ const envelope=A.migrateLegacyDatabase(legacy(),{currency:'DOP'});
+ const raw=A.exportStorageBackup(envelope);
+ const restored=A.importStorageBackup(raw);
+ assert.deepEqual(restored.legacyPreserved,{pres:{Comida:20000}});
+ assert.deepEqual(restored.data,envelope.data);
+});
+test('rechaza respaldo con presupuestos heredados malformados',()=>{
+ const envelope=A.migrateLegacyDatabase(legacy(),{currency:'DOP'});
+ envelope.legacyPreserved={pres:[]};
+ assert.throws(()=>A.exportStorageBackup(envelope));
+});
