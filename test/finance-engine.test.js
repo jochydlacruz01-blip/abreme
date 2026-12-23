@@ -557,6 +557,7 @@ test('valida que el capital pagado coincida con el historial y que ningún pago 
  tampered.debts[0].paid=8000;
  assert.throws(()=>E.importBackup({app:'MiSueldo',schema:E.SCHEMA,data:tampered}),/no coincide con su historial/);
  assert.throws(()=>E.postTransaction(s,{id:'early-debt-payment',type:'debt_payment',debtId:'ledger-loan',accountId:'cash',category:'Intereses de deuda',principalAmount:500,interestAmount:100,amount:600,date:'2026-01-31'}),/anterior a su creación/);
+ assert.throws(()=>E.addDebtPayment(s,'ledger-loan',500,'early-legacy-payment','2026-01-31'),/precede a su creación/);
  const reversed=E.reverseDebtPayment(paid,'ledger-loan-payment','ledger-loan-reversal','2026-03-11');
  assert.equal(reversed.debts[0].paid,0);
  assert.equal(E.importBackup(E.exportBackup(reversed)).debts[0].paid,0);
