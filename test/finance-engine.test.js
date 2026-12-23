@@ -526,7 +526,7 @@ test('revertir un pago de tarjeta respeta el límite de crédito al devolver la 
  const reversed=E.reverseTransaction(s,'card-payment-reversal-test','card-payment-reversal-entry','2026-04-03');
  assert.equal(E.accountBalances(reversed)['card-pay'],-8000);
  assert.equal(E.creditCardStatus(reversed,'card-pay').available,2000);
- assert.throws(()=>E.reverseTransaction(s,'card-payment-reversal-test','card-payment-reversal-entry-2','2026-04-03'),/ya fue revertido/);
+ assert.throws(()=>E.reverseTransaction(reversed,'card-payment-reversal-test','card-payment-reversal-entry-2','2026-04-03'),/ya fue revertido/);
 });
 
 
