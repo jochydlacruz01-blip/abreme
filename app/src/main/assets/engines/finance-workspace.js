@@ -17,6 +17,7 @@ function reconcile(storage,statement){const {E}=deps();return E.reconcile(getSta
 function recordReconciliation(storage,statement,auditId){const {E}=deps();let result;const state=update(storage,s=>{const out=E.recordReconciliation(s,statement,auditId);result=out.result;return out.state;});return {state,result};}
 function exchange(storage,details){return mutate(storage,'postCurrencyExchange',[details]);}
 function reverse(storage,transactionId,reversalId,date,note){return mutate(storage,'reverseTransaction',[transactionId,reversalId,date,note]);}
+function reverseDebtPayment(storage,transactionId,reversalId,date,note){return mutate(storage,'reverseDebtPayment',[transactionId,reversalId,date,note]);}
 function createDebt(storage,debt){return mutate(storage,'createDebt',[debt]);}
 function debtSchedule(storage,debtId){const {E}=deps(),debt=getState(storage).debts.find(d=>d.id===debtId);if(!debt)fail('Deuda inexistente');return E.debtSchedule(debt);}
 function payDebt(storage,debtId,accountId,principalAmount,interestAmount,txId,date){return mutate(storage,'payDebtFromAccount',[debtId,accountId,principalAmount,interestAmount,txId,date]);}
@@ -37,7 +38,7 @@ function creditCardStatus(storage,accountId){const {E}=deps();return E.creditCar
 function exportBackup(storage){const {A}=deps();return A.exportStorageBackup(read(storage).envelope);}
 function restore(storage,raw){const {A}=deps();return A.restoreStorageBackup(storage,raw);}
 function replaceBackup(storage,raw,expectedCurrentRaw){const {A}=deps();return A.replaceStorageBackup(storage,raw,expectedCurrentRaw);}
-const api={activate,getState,addAccount,renameAccount,postTransaction,adjustBalance,reconcile,recordReconciliation,exchange,reverse,createDebt,debtSchedule,payDebt,updateDebt,createGoal,contribute,withdrawGoal,updateGoal,setBudget,removeBudget,addRecurrence,removeRecurrence,generateRecurring,report,budgetStatus,balances,creditCardStatus,exportBackup,restore,replaceBackup};
+const api={activate,getState,addAccount,renameAccount,postTransaction,adjustBalance,reconcile,recordReconciliation,exchange,reverse,reverseDebtPayment,createDebt,debtSchedule,payDebt,updateDebt,createGoal,contribute,withdrawGoal,updateGoal,setBudget,removeBudget,addRecurrence,removeRecurrence,generateRecurring,report,budgetStatus,balances,creditCardStatus,exportBackup,restore,replaceBackup};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.MiSueldoFinanceWorkspace=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
