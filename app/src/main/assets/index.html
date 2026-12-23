@@ -10,7 +10,7 @@ button{background:#0d4f3c;color:#fff;border:0}
 .i{background:#fff;padding:10px;border-bottom:1px solid #dde6e2;display:flex;justify-content:space-between;gap:8px}
 .i button{width:auto;padding:6px 10px;margin:0 0 0 4px}
 progress{width:100%;accent-color:#0d4f3c}
-.mal{color:#b3261e;font-weight:700}
+.mal{color:#b3261e;font-weight:700}\n#finance-panel{margin-top:14px}#finance-panel form{background:#fff;padding:10px;border-radius:10px;margin:8px 0}#finance-panel button{margin-top:6px}.ok{color:#0d6848;font-weight:700}.mal{color:#b3261e;font-weight:700}
 </style></head><body>
 <header><input type="month" id="mes"><div>Disponible</div><div id="disp"></div><div id="det"></div></header>
 <h2 id="tit">Nuevo movimiento</h2>
@@ -35,8 +35,35 @@ progress{width:100%;accent-color:#0d4f3c}
 <button id="resp">Compartir respaldo completo</button>
 <textarea id="txt" rows="3" placeholder="Pega aquí un respaldo para restaurarlo"></textarea>
 <button id="rest">Restaurar respaldo</button>
-<script src="engines/finance-engine.js"></script>
+
+<hr><h2>Espacio financiero avanzado</h2>
+<p>El registro clásico sigue funcionando como siempre. El nuevo espacio se activa únicamente con confirmación y crea datos versionados sin borrar la clave heredada.</p>
+<button id="finance-activate" type="button">Activar espacio financiero (migración explícita)</button>
+<div id="finance-panel" hidden>
+ <div class="i" style="display:block"><b>Saldos por moneda</b><div id="finance-totals"></div><div id="finance-accounts"></div></div>
+ <h2>Cuentas</h2>
+ <form data-finance-action="account"><input name="name" required placeholder="Nombre de cuenta"><input name="currency" required maxlength="3" value="DOP" placeholder="Moneda ISO (DOP, USD)"><input name="opening" inputmode="decimal" placeholder="Saldo inicial (opcional)"><input name="date" type="date"><button>Crear cuenta</button></form>
+ <h2>Ingresos y gastos del espacio financiero</h2>
+ <form data-finance-action="transaction"><select name="type"><option value="income">Ingreso</option><option value="expense">Gasto</option></select><select name="accountId" data-account-options required></select><input name="category" required placeholder="Categoría"><input name="amount" required inputmode="decimal" placeholder="Importe"><input name="date" type="date"><input name="note" placeholder="Nota"><button>Registrar movimiento</button></form>
+ <h2>Ajuste y conciliación de cuentas</h2>
+ <form data-finance-action="adjust"><select name="accountId" data-account-options required></select><input name="target" required inputmode="decimal" placeholder="Saldo real contado"><input name="date" type="date"><input name="reason" required placeholder="Motivo del ajuste"><button>Ajustar saldo con auditoría</button></form>
+ <form data-finance-action="reconcile"><select name="accountId" data-account-options required></select><input name="reported" required inputmode="decimal" placeholder="Saldo según banco / estado"><input name="date" type="date"><button>Conciliar y registrar resultado</button></form>
+ <h2>Conversión explícita entre monedas</h2>
+ <form data-finance-action="exchange"><select name="fromAccountId" data-account-options required></select><select name="toAccountId" data-account-options required></select><input name="fromAmount" required inputmode="decimal" placeholder="Importe que sale"><input name="toAmount" required inputmode="decimal" placeholder="Importe que entra"><input name="numerator" required inputmode="numeric" placeholder="Numerador de tasa (ej. 29)"><input name="denominator" required inputmode="numeric" placeholder="Denominador (ej. 500)"><input name="date" type="date"><input name="note" placeholder="Referencia del cambio"><button>Registrar conversión</button></form>
+ <h2>Deudas</h2><form data-finance-action="debt"><input name="name" required placeholder="Nombre de la deuda"><input name="principal" required inputmode="decimal" placeholder="Principal"><input name="date" type="date"><button>Crear deuda</button></form>
+ <div id="finance-debts"></div><form data-finance-action="debt-pay"><select name="debtId" data-debt-options required></select><select name="accountId" data-account-options required></select><input name="amount" required inputmode="decimal" placeholder="Pago"><input name="date" type="date"><button>Registrar pago desde cuenta</button></form>
+ <h2>Metas de ahorro</h2><form data-finance-action="goal"><input name="name" required placeholder="Nombre de la meta"><input name="target" required inputmode="decimal" placeholder="Objetivo"><input name="date" type="date"><button>Crear meta</button></form>
+ <div id="finance-goals"></div><form data-finance-action="goal-add"><select name="goalId" data-goal-options required></select><select name="accountId" data-account-options required></select><input name="amount" required inputmode="decimal" placeholder="Aporte"><input name="date" type="date"><button>Aportar desde cuenta</button></form>
+ <h2>Presupuestos</h2><form data-finance-action="budget"><input name="category" required placeholder="Categoría"><input name="month" type="month"><input name="limit" required inputmode="decimal" placeholder="Límite mensual"><button>Guardar presupuesto</button></form>
+ <h2>Movimientos recurrentes</h2><form data-finance-action="recurrence"><input name="name" placeholder="Descripción"><select name="type"><option value="expense">Gasto</option><option value="income">Ingreso</option></select><select name="accountId" data-account-options required></select><input name="category" required placeholder="Categoría"><input name="amount" required inputmode="decimal" placeholder="Importe"><input name="day" required type="number" min="1" max="31" placeholder="Día del mes"><input name="date" type="date"><button>Crear regla recurrente</button></form>
+ <div id="finance-rules"></div><form data-finance-action="recurrence-run"><input name="month" type="month"><button>Generar movimientos del mes (sin duplicados)</button></form>
+ <h2>Reportes</h2><form data-finance-action="report"><input name="month" type="month"><input name="currency" required maxlength="3" value="DOP" placeholder="Moneda"><button>Calcular reporte mensual</button></form>
+ <h2>Respaldo y recuperación</h2><form data-finance-action="backup"><button>Generar respaldo financiero</button></form><textarea id="finance-backup-text" rows="5" placeholder="El respaldo generado aparece aquí"></textarea><button id="finance-backup-copy" type="button">Copiar respaldo</button>
+ <form data-finance-action="restore"><textarea name="backup" required rows="4" placeholder="Pega aquí un respaldo financiero"></textarea><button>Restaurar en almacenamiento financiero vacío</button></form>
+</div>
+<div id="finance-status" role="status" aria-live="polite"></div>
+\n<script src="engines/finance-engine.js"></script>
 <script src="engines/storage-adapter.js"></script>
 <script src="engines/finance-workspace.js"></script>
-<script src="calc.js"></script><script src="app.js"></script>
+<script src="calc.js"></script><script src="app.js"></script><script src="engines/finance-ui.js"></script>
 </body></html>
