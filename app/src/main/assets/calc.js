@@ -1,14 +1,16 @@
 // Todo el dinero se guarda en centavos (enteros): sin errores de decimales.
 function aCentavos(t){
-  const s=String(t).trim().replace(/,/g,'');
-  if(!/^\d{1,10}(\.\d{1,2})?$/.test(s))return null;
-  const [e,d='']=s.split('.');
+  const s=String(t).trim();
+  // Acepta enteros simples o miles agrupados correctamente; el decimal usa punto.
+  if(!/^(?:\\d{1,10}|\\d{1,3}(?:,\\d{3})+)(?:\\.\\d{1,2})?$/.test(s))return null;
+  const limpio=s.replace(/,/g,'');
+  const [e,d='']=limpio.split('.');
   const c=Number(e)*100+Number(d.padEnd(2,'0'));
-  return c>0?c:null;
+  return Number.isSafeInteger(c)&&c>0?c:null;
 }
 function dinero(c){
   const a=Math.abs(c);
-  return (c<0?'-':'')+'RD$ '+String(Math.floor(a/100)).replace(/\B(?=(\d{3})+$)/g,',')+'.'+String(a%100).padStart(2,'0');
+  return (c<0?'-':'')+'RD$ '+String(Math.floor(a/100)).replace(/\\B(?=(\\d{3})+$)/g,',')+'.'+String(a%100).padStart(2,'0');
 }
 function resumen(movs,mes){
   const r={anterior:0,ingresos:0,gastos:0,cat:{}};
@@ -23,7 +25,6 @@ function resumen(movs,mes){
   r.disponible=r.anterior+r.ingresos-r.gastos;
   return r;
 }
-// Cuánto se puede gastar por día hasta fin de mes (incluye hoy)
 function porDia(disp,hoy){
   const [a,m,d]=hoy.split('-').map(Number);
   return disp>0?Math.floor(disp/(new Date(a,m,0).getDate()-d+1)):0;
