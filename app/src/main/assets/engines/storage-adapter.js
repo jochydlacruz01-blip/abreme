@@ -25,12 +25,9 @@ function migrateLegacyDatabase(legacy,options={}){
   if(m.fid)row.recurrenceKey='legacy-fixed-'+m.fid+'@'+m.fecha.slice(0,7);
   s.transactions.push(row);
  }
- for(const [category,limit] of Object.entries(legacy.pres)){
-  if(typeof category!=='string'||!category.trim()||!Number.isSafeInteger(limit)||limit<=0)fail('Presupuesto heredado inválido');
-  s.budgets.push({id:'legacy-budget-'+s.budgets.length,category,month:options.budgetMonth||'2026-01',limit});
- }
+ // Los presupuestos heredados no tienen período asociado; se conservan intactos en legacyPreserved.
  E.validateState(s);
- return {app:'MiSueldo',storageSchema:1,migratedFrom:'legacy-db-v1',data:s};
+ return {app:'MiSueldo',storageSchema:1,migratedFrom:'legacy-db-v1',data:s,legacyPreserved:{pres:JSON.parse(JSON.stringify(legacy.pres))}};
 }
 const api={migrateLegacyDatabase};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
