@@ -169,7 +169,7 @@ function creditCardStatus(s,accountId){validateState(s);const a=s.accounts.find(
 function creditCardStatement(s,accountId,closingMonth){
  validateState(s);if(!validMonth(closingMonth))fail('Mes de corte inválido');
  const a=s.accounts.find(x=>x.id===accountId);if(!a||a.kind!=='credit_card')fail('Tarjeta de crédito inexistente');
- const closingDate=dueDate(closingMonth,a.statementClosingDay),previousClosingDate=addMonthsClamped(closingDate,-1),periodStart=addDays(previousClosingDate,1);
+ const closingDate=dueDate(closingMonth,a.statementClosingDay),previousMonth=addMonthsClamped(closingMonth+'-01',-1).slice(0,7),previousClosingDate=dueDate(previousMonth,a.statementClosingDay),periodStart=addDays(previousClosingDate,1);
  if(closingDate<a.createdAt)fail('El corte precede a la apertura de la tarjeta');
  const balanceAt=asOf=>{if(asOf<a.createdAt)return 0;let balance=a.openingBalance;for(const t of s.transactions){if(t.date>asOf)continue;if(t.accountId===accountId){if(t.type==='income')balance=safeAdd(balance,t.amount);else if(t.type==='expense'||t.type==='debt_payment')balance=safeAdd(balance,-t.amount);else if(t.type==='debt_payment_reversal')balance=safeAdd(balance,t.amount);else if(t.type==='transfer'||t.type==='exchange')balance=safeAdd(balance,-t.amount);}if((t.type==='transfer'||t.type==='exchange')&&t.toAccountId===accountId)balance=safeAdd(balance,t.type==='exchange'?t.toAmount:t.amount);}return balance;};
  const inCycle=s=>s.date>=periodStart&&s.date<=closingDate;
