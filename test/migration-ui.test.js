@@ -1,0 +1,22 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const root=path.join(__dirname,'../app/src/main/assets');
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const app=fs.readFileSync(path.join(root,'app.js'),'utf8');
+
+test('la interfaz carga los motores antes del código de aplicación',()=>{
+  assert.ok(html.indexOf('engines/finance-engine.js')<html.indexOf('engines/storage-adapter.js'));
+  assert.ok(html.indexOf('engines/storage-adapter.js')<html.indexOf('app.js'));
+});
+
+test('la interfaz ofrece una vista previa de migración claramente no destructiva',()=>{
+  assert.match(html,/id="previsualizar"/);
+  assert.match(html,/role="status"/);
+  assert.match(app,/previewLegacyMigration\(db/);
+  assert.match(app,/sin cambios guardados/);
+  assert.match(app,/La clave actual/);
+  assert.doesNotMatch(app,/commitPreparedMigration\s*\(/);
+  assert.doesNotMatch(app,/loadOrMigrate\s*\(/);
+});
