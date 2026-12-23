@@ -38,3 +38,26 @@ test('rechaza IDs repetidos, fechas imposibles y monedas inválidas',()=>{
  assert.throws(()=>A.migrateLegacyDatabase(badDate,{currency:'DOP'}));
  assert.throws(()=>A.migrateLegacyDatabase(legacy(),{currency:'DOP$'}));
 });
+
+test('persistencia versionada verifica escritura y conserva la clave db',()=>{
+ const values=new Map([['db',JSON.stringify(legacy())]]);
+ const storage={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,v)};
+ const first=A.loadOrMigrate(storage,legacy(),{currency:'DOP'});
+ assert.equal(first.migrated,true);
+ assert.equal(values.get('db'),JSON.stringify(legacy()));
+ const second=A.loadOrMigrate(storage,{}, {currency:'DOP'});
+ assert.equal(second.migrated,false);
+ assert.deepEqual(second.state,first.state);
+});
+test('no sobrescribe un almacenamiento financiero existente dañado',()=>{
+ const values=new Map([[A.STORAGE_KEY,'{mal json'],['db',JSON.stringify(legacy())]]);
+ const storage={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,v)};
+ assert.throws(()=>A.loadOrMigrate(storage,legacy()));
+ assert.equal(values.get(A.STORAGE_KEY),'{mal json');
+});
+test('si falla la escritura no se altera la base heredada',()=>{
+ const old=legacy(),before=JSON.stringify(old);
+ const storage={getItem:()=>null,setItem:()=>{throw new Error('quota')}};
+ assert.throws(()=>A.loadOrMigrate(storage,old));
+ assert.equal(JSON.stringify(old),before);
+});
