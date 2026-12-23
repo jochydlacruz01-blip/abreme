@@ -312,7 +312,7 @@ test('calendario de deuda refleja principal pendiente y rechaza configuración i
  assert.equal(schedule.remainingBalance,0);
  assert.equal(schedule.totalPrincipal,8000);
  assert.equal(schedule.totalInterest,0);
- assert.equal(schedule.rows.length,2);
+ assert.equal(schedule.rows.length,3);
  let s=base();
  assert.throws(()=>E.createDebt(s,{id:'bad-loan',name:'Incompleto',principal:10000,createdAt:'2026-01-01',annualRateBps:1200}),/Calendario/);
  assert.throws(()=>E.debtSchedule({...debt,annualRateBps:-1}),/calendario/);
