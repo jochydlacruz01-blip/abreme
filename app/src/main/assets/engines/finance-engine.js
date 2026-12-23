@@ -42,6 +42,7 @@ function reverseTransaction(state,transactionId,reversalId,dateValue,note='Rever
  validateState(state);
  const original=state.transactions.find(t=>t.id===transactionId);
  if(!original)fail('Movimiento original inexistente');
+ if(original.reversalOf)fail('No se puede revertir una reversión');
  if(state.transactions.some(t=>t.reversalOf===transactionId))fail('El movimiento ya fue revertido');
  if(!id(reversalId)||state.transactions.some(t=>t.id===reversalId)||!date(dateValue))fail('Identificador o fecha de reversión inválidos');
  const reversal=original.type==='transfer'
