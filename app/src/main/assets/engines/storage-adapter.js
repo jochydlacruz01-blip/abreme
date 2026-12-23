@@ -9,7 +9,7 @@ function migrateLegacyDatabase(legacy,options={}){
  const currency=options.currency||'DOP';
  if(!/^[A-Z]{3}$/.test(currency))fail('Moneda inválida');
  const s=E.createState();
- s.accounts.push({id:'legacy-cash',name:'Efectivo',currency,openingBalance:0,createdAt:options.migrationDate||'2026-01-01'});
+ s.accounts.push({id:'legacy-cash',name:'Efectivo',currency,openingBalance:0,createdAt:options.migrationDate||(legacy.movs[0]&&legacy.movs[0].fecha)||(legacy.fijos[0]&&legacy.fijos[0].desde+'-01')||'1970-01-01'});
  const fixedById=new Map();
  for(const f of legacy.fijos){
   if(!f||typeof f.id!=='string'||fixedById.has(f.id)||!['i','g'].includes(f.tipo)||!Number.isSafeInteger(f.monto)||f.monto<=0||typeof f.cat!=='string'||!f.cat.trim()||!Number.isInteger(f.dia)||f.dia<1||f.dia>31||typeof f.desde!=='string'||!/^\\d{4}-\\d{2}$/.test(f.desde))fail('Movimiento fijo heredado inválido');
