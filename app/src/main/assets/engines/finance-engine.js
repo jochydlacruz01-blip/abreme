@@ -54,7 +54,7 @@ function reverseTransaction(state,transactionId,reversalId,dateValue,note='Rever
   ? {id:reversalId,type:'exchange',accountId:original.toAccountId,toAccountId:original.accountId,amount:original.toAmount,toAmount:original.amount,rateNumerator:original.rateDenominator,rateDenominator:original.rateNumerator,date:dateValue,note,reversalOf:transactionId}
   : original.type==='transfer'
   ? {id:reversalId,type:'transfer',accountId:original.toAccountId,toAccountId:original.accountId,amount:original.amount,date:dateValue,note,reversalOf:transactionId}
-  : {id:reversalId,type:original.type==='income'?'expense':'income',accountId:original.accountId,category:original.category,amount:original.amount,date:dateValue,note,reversalOf:transactionId};
+  : {id:reversalId,type:original.type==='income'?'expense':'income',accountId:original.accountId,category:original.category,amount:original.amount,date:dateValue,note,reversalOf:transactionId,...(original.adjustment?{adjustment:true}:{})};
  const next=postTransaction(state,reversal);
  next.audit.push({id:'audit-reversal-'+reversalId,action:'transaction.reversed',entityId:transactionId,amount:original.amount,date:dateValue});
  validateState(next);return next;
