@@ -31,7 +31,7 @@ function refresh(){
   $('finance-totals').textContent=Object.entries(v.totals).map(([c,n])=>c+': '+money(n)).join(' · ');
  }catch(e){status(e.message,true);}
 }
-function csvCell(value){let s=String(value??'');if(/^[\\u0000-\\u0020]*[=+\\-@]/.test(s))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
+function csvCell(value){let s=String(value??'');const first=s.trimStart().charAt(0);if('=+-@'.includes(first))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
 function field(form,name){const el=form.elements.namedItem(name);return el?el.value.trim():'';}
 function account(form,name='accountId'){return field(form,name);}
 function date(form){return field(form,'date')||today();}
