@@ -172,3 +172,53 @@ test('eliminar presupuesto y regla recurrente conserva transacciones e historial
  assert.throws(()=>E.removeBudget(removedRule,'Comida','2026-03','audit-budget-again','2026-03-07'));
  assert.throws(()=>E.removeRecurrence(removedRule,'rent-rule','audit-rule-again','2026-03-07'));
 });
+
+
+test('ajuste de saldo registra diferencia como movimiento y no muta el estado previo',()=>{
+ let s=base();s=E.postTransaction(s,{id:'before-adjust',type:'expense',accountId:'cash',category:'Comida',amount:2500,date:'2026-04-01'});
+ const adjusted=E.adjustAccountBalance(s,'cash',105000,'adjust-1','2026-04-02','Conteo físico de efectivo');
+ assert.equal(E.accountBalances(adjusted).cash,105000);
+ assert.equal(adjusted.transactions.at(-1).category,'Ajuste de saldo');
+ assert.equal(adjusted.transactions.at(-1).note,'Conteo físico de efectivo');
+ assert.equal(E.accountBalances(s).cash,97500);
+ assert.throws(()=>E.adjustAccountBalance(adjusted,'cash',105000,'adjust-2','2026-04-03','Sin diferencia'),/ya coincide/);
+ assert.throws(()=>E.adjustAccountBalance(adjusted,'cash',-1,'adjust-3','2026-04-03','Saldo negativo'));
+ assert.throws(()=>E.adjustAccountBalance(adjusted,'cash',100,'adjust-4','2026-02-30','Fecha inválida'));
+ assert.throws(()=>E.adjustAccountBalance(adjusted,'cash',100,'adjust-1','2026-04-03','Duplicado'));
+});
+test('conciliación calcula saldo a fecha de corte y registra discrepancia sin alterar movimientos',()=>{
+ let s=base();
+ s=E.postTransaction(s,{id:'rec-income',type:'income',accountId:'bank',category:'Nómina',amount:7000,date:'2026-04-01'});
+ s=E.postTransaction(s,{id:'rec-expense',type:'expense',accountId:'bank',category:'Compra',amount:1000,date:'2026-04-10'});
+ const check=E.reconcile(s,{accountId:'bank',reportedBalance:57000,date:'2026-04-05'});
+ assert.deepEqual(check,{accountId:'bank',date:'2026-04-05',calculated:57000,reported:57000,difference:0,matches:true});
+ const mismatch=E.recordReconciliation(s,{accountId:'bank',reportedBalance:56000,date:'2026-04-10'},'audit-reconcile-1');
+ assert.equal(mismatch.result.difference,-1000);
+ assert.equal(mismatch.state.audit.at(-1).action,'account.reconciled');
+ assert.equal(mismatch.state.transactions.length,s.transactions.length);
+ assert.equal(E.accountBalances(mismatch.state).bank,56000);
+ assert.throws(()=>E.recordReconciliation(mismatch.state,{accountId:'bank',reportedBalance:56000,date:'2026-04-10'},'audit-reconcile-1'),/duplicado/);
+ assert.throws(()=>E.reconcile(s,{accountId:'bank',reportedBalance:1,date:'2026-02-30'}),/Fecha/);
+});
+test('conversión entre monedas exige importes explícitos y tasa racional exacta',()=>{
+ let s=base();s=E.addAccount(s,{id:'usd',name:'Cuenta USD',currency:'USD',openingBalance:0,createdAt:'2026-01-01'});
+ const fx=E.postCurrencyExchange(s,{id:'fx-valid',fromAccountId:'cash',toAccountId:'usd',fromAmount:10000,toAmount:580,rateNumerator:29,rateDenominator:500,date:'2026-04-01',note:'Cambio documentado'});
+ assert.equal(E.accountBalances(fx).cash,90000);
+ assert.equal(E.accountBalances(fx).usd,580);
+ assert.deepEqual(E.totalByCurrency(fx),{DOP:140000,USD:580});
+ assert.equal(E.monthlyReport(fx,'2026-04','DOP').net,0);
+ assert.throws(()=>E.postCurrencyExchange(s,{id:'fx-bad-rate',fromAccountId:'cash',toAccountId:'usd',fromAmount:10000,toAmount:600,rateNumerator:29,rateDenominator:500,date:'2026-04-01'}),/tasa/);
+ assert.throws(()=>E.postCurrencyExchange(s,{id:'fx-bad-date',fromAccountId:'cash',toAccountId:'usd',fromAmount:10000,toAmount:580,rateNumerator:29,rateDenominator:500,date:'2026-02-30'}));
+ assert.throws(()=>E.postCurrencyExchange(fx,{id:'fx-valid',fromAccountId:'cash',toAccountId:'usd',fromAmount:10000,toAmount:580,rateNumerator:29,rateDenominator:500,date:'2026-04-01'}),/duplicado/);
+});
+test('respaldo restaura historial FX y rechaza datos dañados o versión ajena',()=>{
+ let s=base();s=E.addAccount(s,{id:'usd',name:'USD',currency:'USD',openingBalance:0,createdAt:'2026-01-01'});
+ s=E.postCurrencyExchange(s,{id:'fx-backup',fromAccountId:'cash',toAccountId:'usd',fromAmount:5000,toAmount:290,rateNumerator:29,rateDenominator:500,date:'2026-04-01'});
+ const restored=E.importBackup(E.exportBackup(s));
+ assert.deepEqual(restored,s);
+ assert.equal(E.accountBalances(restored).usd,290);
+ assert.throws(()=>E.importBackup('{bad json'));
+ assert.throws(()=>E.importBackup({app:'MiSueldo',schema:99,data:s}),/incompatible/);
+ const corrupted=E.exportBackup(s).replace('"toAmount":290','"toAmount":291');
+ assert.throws(()=>E.importBackup(corrupted),/tasa/);
+});
