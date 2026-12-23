@@ -541,3 +541,6 @@ test('restauración rechaza historial manipulado que revierte fondos ya gastados
  assert.throws(()=>E.importBackup({app:'MiSueldo',schema:E.SCHEMA,data:corrupt}),/fondos insuficientes/i);
  assert.equal(E.accountBalances(s)['backup-destination'],5000);
 });
+
+
+test('valida fondos de transferencias por fecha y no por orden de inserción',()=>{let valid=base();valid=E.postTransaction(valid,{id:'historical-transfer',type:'transfer',accountId:'cash',toAccountId:'bank',amount:80000,date:'2026-02-02'});valid=E.postTransaction(valid,{id:'backdated-income',type:'income',accountId:'cash',category:'Ingreso anterior',amount:30000,date:'2026-02-01'});assert.deepEqual(E.accountBalances(valid),{cash:50000,bank:130000});let invalid=base();invalid=E.postTransaction(invalid,{id:'future-income',type:'income',accountId:'cash',category:'Ingreso futuro',amount:50000,date:'2026-02-03'});assert.throws(()=>E.postTransaction(invalid,{id:'premature-transfer',type:'transfer',accountId:'cash',toAccountId:'bank',amount:120000,date:'2026-02-02'}),/fondos insuficientes/);});
