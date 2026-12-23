@@ -133,7 +133,7 @@ test('restaura respaldo financiero en almacenamiento vacío y verifica lectura p
  const source=A.migrateLegacyDatabase(legacy(),{currency:'DOP'});
  const raw=A.exportStorageBackup(source);
  const values=new Map([['db',JSON.stringify(legacy())]]);
- const storage={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,v)};
+ const storage={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
  const restored=A.restoreStorageBackup(storage,raw);
  assert.equal(restored.restored,true);
  assert.equal(restored.state.transactions.length,3);
