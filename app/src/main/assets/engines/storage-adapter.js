@@ -47,26 +47,30 @@ function loadOrMigrate(storage,legacy,options={}){
   return {state:envelope.data,migrated:false};
  }
  const envelope=migrateLegacyDatabase(legacy,options),serialized=JSON.stringify(envelope);
- storage.setItem(STORAGE_KEY,serialized);
- const verified=storage.getItem(STORAGE_KEY);
- if(verified!==serialized)fail('No se pudo verificar la escritura de la migración');
- const parsed=JSON.parse(verified);root.MiSueldoFinance.validateState(parsed.data);root.MiSueldoFinance.accountBalances(parsed.data);
- return {state:parsed.data,migrated:true,legacyPreserved:parsed.legacyPreserved};
+ if(typeof storage.removeItem!=='function')fail('El almacenamiento no permite rollback seguro de la migración');
+ try{
+  storage.setItem(STORAGE_KEY,serialized);
+  const verified=storage.getItem(STORAGE_KEY);
+  if(verified!==serialized)fail('No se pudo verificar la escritura de la migración');
+  const parsed=JSON.parse(verified);root.MiSueldoFinance.validateState(parsed.data);root.MiSueldoFinance.accountBalances(parsed.data);
+  return {state:parsed.data,migrated:true,legacyPreserved:parsed.legacyPreserved};
+ }catch(error){try{storage.removeItem(STORAGE_KEY);}catch(rollbackError){fail('Falló la migración y no se pudo limpiar la escritura parcial');}throw error;}
 }
 function previewLegacyMigration(legacy,options={}){
  const envelope=migrateLegacyDatabase(legacy,options);
  return {summary:{accounts:envelope.data.accounts.length,transactions:envelope.data.transactions.length,recurrences:envelope.data.recurrences.length,preservedBudgets:Object.keys(envelope.legacyPreserved.pres).length,currency:envelope.data.accounts[0].currency},envelope};
 }
 function commitPreparedMigration(storage,envelope){
- if(!storage||typeof storage.getItem!=='function'||typeof storage.setItem!=='function')fail('Almacenamiento no disponible');
+ if(!storage||typeof storage.getItem!=='function'||typeof storage.setItem!=='function'||typeof storage.removeItem!=='function')fail('Almacenamiento no disponible para migración segura');
  if(storage.getItem(STORAGE_KEY)!==null)fail('Ya existen datos financieros; no se sobrescribirán');
- const prepared=importStorageBackup(envelope);
- const serialized=JSON.stringify(prepared);
- storage.setItem(STORAGE_KEY,serialized);
- const verified=storage.getItem(STORAGE_KEY);
- if(verified!==serialized)fail('No se pudo verificar la migración; los datos heredados se conservaron');
- const checked=importStorageBackup(verified);
- return {state:checked.data,legacyPreserved:checked.legacyPreserved,committed:true};
+ const prepared=importStorageBackup(envelope),serialized=JSON.stringify(prepared);
+ try{
+  storage.setItem(STORAGE_KEY,serialized);
+  const verified=storage.getItem(STORAGE_KEY);
+  if(verified!==serialized)fail('No se pudo verificar la migración; los datos heredados se conservaron');
+  const checked=importStorageBackup(verified);
+  return {state:checked.data,legacyPreserved:checked.legacyPreserved,committed:true};
+ }catch(error){try{storage.removeItem(STORAGE_KEY);}catch(rollbackError){fail('Falló la migración y no se pudo limpiar la escritura parcial');}throw error;}
 }
 function validatePreservedBudgets(preserved){
  if(!preserved||typeof preserved!=='object'||!preserved.pres||typeof preserved.pres!=='object'||Array.isArray(preserved.pres))fail('Presupuestos heredados inválidos');
