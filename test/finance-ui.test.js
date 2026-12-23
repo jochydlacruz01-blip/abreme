@@ -12,6 +12,12 @@ test('la pantalla conserva el modo heredado y carga el espacio financiero despu√
  assert.match(html,/data-finance-action="goal-add"/);
  assert.match(html,/data-finance-action="recurrence-run"/);
  assert.match(html,/data-finance-action="replace"/);
+ assert.match(html,/data-finance-action="rename-account"/);
+ assert.match(html,/data-finance-action="debt-update"/);
+ assert.match(html,/data-finance-action="goal-update"/);
+ assert.match(html,/data-finance-action="budget-remove"/);
+ assert.match(html,/data-finance-action="recurrence-remove"/);
+ assert.match(html,/data-finance-action="reverse"/);
  assert.ok(html.indexOf('engines/finance-workspace.js')<html.indexOf('engines/finance-ui.js'));
  assert.match(html,/id="guardar"/);
 });
