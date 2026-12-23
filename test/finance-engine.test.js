@@ -192,7 +192,7 @@ test('conciliación calcula saldo a fecha de corte y registra discrepancia sin a
  s=E.postTransaction(s,{id:'rec-expense',type:'expense',accountId:'bank',category:'Compra',amount:1000,date:'2026-04-10'});
  const check=E.reconcile(s,{accountId:'bank',reportedBalance:57000,date:'2026-04-05'});
  assert.deepEqual(check,{accountId:'bank',date:'2026-04-05',calculated:57000,reported:57000,difference:0,matches:true});
- const mismatch=E.recordReconciliation(s,{accountId:'bank',reportedBalance:56000,date:'2026-04-10'},'audit-reconcile-1');
+ const mismatch=E.recordReconciliation(s,{accountId:'bank',reportedBalance:55000,date:'2026-04-10'},'audit-reconcile-1');
  assert.equal(mismatch.result.difference,-1000);
  assert.equal(mismatch.state.audit.at(-1).action,'account.reconciled');
  assert.equal(mismatch.state.transactions.length,s.transactions.length);
