@@ -270,3 +270,11 @@ test('la validación de respaldo rechaza reversiones huérfanas o inconsistentes
  corrupt.transactions.push({id:'orphan-reversal',type:'expense',accountId:'cash',category:'Trabajo',amount:1000,date:'2026-04-02',reversalOf:'missing-original'});
  assert.throws(()=>E.importBackup({app:'MiSueldo',schema:E.SCHEMA,data:corrupt}),/reversión/);
 });
+
+
+test('transferencias y conversiones no permiten usar fondos superiores al saldo de origen',()=>{
+ let s=base();s=E.addAccount(s,{id:'funds-usd',name:'USD fondos',currency:'USD',openingBalance:0,createdAt:'2026-01-01'});
+ assert.throws(()=>E.postTransaction(s,{id:'over-transfer',type:'transfer',accountId:'cash',toAccountId:'bank',amount:100001,date:'2026-04-01'}),/Fondos insuficientes/);
+ assert.throws(()=>E.postCurrencyExchange(s,{id:'over-fx',fromAccountId:'cash',toAccountId:'funds-usd',fromAmount:100001,toAmount:5800,rateNumerator:29,rateDenominator:500,date:'2026-04-01'}),/Fondos insuficientes/);
+ assert.equal(E.accountBalances(s).cash,100000);
+});
