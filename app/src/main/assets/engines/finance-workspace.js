@@ -17,7 +17,8 @@ function reverse(storage,transactionId,reversalId,date,note){const {E}=deps();re
 function report(storage,month,currency){const {E}=deps();return E.monthlyReport(getState(storage),month,currency);}
 function exportBackup(storage){const {A}=deps();return A.exportStorageBackup(read(storage).envelope);}
 function restore(storage,raw){const {A}=deps();return A.restoreStorageBackup(storage,raw);}
-const api={activate,getState,addAccount,adjustBalance,reconcile,recordReconciliation,exchange,reverse,report,exportBackup,restore};
+function replaceBackup(storage,raw,expectedCurrentRaw){const {A}=deps();return A.replaceStorageBackup(storage,raw,expectedCurrentRaw);}
+const api={activate,getState,addAccount,adjustBalance,reconcile,recordReconciliation,exchange,reverse,report,exportBackup,restore,replaceBackup};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.MiSueldoFinanceWorkspace=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
