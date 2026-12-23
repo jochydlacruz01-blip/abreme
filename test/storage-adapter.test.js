@@ -160,3 +160,23 @@ test('restauración elimina escritura parcial si falla la verificación de lectu
  assert.throws(()=>A.restoreStorageBackup(storage,raw),/verificar/);
  assert.equal(values.has(A.STORAGE_KEY),false);
 });
+
+
+test('recupera sobre almacenamiento existente solo con confirmación exacta del estado previo',()=>{
+ const current=A.migrateLegacyDatabase(legacy(),{currency:'DOP'});
+ const replacement=structuredClone(current);replacement.data.transactions[0].amount=130000;
+ const raw=A.exportStorageBackup(replacement),oldRaw=A.exportStorageBackup(current),values=new Map([[A.STORAGE_KEY,oldRaw]]);
+ const storage={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
+ assert.throws(()=>A.replaceStorageBackup(storage,raw,'contenido obsoleto'),/cambió/);
+ const result=A.replaceStorageBackup(storage,raw,oldRaw);
+ assert.equal(result.replaced,true);
+ assert.equal(result.state.transactions[0].amount,130000);
+});
+test('recuperación restaura el respaldo anterior si falla la verificación de escritura',()=>{
+ const current=A.exportStorageBackup(A.migrateLegacyDatabase(legacy(),{currency:'DOP'}));
+ const replacement=A.exportStorageBackup(A.migrateLegacyDatabase(legacy(),{currency:'USD'}));
+ const values=new Map([[A.STORAGE_KEY,current]]);let writes=0;
+ const storage={getItem:k=>values.get(k)||null,setItem:(k,v)=>{writes++;values.set(k,writes===1?v+'bad':v);}};
+ assert.throws(()=>A.replaceStorageBackup(storage,replacement,current),/verificar/);
+ assert.equal(values.get(A.STORAGE_KEY),current);
+});
