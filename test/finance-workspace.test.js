@@ -16,6 +16,8 @@ test('workspace conecta migración explícita, ajustes, conciliación, FX, repor
  assert.equal(balances['workspace-usd'],580);
  assert.equal(W.report(storage,'2026-04','DOP').income,100000);
  assert.equal(W.report(storage,'2026-04','DOP').expense,10000);
+ assert.equal(W.report(storage,'2026-04','USD').income,0);
+ assert.equal(W.report(storage,'2026-04','USD').expense,0);
  W.adjustBalance(storage,'legacy-cash',75000,'workspace-adjust','2026-04-05','Arqueo');
  const check=W.reconcile(storage,{accountId:'legacy-cash',reportedBalance:75000,date:'2026-04-05'});
  assert.equal(check.matches,true);
