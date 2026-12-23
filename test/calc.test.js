@@ -21,3 +21,17 @@ test('fechas',()=>{
   assert.equal(c.fechaFija('2027-02',31),'2027-02-28');
   assert.equal(c.fechaFija('2028-02',30),'2028-02-29');
 });
+
+test('valida respaldos heredados completos antes de restaurar',()=>{
+  const cats={i:['Sueldo'],g:['Comida']};
+  const good={movs:[{id:'m1',tipo:'g',cat:'Comida',monto:2500,fecha:'2026-02-28',nota:'Compra',fid:'f1'}],fijos:[{id:'f1',tipo:'g',cat:'Comida',monto:2500,dia:28,nota:'Compra',desde:'2026-02'}],pres:{Comida:10000}};
+  assert.equal(c.validarRespaldoHeredado(good,cats),true);
+  for(const bad of [
+    {...good,movs:[{...good.movs[0],fecha:'2026-02-30'}]},
+    {...good,movs:[{...good.movs[0],id:'m1'},{...good.movs[0]}]},
+    {...good,fijos:[{...good.fijos[0],dia:32}]},
+    {...good,pres:{Comida:-1}},
+    {...good,pres:{Otra:1000}},
+    {...good,movs:[{...good.movs[0],fid:'missing'}]}
+  ])assert.equal(c.validarRespaldoHeredado(bad,cats),false);
+});
