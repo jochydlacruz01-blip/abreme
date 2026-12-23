@@ -29,7 +29,26 @@ function migrateLegacyDatabase(legacy,options={}){
  E.validateState(s);
  return {app:'MiSueldo',storageSchema:1,migratedFrom:'legacy-db-v1',data:s,legacyPreserved:{pres:JSON.parse(JSON.stringify(legacy.pres))}};
 }
-const api={migrateLegacyDatabase};
+const STORAGE_KEY='misueldo.finance.v1';
+function loadOrMigrate(storage,legacy,options={}){
+ if(!storage||typeof storage.getItem!=='function'||typeof storage.setItem!=='function')fail('Almacenamiento no disponible');
+ const existing=storage.getItem(STORAGE_KEY);
+ if(existing!==null){
+  let envelope;try{envelope=JSON.parse(existing)}catch(e){fail('Los datos financieros nuevos están dañados; no se sobrescribirán');}
+  if(!envelope||envelope.app!=='MiSueldo'||envelope.storageSchema!==1||!envelope.data)fail('Versión de almacenamiento no compatible');
+  root.MiSueldoFinance.validateState(envelope.data);
+  return {state:envelope.data,migrated:false};
+ }
+ const envelope=migrateLegacyDatabase(legacy,options);
+ const serialized=JSON.stringify(envelope);
+ storage.setItem(STORAGE_KEY,serialized);
+ const verified=storage.getItem(STORAGE_KEY);
+ if(verified!==serialized)fail('No se pudo verificar la escritura de la migración');
+ const parsed=JSON.parse(verified);
+ root.MiSueldoFinance.validateState(parsed.data);
+ return {state:parsed.data,migrated:true,legacyPreserved:parsed.legacyPreserved};
+}
+const api={STORAGE_KEY,migrateLegacyDatabase,loadOrMigrate};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.MiSueldoStorageAdapter=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
