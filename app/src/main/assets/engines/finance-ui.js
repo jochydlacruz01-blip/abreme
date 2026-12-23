@@ -10,6 +10,57 @@ const money=n=>(n<0?'-':'')+' '+(Math.abs(n)/100).toLocaleString('es-DO',{minimu
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const status=(msg,bad=false)=>{const el=$('finance-status');el.textContent=msg;el.className=bad?'mal':'ok';};
 const active=()=>localStorage.getItem(KEY)!==null;
+
+function setupFinanceNavigation(){
+ const panel=$('finance-panel');
+ if(panel.querySelector('#finance-nav'))return;
+ const groups=[
+  {id:'overview',label:'Resumen'},
+  {id:'accounts',label:'Cuentas'},
+  {id:'movements',label:'Movimientos'},
+  {id:'debts',label:'Deudas'},
+  {id:'savings',label:'Ahorros'},
+  {id:'budgets',label:'Presupuestos'},
+  {id:'reports',label:'Informes'},
+  {id:'backup',label:'Respaldos'}
+ ];
+ const nav=document.createElement('nav');nav.id='finance-nav';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Secciones financieras');
+ const panes={};
+ groups.forEach((g,i)=>{const pane=document.createElement('section');pane.className='finance-pane';pane.dataset.financePane=g.id;pane.hidden=i!==0;pane.setAttribute('role','tabpanel');pane.id='finance-pane-'+g.id;panes[g.id]=pane;const btn=document.createElement('button');btn.type='button';btn.textContent=g.label;btn.dataset.financeTab=g.id;btn.id='finance-tab-'+g.id;btn.setAttribute('role','tab');btn.setAttribute('aria-controls',pane.id);btn.setAttribute('aria-selected',i===0?'true':'false');btn.tabIndex=i===0?0:-1;nav.appendChild(btn);});
+ const children=Array.from(panel.children);
+ const summary=children.find(el=>el.classList&&el.classList.contains('i'));
+ if(summary)panes.overview.appendChild(summary);
+ let current=null;
+ const category=heading=>{
+  const h=heading.trim().toLowerCase();
+  if(h==='cuentas'||h.startsWith('transferencias')||h.startsWith('ajuste y conciliación')||h.startsWith('conversión explícita')||h.startsWith('revertir movimiento'))return 'accounts';
+  if(h.startsWith('historial')||h.startsWith('ingresos y gastos')||h.startsWith('movimientos recurrentes'))return 'movements';
+  if(h==='deudas')return 'debts';
+  if(h.startsWith('metas de ahorro'))return 'savings';
+  if(h==='presupuestos')return 'budgets';
+  if(h==='reportes'||h.startsWith('auditoría'))return 'reports';
+  if(h.startsWith('respaldo y recuperación'))return 'backup';
+  return 'overview';
+ };
+ children.forEach(el=>{
+  if(el===summary)return;
+  if(el.tagName==='H2')current=category(el.textContent||'');
+  (panes[current||'overview']).appendChild(el);
+ });
+ panel.insertBefore(nav,panel.firstChild);
+ groups.forEach(g=>panel.appendChild(panes[g.id]));
+ function activate(id){
+  groups.forEach(g=>{const selected=g.id===id;panes[g.id].hidden=!selected;const b=nav.querySelector('[data-finance-tab="'+g.id+'"]');b.setAttribute('aria-selected',selected?'true':'false');b.tabIndex=selected?0:-1;});
+ }
+ nav.addEventListener('click',e=>{const b=e.target.closest('[data-finance-tab]');if(b)activate(b.dataset.financeTab);});
+ nav.addEventListener('keydown',e=>{
+  if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+  e.preventDefault();const buttons=Array.from(nav.querySelectorAll('[data-finance-tab]'));const active=buttons.findIndex(b=>b.getAttribute('aria-selected')==='true');
+  const next=e.key==='Home'?0:e.key==='End'?buttons.length-1:(active+(e.key==='ArrowRight'?1:-1)+buttons.length)%buttons.length;
+  activate(buttons[next].dataset.financeTab);buttons[next].focus();
+ });
+}
+
 function refresh(){
  const panel=$('finance-panel'),enabled=active();$('legacy-panel').hidden=enabled;if(!enabled){panel.hidden=true;$('finance-activate').hidden=false;return;}
  panel.hidden=false;$('finance-activate').hidden=true;
@@ -76,6 +127,7 @@ $('finance-activate').addEventListener('click',()=>{
 });
 document.addEventListener('submit',e=>{const form=e.target.closest('form[data-finance-action]');if(!form)return;e.preventDefault();try{submit(form);form.reset();refresh();}catch(err){status(err.message||'No se pudo completar la operación.',true);}});
 $('finance-backup-copy').addEventListener('click',()=>{const el=$('finance-backup-text');el.select();try{document.execCommand('copy');status('Respaldo copiado. Verifica y conserva una copia externa.');}catch(e){status('Selecciona el texto y cópialo manualmente.');}});
+setupFinanceNavigation();
 refresh();
 $('finance-tx-search').addEventListener('input',refresh);$('finance-tx-month').addEventListener('change',refresh);$('finance-card-month').addEventListener('change',refresh);
 })();
