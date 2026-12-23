@@ -90,3 +90,12 @@ test('rechaza notas con tipo incorrecto y fecha de migración inválida',()=>{
  assert.throws(()=>A.migrateLegacyDatabase(badNote,{currency:'DOP'}));
  assert.throws(()=>A.migrateLegacyDatabase(legacy(),{currency:'DOP',migrationDate:'2026-02-30'}));
 });
+
+test('rechaza límites de presupuestos heredados inválidos antes de migrar',()=>{
+ const negative=legacy();negative.pres.Comida=-1;
+ assert.throws(()=>A.migrateLegacyDatabase(negative,{currency:'DOP'}),/Presupuesto/);
+ const fractional=legacy();fractional.pres.Comida=10.5;
+ assert.throws(()=>A.migrateLegacyDatabase(fractional,{currency:'DOP'}),/Presupuesto/);
+ const malformed=legacy();malformed.pres['   ']=100;
+ assert.throws(()=>A.migrateLegacyDatabase(malformed,{currency:'DOP'}),/Presupuesto/);
+});
