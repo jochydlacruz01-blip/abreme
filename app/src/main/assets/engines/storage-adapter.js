@@ -74,14 +74,16 @@ function exportStorageBackup(envelope){
  return JSON.stringify({app:'MiSueldo',storageSchema:1,migratedFrom:envelope.migratedFrom||'unknown',data:envelope.data,legacyPreserved:preserved});
 }
 function restoreStorageBackup(storage,raw){
- if(!storage||typeof storage.getItem!=='function'||typeof storage.setItem!=='function')fail('Almacenamiento no disponible');
+ if(!storage||typeof storage.getItem!=='function'||typeof storage.setItem!=='function'||typeof storage.removeItem!=='function')fail('Almacenamiento no disponible para restauración segura');
  if(storage.getItem(STORAGE_KEY)!==null)fail('Ya existen datos financieros; la restauración no sobrescribirá información');
- const envelope=importStorageBackup(raw),serialized=JSON.stringify(envelope);
- storage.setItem(STORAGE_KEY,serialized);
- const verified=storage.getItem(STORAGE_KEY);
- if(verified!==serialized)fail('No se pudo verificar la restauración del respaldo');
- const restored=importStorageBackup(verified);
- return {state:restored.data,legacyPreserved:restored.legacyPreserved,restored:true};
+ const envelope=importStorageBackup(raw),serialized=JSON.stringify(envelope);let attempted=false;
+ try{
+  attempted=true;storage.setItem(STORAGE_KEY,serialized);
+  const verified=storage.getItem(STORAGE_KEY);
+  if(verified!==serialized)fail('No se pudo verificar la restauración del respaldo');
+  const restored=importStorageBackup(verified);
+  return {state:restored.data,legacyPreserved:restored.legacyPreserved,restored:true};
+ }catch(error){if(attempted){try{storage.removeItem(STORAGE_KEY);}catch(rollbackError){fail('Falló la restauración y no pudo limpiarse la escritura parcial');}}throw error;}
 }
 function importStorageBackup(raw){
  let envelope;try{envelope=typeof raw==='string'?JSON.parse(raw):raw}catch(e){fail('Respaldo ilegible');}
