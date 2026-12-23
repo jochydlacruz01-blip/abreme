@@ -32,7 +32,7 @@ function validateState(s){
 function addAccount(state,a){const s=clone(state),row={id:a.id,name:a.name.trim(),currency:a.currency,openingBalance:money(a.openingBalance??0),createdAt:a.createdAt};if(a.kind!==undefined)row.kind=a.kind;if(a.kind==='credit_card'){row.creditLimit=money(a.creditLimit);row.statementClosingDay=a.statementClosingDay;row.paymentDueDay=a.paymentDueDay;}s.accounts.push(row);validateState(s);return s;}
 function postTransaction(state,t){
  const s=clone(state);const row={...t};if(!id(row.id)||s.transactions.some(x=>x.id===row.id))fail('Movimiento duplicado');row.amount=money(row.amount);if(!row.amount||!date(row.date))fail('Importe o fecha inválidos');
- if(!['income','expense','transfer','exchange','debt_payment'].includes(row.type))fail('Tipo inválido');
+ if(!['income','expense','transfer','exchange','debt_payment','debt_payment_reversal'].includes(row.type))fail('Tipo inválido');
  if(!s.accounts.some(a=>a.id===row.accountId))fail('Cuenta origen inexistente');
  if(['transfer','exchange'].includes(row.type)&&(!s.accounts.some(a=>a.id===row.toAccountId)||row.toAccountId===row.accountId))fail('Cuenta destino inválida');
  if(row.type==='transfer'&&s.accounts.find(a=>a.id===row.accountId).currency!==s.accounts.find(a=>a.id===row.toAccountId).currency)fail('No se permiten transferencias entre monedas distintas sin conversión explícita');
