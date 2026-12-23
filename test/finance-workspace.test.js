@@ -85,3 +85,20 @@ test('workspace registra transferencias internas y rechaza cruces de moneda sin 
  assert.equal(balances['legacy-cash'],78000);
  assert.equal(balances['workspace-bank'],12000);
 });
+
+
+test('workspace expone el estado de cuenta de tarjeta sin contabilizar el pago como gasto',()=>{
+ const {storage}=activated();
+ W.addAccount(storage,{id:'workspace-card',name:'Tarjeta DOP',currency:'DOP',openingBalance:0,createdAt:'2026-04-03',kind:'credit_card',creditLimit:50000,statementClosingDay:25,paymentDueDay:10});
+ W.postTransaction(storage,{id:'workspace-card-purchase',type:'expense',accountId:'workspace-card',category:'Compras',amount:2500,date:'2026-04-04'});
+ W.postTransaction(storage,{id:'workspace-card-payment',type:'transfer',accountId:'legacy-cash',toAccountId:'workspace-card',amount:500,date:'2026-04-10'});
+ const statement=W.creditCardStatement(storage,'workspace-card','2026-04');
+ assert.equal(statement.periodStart,'2026-03-26');
+ assert.equal(statement.closingDate,'2026-04-25');
+ assert.equal(statement.previousBalance,0);
+ assert.equal(statement.purchases,2500);
+ assert.equal(statement.payments,500);
+ assert.equal(statement.closingBalance,2000);
+ assert.equal(statement.paymentDueDate,'2026-05-10');
+ assert.equal(W.report(storage,'2026-04','DOP').expense,12500);
+});
