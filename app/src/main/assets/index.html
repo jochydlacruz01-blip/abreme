@@ -59,7 +59,7 @@ progress{width:100%;accent-color:#0d4f3c}
  <div id="finance-rules"></div><form data-finance-action="recurrence-run"><input name="month" type="month"><button>Generar movimientos del mes (sin duplicados)</button></form>
  <h2>Reportes</h2><form data-finance-action="report"><input name="month" type="month"><input name="currency" required maxlength="3" value="DOP" placeholder="Moneda"><button>Calcular reporte mensual</button></form>
  <h2>Respaldo y recuperación</h2><form data-finance-action="backup"><button>Generar respaldo financiero</button></form><textarea id="finance-backup-text" rows="5" placeholder="El respaldo generado aparece aquí"></textarea><button id="finance-backup-copy" type="button">Copiar respaldo</button>
- <form data-finance-action="restore"><textarea name="backup" required rows="4" placeholder="Pega aquí un respaldo financiero"></textarea><button>Restaurar en almacenamiento financiero vacío</button></form>
+ <form data-finance-action="restore"><textarea name="backup" required rows="4" placeholder="Pega aquí un respaldo financiero"></textarea><button>Restaurar en almacenamiento financiero vacío</button></form><form data-finance-action="replace"><textarea name="backup" required rows="4" placeholder="Pega el respaldo que reemplazará los datos financieros actuales"></textarea><button>Reemplazar con este respaldo (confirmación y rollback)</button></form>
 </div>
 <div id="finance-status" role="status" aria-live="polite"></div>
 \n<script src="engines/finance-engine.js"></script>
