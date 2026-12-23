@@ -278,3 +278,11 @@ test('transferencias y conversiones no permiten usar fondos superiores al saldo 
  assert.throws(()=>E.postCurrencyExchange(s,{id:'over-fx',fromAccountId:'cash',toAccountId:'funds-usd',fromAmount:100001,toAmount:5800,rateNumerator:29,rateDenominator:500,date:'2026-04-01'}),/Fondos insuficientes/);
  assert.equal(E.accountBalances(s).cash,100000);
 });
+
+
+test('rechaza desbordamiento agregado al registrar o importar movimientos',()=>{
+ let s=E.createState();s.accounts.push({id:'near-limit',name:'Límite',currency:'DOP',openingBalance:Number.MAX_SAFE_INTEGER,createdAt:'2026-01-01'});
+ assert.throws(()=>E.postTransaction(s,{id:'overflow-post',type:'income',accountId:'near-limit',category:'Ingreso',amount:1,date:'2026-04-01'}),/seguro|desbordamiento/i);
+ const corrupt=structuredClone(s);corrupt.transactions.push({id:'overflow-import',type:'income',accountId:'near-limit',category:'Ingreso',amount:1,date:'2026-04-01'});
+ assert.throws(()=>E.importBackup({app:'MiSueldo',schema:E.SCHEMA,data:corrupt}),/seguro|desbordamiento/i);
+});
