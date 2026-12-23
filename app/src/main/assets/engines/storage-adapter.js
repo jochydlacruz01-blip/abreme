@@ -51,6 +51,21 @@ function loadOrMigrate(storage,legacy,options={}){
  const parsed=JSON.parse(verified);root.MiSueldoFinance.validateState(parsed.data);
  return {state:parsed.data,migrated:true,legacyPreserved:parsed.legacyPreserved};
 }
+function previewLegacyMigration(legacy,options={}){
+ const envelope=migrateLegacyDatabase(legacy,options);
+ return {summary:{accounts:envelope.data.accounts.length,transactions:envelope.data.transactions.length,recurrences:envelope.data.recurrences.length,preservedBudgets:Object.keys(envelope.legacyPreserved.pres).length,currency:envelope.data.accounts[0].currency},envelope};
+}
+function commitPreparedMigration(storage,envelope){
+ if(!storage||typeof storage.getItem!=='function'||typeof storage.setItem!=='function')fail('Almacenamiento no disponible');
+ if(storage.getItem(STORAGE_KEY)!==null)fail('Ya existen datos financieros; no se sobrescribirán');
+ const prepared=importStorageBackup(envelope);
+ const serialized=JSON.stringify(prepared);
+ storage.setItem(STORAGE_KEY,serialized);
+ const verified=storage.getItem(STORAGE_KEY);
+ if(verified!==serialized)fail('No se pudo verificar la migración; los datos heredados se conservaron');
+ const checked=importStorageBackup(verified);
+ return {state:checked.data,legacyPreserved:checked.legacyPreserved,committed:true};
+}
 function exportStorageBackup(envelope){
  if(!envelope||envelope.app!=='MiSueldo'||envelope.storageSchema!==1||!envelope.data)fail('Respaldo financiero inválido');
  root.MiSueldoFinance.validateState(envelope.data);
@@ -66,7 +81,7 @@ function importStorageBackup(raw){
  if(!preserved||typeof preserved!=='object'||!preserved.pres||typeof preserved.pres!=='object'||Array.isArray(preserved.pres))fail('Presupuestos heredados inválidos');
  return JSON.parse(JSON.stringify({app:'MiSueldo',storageSchema:1,migratedFrom:envelope.migratedFrom||'unknown',data:envelope.data,legacyPreserved:preserved}));
 }
-const api={STORAGE_KEY,migrateLegacyDatabase,loadOrMigrate,exportStorageBackup,importStorageBackup};
+const api={STORAGE_KEY,migrateLegacyDatabase,previewLegacyMigration,commitPreparedMigration,loadOrMigrate,exportStorageBackup,importStorageBackup};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.MiSueldoStorageAdapter=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
