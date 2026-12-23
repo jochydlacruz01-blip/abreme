@@ -42,3 +42,39 @@ test('valida límites internos de deudas, metas, presupuestos y recurrentes',()=
  const recurring=base();recurring.recurrences.push({id:'r-zero',type:'expense',accountId:'cash',category:'Renta',amount:0,day:5,startDate:'2026-01-01'});
  assert.throws(()=>E.validateState(recurring),/recurrente/);
 });
+
+test('crea deudas y metas con auditoría y sin mutar el estado original',()=>{
+ const original=base();
+ const withDebt=E.createDebt(original,{id:'debt-new',name:'Préstamo personal',principal:250000,createdAt:'2026-03-01'});
+ assert.equal(original.debts.length,0);
+ assert.equal(withDebt.debts[0].paid,0);
+ assert.equal(withDebt.audit[0].action,'debt.created');
+ const withGoal=E.createGoal(withDebt,{id:'goal-new',name:'Fondo emergencia',target:500000,createdAt:'2026-03-02'});
+ assert.equal(withGoal.goals[0].saved,0);
+ assert.equal(withGoal.audit[1].action,'goal.created');
+ assert.throws(()=>E.createDebt(withGoal,{id:'debt-new',name:'Duplicada',principal:100,createdAt:'2026-03-03'}));
+ assert.throws(()=>E.createGoal(withGoal,{id:'goal-zero',name:'Cero',target:0,createdAt:'2026-03-03'}));
+ assert.throws(()=>E.createDebt(withGoal,{id:'debt-bad',name:'Fecha',principal:100,createdAt:'2026-02-30'}));
+});
+test('crea y actualiza presupuestos por categoría y mes sin duplicarlos',()=>{
+ const original=base();
+ const first=E.setBudget(original,{id:'budget-food',category:'Comida',month:'2026-03',limit:50000});
+ assert.equal(first.budgets.length,1);
+ const updated=E.setBudget(first,{id:'ignored-new-id',category:'Comida',month:'2026-03',limit:60000});
+ assert.equal(updated.budgets.length,1);
+ assert.equal(updated.budgets[0].id,'budget-food');
+ assert.equal(updated.budgets[0].limit,60000);
+ assert.equal(original.budgets.length,0);
+ assert.throws(()=>E.setBudget(updated,{id:'bad-budget',category:'',month:'2026-03',limit:100}));
+ assert.throws(()=>E.setBudget(updated,{id:'bad-budget',category:'Transporte',month:'2026-13',limit:100}));
+});
+test('registra reglas recurrentes solo si son válidas y no duplica IDs',()=>{
+ const original=base();
+ const recurrence={id:'rent-monthly',type:'expense',accountId:'cash',category:'Alquiler',amount:45000,day:5,startDate:'2026-03-01'};
+ const next=E.addRecurrence(original,recurrence);
+ assert.equal(original.recurrences.length,0);
+ assert.equal(next.recurrences.length,1);
+ assert.throws(()=>E.addRecurrence(next,recurrence));
+ assert.throws(()=>E.addRecurrence(next,{...recurrence,id:'bad-day',day:32}));
+ assert.throws(()=>E.addRecurrence(next,{...recurrence,id:'bad-account',accountId:'missing'}));
+});
