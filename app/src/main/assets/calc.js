@@ -2,7 +2,7 @@
 function aCentavos(t){
   const s=String(t).trim();
   // Acepta enteros simples o miles agrupados correctamente; el decimal usa punto.
-  if(!/^(?:\\d{1,10}|\\d{1,3}(?:,\\d{3})+)(?:\\.\\d{1,2})?$/.test(s))return null;
+  if(!/^(?:\d{1,10}|\d{1,3}(?:,\d{3})+)(?:\.\d{1,2})?$/.test(s))return null;
   const limpio=s.replace(/,/g,'');
   const [e,d='']=limpio.split('.');
   const c=Number(e)*100+Number(d.padEnd(2,'0'));
@@ -10,7 +10,7 @@ function aCentavos(t){
 }
 function dinero(c){
   const a=Math.abs(c);
-  return (c<0?'-':'')+'RD$ '+String(Math.floor(a/100)).replace(/\\B(?=(\\d{3})+$)/g,',')+'.'+String(a%100).padStart(2,'0');
+  return (c<0?'-':'')+'RD$ '+String(Math.floor(a/100)).replace(/\B(?=(\d{3})+$)/g,',')+'.'+String(a%100).padStart(2,'0');
 }
 function resumen(movs,mes){
   const r={anterior:0,ingresos:0,gastos:0,cat:{}};
