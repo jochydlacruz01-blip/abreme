@@ -182,6 +182,29 @@ test('recuperación restaura el respaldo anterior si falla la verificación de e
 });
 
 
+test('reemplazo restaura byte por byte el respaldo previo si la escritura falla después de escribir parcialmente',()=>{
+ const current=A.exportStorageBackup(A.migrateLegacyDatabase(legacy(),{currency:'DOP'}));
+ const replacement=A.exportStorageBackup(A.migrateLegacyDatabase(legacy(),{currency:'USD'}));
+ const values=new Map([[A.STORAGE_KEY,current]]);let writes=0;
+ const storage={getItem:k=>values.get(k)||null,setItem:(k,v)=>{writes++;if(writes===1){values.set(k,v.slice(0,Math.floor(v.length/2)));throw new Error('fallo tras escritura parcial');}values.set(k,v);}};
+ assert.throws(()=>A.replaceStorageBackup(storage,replacement,current),/fallo tras escritura parcial/);
+ assert.equal(values.get(A.STORAGE_KEY),current);
+ assert.equal(writes,2);
+});
+test('restauración limpia la clave financiera si la escritura falla después de crearla parcialmente',()=>{
+ const values=new Map();let writes=0;
+ const storage={getItem:k=>values.get(k)||null,setItem:(k,v)=>{writes++;values.set(k,v.slice(0,Math.floor(v.length/2)));throw new Error('escritura interrumpida');},removeItem:k=>values.delete(k)};
+ const raw=A.exportStorageBackup(A.migrateLegacyDatabase(legacy(),{currency:'DOP'}));
+ assert.throws(()=>A.restoreStorageBackup(storage,raw),/escritura interrumpida/);
+ assert.equal(values.has(A.STORAGE_KEY),false);
+});
+test('restauración informa fallo crítico cuando no puede limpiar una escritura parcial',()=>{
+ const values=new Map();
+ const storage={getItem:k=>values.has(k)?'contenido parcial':null,setItem:(k,v)=>values.set(k,v.slice(0,10)),removeItem:k=>{throw new Error('almacenamiento bloqueado');}};
+ const raw=A.exportStorageBackup(A.migrateLegacyDatabase(legacy(),{currency:'DOP'}));
+ assert.throws(()=>A.restoreStorageBackup(storage,raw),/no pudo limpiarse/);
+ assert.equal(values.has(A.STORAGE_KEY),true);
+});
 test('la fecha de apertura migrada usa el movimiento histórico más antiguo aunque el arreglo no esté ordenado',()=>{
  const data={movs:[{id:'later',tipo:'i',cat:'Trabajo',monto:100,fecha:'2026-03-10'},{id:'earlier',tipo:'g',cat:'Comida',monto:50,fecha:'2026-01-05'}],fijos:[],pres:{}};
  const migrated=A.migrateLegacyDatabase(data,{currency:'DOP',migrationDate:'2026-05-01'});
