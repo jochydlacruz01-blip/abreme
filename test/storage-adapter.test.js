@@ -51,7 +51,7 @@ test('persistencia versionada verifica escritura y conserva la clave db',()=>{
 });
 test('no sobrescribe un almacenamiento financiero existente dañado',()=>{
  const values=new Map([[A.STORAGE_KEY,'{mal json'],['db',JSON.stringify(legacy())]]);
- const storage={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,v)};
+ const storage={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
  assert.throws(()=>A.loadOrMigrate(storage,legacy()));
  assert.equal(values.get(A.STORAGE_KEY),'{mal json');
 });
