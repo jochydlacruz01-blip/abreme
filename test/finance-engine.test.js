@@ -368,3 +368,42 @@ test('tarjeta de crédito controla límite, utilización y pagos como transferen
  assert.equal(E.accountBalances(payment)['card-main'],-7000);
  assert.throws(()=>E.addAccount(base(),{id:'bad-card',name:'Tarjeta',currency:'DOP',createdAt:'2026-04-01',kind:'credit_card',creditLimit:0,statementClosingDay:25,paymentDueDay:10}),/Configuración de tarjeta/);
 });
+
+
+test('revertir pago de deuda restaura caja, capital e intereses sin duplicar la reversión',()=>{
+ let s=base();
+ s=E.createDebt(s,{id:'loan-reversal',name:'Préstamo reversible',principal:20000,createdAt:'2026-04-01'});
+ s=E.setBudget(s,{id:'interest-reversal-budget',category:'Intereses de deuda',month:'2026-04',limit:1000});
+ const paid=E.payDebtFromAccount(s,'loan-reversal','cash',3000,250,'loan-reversal-payment','2026-04-12');
+ assert.equal(E.accountBalances(paid).cash,96750);
+ assert.equal(paid.debts[0].paid,3000);
+ assert.equal(E.monthlyReport(paid,'2026-04','DOP').expense,250);
+ assert.equal(E.budgetStatus(paid,'2026-04')[0].spent,250);
+ const reversed=E.reverseTransaction(paid,'loan-reversal-payment','loan-reversal-entry','2026-04-13','Pago registrado por error');
+ assert.equal(reversed.transactions.at(-1).type,'debt_payment_reversal');
+ assert.equal(reversed.transactions.at(-1).reversalOf,'loan-reversal-payment');
+ assert.equal(E.accountBalances(reversed).cash,100000);
+ assert.equal(reversed.debts[0].paid,0);
+ assert.equal(E.monthlyReport(reversed,'2026-04','DOP').expense,0);
+ assert.equal(E.monthlyReport(reversed,'2026-04','DOP').net,0);
+ assert.equal(E.budgetStatus(reversed,'2026-04')[0].spent,0);
+ assert.equal(reversed.audit.at(-1).action,'debt.payment.reversed');
+ const restored=E.importBackup(E.exportBackup(reversed));
+ assert.deepEqual(restored,reversed);
+ assert.equal(E.accountBalances(restored).cash,100000);
+ assert.throws(()=>E.reverseTransaction(reversed,'loan-reversal-payment','loan-reversal-entry-2','2026-04-14'),/ya fue revertido/);
+ assert.throws(()=>E.reverseTransaction(paid,'loan-reversal-payment','loan-reversal-entry-bad-date','2026-04-11'),/fecha/);
+});
+
+test('respaldo rechaza reversión de pago de deuda alterada o sin movimiento original',()=>{
+ let s=base();
+ s=E.createDebt(s,{id:'loan-reversal-invalid',name:'Préstamo',principal:10000,createdAt:'2026-04-01'});
+ s=E.payDebtFromAccount(s,'loan-reversal-invalid','cash',1000,100,'loan-reversal-invalid-payment','2026-04-12');
+ const reversed=E.reverseDebtPayment(s,'loan-reversal-invalid-payment','loan-reversal-invalid-entry','2026-04-13');
+ const corrupt=structuredClone(reversed);
+ corrupt.transactions.at(-1).interestAmount=99;
+ assert.throws(()=>E.importBackup({app:'MiSueldo',schema:E.SCHEMA,data:corrupt}),/Pago de deuda inválido|inconsistente/);
+ const orphan=structuredClone(reversed);
+ orphan.transactions.at(-1).reversalOf='missing-payment';
+ assert.throws(()=>E.importBackup({app:'MiSueldo',schema:E.SCHEMA,data:orphan}),/reversión/);
+});
