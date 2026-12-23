@@ -124,3 +124,12 @@ test('revierte transferencia invirtiendo origen y destino',()=>{
  assert.throws(()=>E.reverseTransaction(s,'missing','bad-reversal','2026-03-02'),/inexistente/);
  assert.throws(()=>E.reverseTransaction(s,'transfer-original','bad-date','2026-02-30'));
 });
+
+test('impide revertir una reversión y evita duplicar el efecto contable',()=>{
+ let s=base();
+ s=E.postTransaction(s,{id:'expense-original',type:'expense',accountId:'cash',category:'Comida',amount:2300,date:'2026-03-01'});
+ const once=E.reverseTransaction(s,'expense-original','expense-reversal','2026-03-02');
+ assert.throws(()=>E.reverseTransaction(once,'expense-reversal','double-reversal','2026-03-03'),/reversión/);
+ assert.equal(E.accountBalances(once).cash,100000);
+ assert.equal(once.transactions.length,2);
+});
