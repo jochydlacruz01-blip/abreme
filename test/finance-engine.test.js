@@ -199,6 +199,7 @@ test('conciliación calcula saldo a fecha de corte y registra discrepancia sin a
  assert.equal(E.accountBalances(mismatch.state).bank,56000);
  assert.throws(()=>E.recordReconciliation(mismatch.state,{accountId:'bank',reportedBalance:56000,date:'2026-04-10'},'audit-reconcile-1'),/duplicado/);
  assert.throws(()=>E.reconcile(s,{accountId:'bank',reportedBalance:1,date:'2026-02-30'}),/Fecha/);
+ assert.throws(()=>E.reconcile(s,{accountId:'bank',reportedBalance:1,date:'2025-12-31'}),/apertura/);
 });
 test('conversión entre monedas exige importes explícitos y tasa racional exacta',()=>{
  let s=base();s=E.addAccount(s,{id:'usd',name:'Cuenta USD',currency:'USD',openingBalance:0,createdAt:'2026-01-01'});
