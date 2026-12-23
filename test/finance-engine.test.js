@@ -230,3 +230,29 @@ test('ajustes de saldo afectan caja pero no se contabilizan como ingreso operati
  assert.deepEqual(E.monthlyReport(s,'2026-04','DOP'),{month:'2026-04',currency:'DOP',income:0,expense:0,net:0});
  assert.equal(E.accountBalances(s).cash,105000);
 });
+
+
+test('revierte conversión con redondeo no reversible matemáticamente sin perder los importes originales',()=>{
+ let s=base();s=E.addAccount(s,{id:'usd-round',name:'USD redondeo',currency:'USD',openingBalance:0,createdAt:'2026-01-01'});
+ const fx=E.postCurrencyExchange(s,{id:'fx-round',fromAccountId:'cash',toAccountId:'usd-round',fromAmount:2,toAmount:1,rateNumerator:1,rateDenominator:3,date:'2026-04-01'});
+ const reversed=E.reverseTransaction(fx,'fx-round','fx-round-reversal','2026-04-02','Devolución del cambio');
+ assert.equal(E.accountBalances(reversed).cash,100000);
+ assert.equal(E.accountBalances(reversed)['usd-round'],0);
+ assert.equal(reversed.transactions.at(-1).reversalOf,'fx-round');
+ assert.throws(()=>E.reverseTransaction(reversed,'fx-round','fx-round-reversal-2','2026-04-03'));
+});
+test('ajustes de saldo no consumen presupuestos de gastos',()=>{
+ let s=base();
+ s=E.setBudget(s,{id:'budget-adjust',category:'Ajuste de saldo',month:'2026-04',limit:5000});
+ s=E.adjustAccountBalance(s,'cash',95000,'budget-adjust-tx','2026-04-01','Arqueo');
+ const status=E.budgetStatus(s,'2026-04')[0];
+ assert.equal(status.spent,0);
+ assert.equal(status.remaining,5000);
+});
+test('conversión rechaza misma moneda, tasa cero, importes fuera de rango y cuenta inexistente',()=>{
+ let s=base();s=E.addAccount(s,{id:'usd-limits',name:'USD',currency:'USD',openingBalance:0,createdAt:'2026-01-01'});
+ assert.throws(()=>E.postCurrencyExchange(s,{id:'fx-same',fromAccountId:'cash',toAccountId:'cash2',fromAmount:100,toAmount:100,rateNumerator:1,rateDenominator:1,date:'2026-04-01'}));
+ assert.throws(()=>E.postCurrencyExchange(s,{id:'fx-zero',fromAccountId:'cash',toAccountId:'usd-limits',fromAmount:100,toAmount:100,rateNumerator:0,rateDenominator:1,date:'2026-04-01'}));
+ assert.throws(()=>E.postCurrencyExchange(s,{id:'fx-overflow',fromAccountId:'cash',toAccountId:'usd-limits',fromAmount:Number.MAX_SAFE_INTEGER+1,toAmount:100,rateNumerator:1,rateDenominator:1,date:'2026-04-01'}));
+ assert.throws(()=>E.postCurrencyExchange(s,{id:'fx-no-account',fromAccountId:'missing',toAccountId:'usd-limits',fromAmount:100,toAmount:100,rateNumerator:1,rateDenominator:1,date:'2026-04-01'}));
+});
