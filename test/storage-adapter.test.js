@@ -99,3 +99,31 @@ test('rechaza límites de presupuestos heredados inválidos antes de migrar',()=
  const malformed=legacy();malformed.pres['   ']=100;
  assert.throws(()=>A.migrateLegacyDatabase(malformed,{currency:'DOP'}),/Presupuesto/);
 });
+
+test('la vista previa de migración no escribe ni modifica la base heredada',()=>{
+ const old=legacy(),before=JSON.stringify(old),values=new Map([['db',before]]);
+ const storage={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,v)};
+ const preview=A.previewLegacyMigration(old,{currency:'DOP'});
+ assert.deepEqual(preview.summary,{accounts:1,transactions:3,recurrences:1,preservedBudgets:1,currency:'DOP'});
+ assert.equal(values.size,1);
+ assert.equal(values.get('db'),before);
+ assert.equal(JSON.stringify(old),before);
+});
+test('la confirmación explícita guarda en clave separada y no sobrescribe una migración previa',()=>{
+ const old=legacy(),before=JSON.stringify(old),values=new Map([['db',before]]);
+ const storage={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,v)};
+ const preview=A.previewLegacyMigration(old,{currency:'DOP'});
+ const result=A.commitPreparedMigration(storage,preview.envelope);
+ assert.equal(result.committed,true);
+ assert.equal(result.state.transactions.length,3);
+ assert.equal(values.get('db'),before);
+ assert.throws(()=>A.commitPreparedMigration(storage,preview.envelope),/Ya existen datos/);
+ assert.equal(values.get('db'),before);
+});
+test('la confirmación rechaza sobrescribir un respaldo financiero existente',()=>{
+ const values=new Map([[A.STORAGE_KEY,'contenido existente']]);
+ const storage={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,v)};
+ const preview=A.previewLegacyMigration(legacy(),{currency:'DOP'});
+ assert.throws(()=>A.commitPreparedMigration(storage,preview.envelope),/Ya existen datos/);
+ assert.equal(values.get(A.STORAGE_KEY),'contenido existente');
+});
