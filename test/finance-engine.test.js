@@ -91,13 +91,20 @@ test('pago de deuda desde cuenta registra gasto y actualiza deuda atómicamente'
  assert.throws(()=>E.payDebtFromAccount(paid,'loan','missing',100,'loan-pay-3','2026-03-11'));
  assert.equal(paid.debts[0].paid,7500);
 });
-test('aporte a meta desde cuenta registra salida y progreso sin mutar el origen',()=>{
+test('aporte a meta transfiere fondos a cuenta de ahorro y no se contabiliza como gasto',()=>{
  let s=base();s=E.createGoal(s,{id:'emergency',name:'Emergencia',target:20000,createdAt:'2026-01-01'});
  const saved=E.contributeFromAccount(s,'emergency','cash',4000,'goal-save-1','2026-03-12');
+ const savingsId='goal-savings-emergency';
  assert.equal(E.accountBalances(saved).cash,96000);
+ assert.equal(E.accountBalances(saved)[savingsId],4000);
  assert.equal(saved.goals[0].saved,4000);
- assert.equal(saved.transactions[0].category,'Ahorro');
+ assert.equal(saved.goals[0].savingsAccountId,savingsId);
+ assert.equal(saved.transactions[0].type,'transfer');
+ assert.equal(saved.transactions[0].toAccountId,savingsId);
+ assert.equal(E.monthlyReport(saved,'2026-03','DOP').expense,0);
+ assert.equal(E.monthlyReport(saved,'2026-03','DOP').income,0);
  assert.equal(s.goals[0].saved,0);
+ assert.equal(s.accounts.length,2);
  assert.throws(()=>E.contributeFromAccount(saved,'emergency','cash',17000,'goal-save-2','2026-03-13'),/supera/);
  assert.throws(()=>E.contributeFromAccount(saved,'emergency','cash',100,'goal-save-1','2026-03-13'));
 });
