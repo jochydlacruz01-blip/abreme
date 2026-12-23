@@ -78,18 +78,18 @@ test('registra reglas recurrentes solo si son válidas y no duplica IDs',()=>{
  assert.throws(()=>E.addRecurrence(next,{...recurrence,id:'bad-account',accountId:'missing'}));
 });
 
-test('pago de deuda desde cuenta registra gasto y actualiza deuda atómicamente',()=>{
+test('pago de deuda desde cuenta separa capital e intereses y actualiza deuda atómicamente',()=>{
  let s=base();s=E.createDebt(s,{id:'loan',name:'Préstamo',principal:30000,createdAt:'2026-01-01'});
  const before=E.accountBalances(s);
- const paid=E.payDebtFromAccount(s,'loan','cash',7500,'loan-pay-1','2026-03-10');
+ const paid=E.payDebtFromAccount(s,'loan','cash',7000,500,'loan-pay-1','2026-03-10');
  assert.equal(E.accountBalances(paid).cash,before.cash-7500);
- assert.equal(paid.debts[0].paid,7500);
+ assert.equal(paid.debts[0].paid,7000);
  assert.equal(paid.transactions.length,1);
  assert.equal(paid.audit.filter(x=>x.action==='debt.payment').length,1);
  assert.equal(s.debts[0].paid,0);
- assert.throws(()=>E.payDebtFromAccount(paid,'loan','cash',25000,'loan-pay-2','2026-03-11'),/supera/);
- assert.throws(()=>E.payDebtFromAccount(paid,'loan','missing',100,'loan-pay-3','2026-03-11'));
- assert.equal(paid.debts[0].paid,7500);
+ assert.throws(()=>E.payDebtFromAccount(paid,'loan','cash',25000,0,'loan-pay-2','2026-03-11'),/supera/);
+ assert.throws(()=>E.payDebtFromAccount(paid,'loan','missing',100,0,'loan-pay-3','2026-03-11'));
+ assert.equal(paid.debts[0].paid,7000);
 });
 test('aporte a meta transfiere fondos a cuenta de ahorro y no se contabiliza como gasto',()=>{
  let s=base();s=E.createGoal(s,{id:'emergency',name:'Emergencia',target:20000,createdAt:'2026-01-01'});
