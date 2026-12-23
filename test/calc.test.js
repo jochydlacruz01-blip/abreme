@@ -2,8 +2,10 @@ const test=require('node:test'),assert=require('node:assert');
 const c=require('../app/src/main/assets/calc.js');
 test('montos',()=>{
   assert.equal(c.aCentavos('1,500.5'),150050);
+  assert.equal(c.aCentavos('1500.50'),150050);
+  assert.equal(c.aCentavos('999,999,999.99'),99999999999);
   assert.equal(c.aCentavos('0.1')+c.aCentavos('0.2'),30);
-  for(const x of ['','0','-5','1.234','abc'])assert.equal(c.aCentavos(x),null);
+  for(const x of ['','0','-5','1.234','abc','1,50','12,34.56','1234,567.89','1,000,00','1.'])assert.equal(c.aCentavos(x),null, String(x));
   assert.equal(c.dinero(-123456789),'-RD$ 1,234,567.89');
   assert.equal(c.dinero(5),'RD$ 0.05');
 });
