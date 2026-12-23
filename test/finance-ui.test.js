@@ -4,7 +4,10 @@ const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
 test('el controlador financiero de interfaz tiene sintaxis JavaScript válida',()=>{assert.doesNotThrow(()=>new vm.Script(ui));});
 test('la pantalla conserva el modo heredado y carga el espacio financiero después de sus servicios',()=>{
  assert.match(html,/id="finance-activate"/);
- assert.match(html,/data-finance-action="transaction"/);\n assert.match(html,/data-finance-action="transfer"/);\n assert.match(html,/id="finance-audit"/);\n assert.match(html,/id="finance-transactions"/);
+ assert.match(html,/data-finance-action="transaction"/);
+ assert.match(html,/data-finance-action="transfer"/);
+ assert.match(html,/id="finance-audit"/);
+ assert.match(html,/id="finance-transactions"/);
  assert.match(html,/data-finance-action="adjust"/);
  assert.match(html,/data-finance-action="reconcile"/);
  assert.match(html,/data-finance-action="exchange"/);
