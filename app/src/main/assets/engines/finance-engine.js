@@ -177,7 +177,7 @@ function creditCardStatement(s,accountId,closingMonth){
  for(const t of s.transactions){if(!inCycle(t))continue;if(t.accountId===accountId&&t.type==='expense'&&!t.adjustment)purchases=safeAdd(purchases,t.amount);if(t.accountId===accountId&&t.type==='income'&&!t.adjustment)credits=safeAdd(credits,t.amount);if(t.type==='transfer'&&t.toAccountId===accountId)payments=safeAdd(payments,t.amount);}
  const previousBalance=Math.max(0,-balanceAt(previousClosingDate)),closingBalance=Math.max(0,-balanceAt(closingDate));
  const closingDay=Number(closingDate.slice(-2)),dueMonth=a.paymentDueDay>closingDay?closingMonth:addMonthsClamped(closingMonth+'-01',1).slice(0,7),paymentDueDate=dueDate(dueMonth,a.paymentDueDay);
- return {accountId,currency:a.currency,closingMonth,periodStart,closingDate,paymentDueDate,previousBalance,purchases,credits,payments,closingBalance,minimumPayment:null,interestCharged:0};
+ return {accountId,currency:a.currency,closingMonth,periodStart,closingDate,paymentDueDate,previousBalance,purchases,credits,payments,closingBalance};
 }
 const api={SCHEMA,createState,validateState,addAccount,creditCardStatus,creditCardStatement,renameAccount,postTransaction,postCurrencyExchange,adjustAccountBalance,recordReconciliation,reconcile,reverseTransaction,accountBalances,totalByCurrency,createDebt,debtSchedule,createGoal,updateDebtPrincipal,updateGoalTarget,setBudget,removeBudget,addRecurrence,removeRecurrence,addDebtPayment,payDebtFromAccount,reverseDebtPayment,contribute,contributeFromAccount,withdrawFromGoal,budgetStatus,generateRecurring,reconcile,monthlyReport,exportBackup,importBackup};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;root.MiSueldoFinance=api;
