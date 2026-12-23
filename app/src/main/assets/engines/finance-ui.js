@@ -26,7 +26,7 @@ function refresh(){
   $('finance-debts').innerHTML=s.debts.map(d=>'<div class="i">'+esc(d.name)+' · Principal '+money(d.principal)+' · Pagado '+money(d.paid)+' · Pendiente '+money(d.principal-d.paid)+'</div>').join('')||'Sin deudas registradas.';
   $('finance-goals').innerHTML=s.goals.map(g=>'<div class="i">'+esc(g.name)+' · '+money(g.saved)+' / '+money(g.target)+'</div>').join('')||'Sin metas.';
   $('finance-rules').innerHTML=s.recurrences.map(r=>'<div class="i">'+esc(r.name||r.category)+' · '+r.type+' · '+money(r.amount)+' · día '+r.day+'</div>').join('')||'Sin reglas recurrentes.';
-  $('finance-totals').textContent=Object.entries(v.totals).map(([c,n])=>c+': '+money(n)).join(' · ');
+  $('finance-audit').innerHTML=s.audit.slice().reverse().slice(0,100).map(a=>'<div class=\"i\">'+esc(a.date)+' · '+esc(a.action)+' · '+esc(a.entityId)+(a.amount!==undefined?' · '+money(a.amount):'')+'</div>').join('')||'Sin eventos de auditoría.';\n  $('finance-totals').textContent=Object.entries(v.totals).map(([c,n])=>c+': '+money(n)).join(' · ');
  }catch(e){status(e.message,true);}
 }
 function field(form,name){const el=form.elements.namedItem(name);return el?el.value.trim():'';}
@@ -38,7 +38,7 @@ function submit(form){
  case 'account':result=W.addAccount(localStorage,{id,name:f('name'),currency:f('currency').toUpperCase(),openingBalance:f('opening')?cents(f('opening')):0,createdAt:date(form)});break;
  case 'rename-account':result=W.renameAccount(localStorage,account(form),f('name'),'audit-'+id,date(form));break;
  case 'transaction':result=W.postTransaction(localStorage,{id,type:f('type'),accountId:account(form),category:f('category'),amount:cents(f('amount')),date:date(form),note:f('note')});break;
- case 'adjust':result=W.adjustBalance(localStorage,account(form),cents(f('target')),id,date(form),f('reason'));break;
+ case 'transfer':result=W.postTransaction(localStorage,{id,type:'transfer',accountId:account(form,'fromAccountId'),toAccountId:account(form,'toAccountId'),amount:cents(f('amount')),date:date(form),note:f('note')});break;\n case 'adjust':result=W.adjustBalance(localStorage,account(form),cents(f('target')),id,date(form),f('reason'));break;
  case 'reconcile':{const x=W.recordReconciliation(localStorage,{accountId:account(form),reportedBalance:cents(f('reported')),date:date(form)},'audit-'+id);status('Conciliación guardada. Diferencia: '+money(x.result.difference)+(x.result.matches?' · Coincide':' · Requiere revisión'));break;}
  case 'exchange':result=W.exchange(localStorage,{id,fromAccountId:account(form,'fromAccountId'),toAccountId:account(form,'toAccountId'),fromAmount:cents(f('fromAmount')),toAmount:cents(f('toAmount')),rateNumerator:f('numerator'),rateDenominator:f('denominator'),date:date(form),note:f('note')});break;
  case 'debt':result=W.createDebt(localStorage,{id,name:f('name'),principal:cents(f('principal')),createdAt:date(form)});break;
