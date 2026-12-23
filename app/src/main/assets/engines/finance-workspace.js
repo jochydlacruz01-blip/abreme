@@ -19,7 +19,7 @@ function exchange(storage,details){return mutate(storage,'postCurrencyExchange',
 function reverse(storage,transactionId,reversalId,date,note){return mutate(storage,'reverseTransaction',[transactionId,reversalId,date,note]);}
 function createDebt(storage,debt){return mutate(storage,'createDebt',[debt]);}
 function debtSchedule(storage,debtId){const {E}=deps(),debt=getState(storage).debts.find(d=>d.id===debtId);if(!debt)fail('Deuda inexistente');return E.debtSchedule(debt);}
-function payDebt(storage,debtId,accountId,amount,txId,date,category){return mutate(storage,'payDebtFromAccount',[debtId,accountId,amount,txId,date,category]);}
+function payDebt(storage,debtId,accountId,principalAmount,interestAmount,txId,date){return mutate(storage,'payDebtFromAccount',[debtId,accountId,principalAmount,interestAmount,txId,date]);}
 function updateDebt(storage,debtId,principal,auditId,date){return mutate(storage,'updateDebtPrincipal',[debtId,principal,auditId,date]);}
 function createGoal(storage,goal){return mutate(storage,'createGoal',[goal]);}
 function contribute(storage,goalId,accountId,amount,txId,date){return mutate(storage,'contributeFromAccount',[goalId,accountId,amount,txId,date]);}
