@@ -61,8 +61,9 @@ function previewLegacyMigration(legacy,options={}){
  return {summary:{accounts:envelope.data.accounts.length,transactions:envelope.data.transactions.length,recurrences:envelope.data.recurrences.length,preservedBudgets:Object.keys(envelope.legacyPreserved.pres).length,currency:envelope.data.accounts[0].currency},envelope};
 }
 function commitPreparedMigration(storage,envelope){
- if(!storage||typeof storage.getItem!=='function'||typeof storage.setItem!=='function'||typeof storage.removeItem!=='function')fail('Almacenamiento no disponible para migración segura');
+ if(!storage||typeof storage.getItem!=='function'||typeof storage.setItem!=='function')fail('Almacenamiento no disponible');
  if(storage.getItem(STORAGE_KEY)!==null)fail('Ya existen datos financieros; no se sobrescribirán');
+ if(typeof storage.removeItem!=='function')fail('El almacenamiento no permite rollback seguro de la migración');
  const prepared=importStorageBackup(envelope),serialized=JSON.stringify(prepared);
  try{
   storage.setItem(STORAGE_KEY,serialized);
