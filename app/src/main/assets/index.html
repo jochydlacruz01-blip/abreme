@@ -11,7 +11,7 @@ button{background:#0d4f3c;color:#fff;border:0}
 .i button{width:auto;padding:6px 10px;margin:0 0 0 4px}
 progress{width:100%;accent-color:#0d4f3c}
 .mal{color:#b3261e;font-weight:700}\n#finance-panel{margin-top:14px}#finance-panel form{background:#fff;padding:10px;border-radius:10px;margin:8px 0}#finance-panel button{margin-top:6px}.ok{color:#0d6848;font-weight:700}.mal{color:#b3261e;font-weight:700}
-</style></head><body>
+</style></head><body>\n<div id="legacy-panel">
 <header><input type="month" id="mes"><div>Disponible</div><div id="disp"></div><div id="det"></div></header>
 <h2 id="tit">Nuevo movimiento</h2>
 <select id="tipo"><option value="g">Gasto</option><option value="i">Ingreso</option></select>
@@ -36,14 +36,14 @@ progress{width:100%;accent-color:#0d4f3c}
 <textarea id="txt" rows="3" placeholder="Pega aquí un respaldo para restaurarlo"></textarea>
 <button id="rest">Restaurar respaldo</button>
 
-<hr><h2>Espacio financiero avanzado</h2>
+</div>\n<hr><h2>Espacio financiero avanzado</h2>
 <p>El registro clásico sigue funcionando como siempre. El nuevo espacio se activa únicamente con confirmación y crea datos versionados sin borrar la clave heredada.</p>
 <button id="finance-activate" type="button">Activar espacio financiero (migración explícita)</button>
 <div id="finance-panel" hidden>
  <div class="i" style="display:block"><b>Saldos por moneda</b><div id="finance-totals"></div><div id="finance-accounts"></div></div>
  <h2>Cuentas</h2>
  <form data-finance-action="account"><input name="name" required placeholder="Nombre de cuenta"><input name="currency" required maxlength="3" value="DOP" placeholder="Moneda ISO (DOP, USD)"><input name="opening" inputmode="decimal" placeholder="Saldo inicial (opcional)"><input name="date" type="date"><button>Crear cuenta</button></form>
- <form data-finance-action="rename-account"><select name="accountId" data-account-options required></select><input name="name" required placeholder="Nuevo nombre de cuenta"><input name="date" type="date"><button>Renombrar cuenta conservando historial</button></form>\n <h2>Ingresos y gastos del espacio financiero</h2>
+ <form data-finance-action="rename-account"><select name="accountId" data-account-options required></select><input name="name" required placeholder="Nuevo nombre de cuenta"><input name="date" type="date"><button>Renombrar cuenta conservando historial</button></form>\n <h2>Historial de movimientos</h2><input id="finance-tx-search" placeholder="Buscar en el historial"><input id="finance-tx-month" type="month"><div id="finance-transactions"></div><form data-finance-action="csv"><input name="month" type="month"><button>Exportar CSV del mes</button></form>\n <h2>Ingresos y gastos del espacio financiero</h2>
  <form data-finance-action="transaction"><select name="type"><option value="income">Ingreso</option><option value="expense">Gasto</option></select><select name="accountId" data-account-options required></select><input name="category" required placeholder="Categoría"><input name="amount" required inputmode="decimal" placeholder="Importe"><input name="date" type="date"><input name="note" placeholder="Nota"><button>Registrar movimiento</button></form>
  <h2>Ajuste y conciliación de cuentas</h2>
  <form data-finance-action="adjust"><select name="accountId" data-account-options required></select><input name="target" required inputmode="decimal" placeholder="Saldo real contado"><input name="date" type="date"><input name="reason" required placeholder="Motivo del ajuste"><button>Ajustar saldo con auditoría</button></form>
