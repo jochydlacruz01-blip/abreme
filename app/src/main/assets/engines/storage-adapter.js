@@ -50,7 +50,7 @@ function loadOrMigrate(storage,legacy,options={}){
  storage.setItem(STORAGE_KEY,serialized);
  const verified=storage.getItem(STORAGE_KEY);
  if(verified!==serialized)fail('No se pudo verificar la escritura de la migración');
- const parsed=JSON.parse(verified);root.MiSueldoFinance.validateState(parsed.data);
+ const parsed=JSON.parse(verified);root.MiSueldoFinance.validateState(parsed.data);root.MiSueldoFinance.accountBalances(parsed.data);
  return {state:parsed.data,migrated:true,legacyPreserved:parsed.legacyPreserved};
 }
 function previewLegacyMigration(legacy,options={}){
@@ -75,7 +75,7 @@ function validatePreservedBudgets(preserved){
 }
 function exportStorageBackup(envelope){
  if(!envelope||envelope.app!=='MiSueldo'||envelope.storageSchema!==1||!envelope.data)fail('Respaldo financiero inválido');
- root.MiSueldoFinance.validateState(envelope.data);
+ root.MiSueldoFinance.validateState(envelope.data);root.MiSueldoFinance.accountBalances(envelope.data);
  const preserved=validatePreservedBudgets(envelope.legacyPreserved||{pres:{}});
  return JSON.stringify({app:'MiSueldo',storageSchema:1,migratedFrom:envelope.migratedFrom||'unknown',data:envelope.data,legacyPreserved:preserved});
 }
