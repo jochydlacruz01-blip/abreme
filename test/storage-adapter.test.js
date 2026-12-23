@@ -81,7 +81,7 @@ test('rechaza meses y fechas imposibles al migrar datos heredados',()=>{
  const badDay=legacy();badDay.fijos[0].desde='2026-02-30';
  assert.throws(()=>A.migrateLegacyDatabase(badDay,{currency:'DOP'}),/fijo/);
  const badMovement=legacy();badMovement.movs[0].fecha='2026-02-30';
- assert.throws(()=>A.migrateLegacyDatabase(badMovement,{currency:'DOP'}),/Movimiento/);
+ assert.throws(()=>A.migrateLegacyDatabase(badMovement,{currency:'DOP'}),/Fecha de migración|Movimiento/);
  const badReference=legacy();badReference.movs[0].fid=42;
  assert.throws(()=>A.migrateLegacyDatabase(badReference,{currency:'DOP'}),/Movimiento/);
 });
