@@ -203,6 +203,14 @@ test('conciliación de tarjeta compara deuda positiva del emisor con saldo conta
  assert.equal(E.accountBalances(mismatch.state)['reconcile-card'],-25000);
  assert.equal(mismatch.state.transactions.length,s.transactions.length);
 });
+test('conciliación histórica de tarjeta excluye pagos posteriores a la fecha de corte',()=>{
+ let s=base();
+ s=E.addAccount(s,{id:'historical-card',name:'Tarjeta histórica',currency:'DOP',openingBalance:0,createdAt:'2026-04-01',kind:'credit_card',creditLimit:50000,statementClosingDay:25,paymentDueDay:10});
+ s=E.postTransaction(s,{id:'historical-card-buy',type:'expense',accountId:'historical-card',category:'Compras',amount:12000,date:'2026-04-02'});
+ s=E.postTransaction(s,{id:'historical-card-payment',type:'transfer',accountId:'cash',toAccountId:'historical-card',amount:5000,date:'2026-04-10'});
+ assert.deepEqual(E.reconcile(s,{accountId:'historical-card',reportedBalance:12000,date:'2026-04-05'}),{accountId:'historical-card',date:'2026-04-05',calculated:12000,reported:12000,difference:0,matches:true});
+ assert.equal(E.reconcile(s,{accountId:'historical-card',reportedBalance:7000,date:'2026-04-10'}).calculated,7000);
+});
 test('revertir ajuste de saldo conserva su naturaleza y no altera ingresos ni gastos operativos',()=>{
  let s=base();
  s=E.setBudget(s,{id:'adjust-budget',category:'Ajuste de saldo',month:'2026-04',limit:5000});
