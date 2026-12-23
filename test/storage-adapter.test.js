@@ -41,7 +41,7 @@ test('rechaza IDs repetidos, fechas imposibles y monedas inválidas',()=>{
 
 test('persistencia versionada verifica escritura y conserva la clave db',()=>{
  const values=new Map([['db',JSON.stringify(legacy())]]);
- const storage={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,v)};
+ const storage={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
  const first=A.loadOrMigrate(storage,legacy(),{currency:'DOP'});
  assert.equal(first.migrated,true);
  assert.equal(values.get('db'),JSON.stringify(legacy()));
@@ -142,12 +142,21 @@ test('restaura respaldo financiero en almacenamiento vacío y verifica lectura p
 });
 test('restauración rechaza almacenamiento ocupado o respaldo corrupto sin sobrescribir',()=>{
  const occupied=new Map([[A.STORAGE_KEY,'datos actuales']]);
- const storage={getItem:k=>occupied.has(k)?occupied.get(k):null,setItem:(k,v)=>occupied.set(k,v)};
+ const storage={getItem:k=>occupied.has(k)?occupied.get(k):null,setItem:(k,v)=>occupied.set(k,v),removeItem:k=>occupied.delete(k)};
  const raw=A.exportStorageBackup(A.migrateLegacyDatabase(legacy(),{currency:'DOP'}));
  assert.throws(()=>A.restoreStorageBackup(storage,raw),/no sobrescribirá/);
  assert.equal(occupied.get(A.STORAGE_KEY),'datos actuales');
  const empty=new Map();
- const blank={getItem:k=>empty.has(k)?empty.get(k):null,setItem:(k,v)=>empty.set(k,v)};
+ const blank={getItem:k=>empty.has(k)?empty.get(k):null,setItem:(k,v)=>empty.set(k,v),removeItem:k=>empty.delete(k)};
  assert.throws(()=>A.restoreStorageBackup(blank,'{mal json'));
  assert.equal(empty.has(A.STORAGE_KEY),false);
+});
+
+
+test('restauración elimina escritura parcial si falla la verificación de lectura',()=>{
+ const values=new Map();
+ const storage={getItem:k=>values.has(k)?'contenido-alterado':null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
+ const raw=A.exportStorageBackup(A.migrateLegacyDatabase(legacy(),{currency:'DOP'}));
+ assert.throws(()=>A.restoreStorageBackup(storage,raw),/verificar/);
+ assert.equal(values.has(A.STORAGE_KEY),false);
 });
