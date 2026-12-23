@@ -72,3 +72,16 @@ test('workspace no altera datos ante pagos, aportes o reglas inválidas',()=>{
  assert.equal(storage.map.get(A.STORAGE_KEY),goalState);
  assert.notEqual(after,before);
 });
+
+test('workspace registra transferencias internas y rechaza cruces de moneda sin FX',()=>{
+ const {storage}=activated();
+ W.addAccount(storage,{id:'workspace-bank',name:'Banco DOP',currency:'DOP',openingBalance:0,createdAt:'2026-04-03'});
+ W.addAccount(storage,{id:'workspace-usd-transfer',name:'Cuenta USD',currency:'USD',openingBalance:0,createdAt:'2026-04-03'});
+ W.postTransaction(storage,{id:'workspace-transfer',type:'transfer',accountId:'legacy-cash',toAccountId:'workspace-bank',amount:12000,date:'2026-04-04'});
+ const before=storage.map.get(A.STORAGE_KEY);
+ assert.throws(()=>W.postTransaction(storage,{id:'workspace-cross',type:'transfer',accountId:'legacy-cash',toAccountId:'workspace-usd-transfer',amount:1000,date:'2026-04-05'}),/monedas distintas/);
+ assert.equal(storage.map.get(A.STORAGE_KEY),before);
+ const balances=W.balances(storage).balances;
+ assert.equal(balances['legacy-cash'],78000);
+ assert.equal(balances['workspace-bank'],12000);
+});
