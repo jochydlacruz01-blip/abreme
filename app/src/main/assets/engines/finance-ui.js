@@ -49,6 +49,7 @@ function submit(form){
  case 'goal':result=W.createGoal(localStorage,{id,name:f('name'),target:cents(f('target')),createdAt:date(form)});break;
  case 'goal-update':result=W.updateGoal(localStorage,f('goalId'),cents(f('target')),'audit-'+id,date(form));break;
  case 'goal-add':result=W.contribute(localStorage,f('goalId'),account(form),cents(f('amount')),id,date(form));break;
+ case 'goal-withdraw':result=W.withdrawGoal(localStorage,f('goalId'),account(form),cents(f('amount')),id,date(form));break;
  case 'budget':result=W.setBudget(localStorage,{id,category:f('category'),month:f('month')||month(),limit:cents(f('limit'))});break;
  case 'recurrence':result=W.addRecurrence(localStorage,{id,type:f('type'),accountId:account(form),category:f('category'),amount:cents(f('amount')),day:Number(f('day')),startDate:date(form),name:f('name')});break;
  case 'budget-remove':result=W.removeBudget(localStorage,f('category'),f('month')||month(),'audit-'+id,date(form));break;
