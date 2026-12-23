@@ -12,3 +12,13 @@ test('respaldo valida envoltura y datos',()=>{const s=base(),raw=E.exportBackup(
 test('rechaza transferencias entre monedas sin conversión explícita',()=>{let s=base();s=E.addAccount(s,{id:'usd',name:'Cuenta USD',currency:'USD',openingBalance:1000,createdAt:'2026-01-01'});assert.throws(()=>E.postTransaction(s,{id:'fx1',type:'transfer',accountId:'cash',toAccountId:'usd',amount:100,date:'2026-02-01'}),/monedas distintas/);});
 test('rechaza pagos y aportes duplicados o con fecha inválida',()=>{let s=base();s.debts.push({id:'d1',name:'Préstamo',principal:10000,paid:0,createdAt:'2026-01-01'});s.goals.push({id:'g1',name:'Ahorro',target:5000,saved:0,createdAt:'2026-01-01'});s=E.addDebtPayment(s,'d1',1000,'same','2026-02-01');assert.throws(()=>E.addDebtPayment(s,'d1',1000,'same','2026-02-02'));assert.throws(()=>E.contribute(s,'g1',1000,'entry','2026-02-30'));});
 test('rechaza reglas recurrentes asociadas a cuentas inexistentes',()=>{let s=base();s.recurrences.push({id:'bad',type:'expense',accountId:'missing',category:'Renta',amount:1000,day:5,startDate:'2026-01-01'});assert.throws(()=>E.validateState(s));});
+
+test('rechaza desbordamiento al acumular saldos y reportes',()=>{
+ let s=E.createState();
+ s=E.addAccount(s,{id:'huge',name:'Cuenta',currency:'DOP',openingBalance:Number.MAX_SAFE_INTEGER,createdAt:'2026-01-01'});
+ assert.throws(()=>E.postTransaction(s,{id:'overflow',type:'income',accountId:'huge',category:'Ingreso',amount:1,date:'2026-01-02'}) && E.accountBalances(E.postTransaction(s,{id:'overflow2',type:'income',accountId:'huge',category:'Ingreso',amount:1,date:'2026-01-02'})));
+ let t=base();
+ t=E.postTransaction(t,{id:'big1',type:'income',accountId:'cash',category:'Sueldo',amount:Number.MAX_SAFE_INTEGER,date:'2026-02-01'});
+ t=E.postTransaction(t,{id:'big2',type:'income',accountId:'cash',category:'Sueldo',amount:1,date:'2026-02-02'});
+ assert.throws(()=>E.monthlyReport(t,'2026-02','DOP'));
+});
