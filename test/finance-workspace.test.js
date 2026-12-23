@@ -30,7 +30,7 @@ test('workspace no persiste operaciones inválidas y conserva el estado anterior
  const {storage}=activated(),before=storage.map.get(A.STORAGE_KEY);
  assert.throws(()=>W.adjustBalance(storage,'legacy-cash',1,'bad-date-adjust','2026-02-30','Motivo'));
  assert.equal(storage.map.get(A.STORAGE_KEY),before);
- assert.throws(()=>W.addAccount(storage,{id:'workspace-usd',name:'USD',currency:'USD',openingBalance:0,createdAt:'2026-04-03'}));
+ W.addAccount(storage,{id:'workspace-usd',name:'USD',currency:'USD',openingBalance:0,createdAt:'2026-04-03'});const afterAdd=storage.map.get(A.STORAGE_KEY);assert.throws(()=>W.addAccount(storage,{id:'workspace-usd',name:'USD',currency:'USD',openingBalance:0,createdAt:'2026-04-03'}));assert.equal(storage.map.get(A.STORAGE_KEY),afterAdd);
  assert.equal(storage.map.get(A.STORAGE_KEY),before);
 });
 test('workspace restaura estado anterior si falla la verificación de escritura',()=>{
