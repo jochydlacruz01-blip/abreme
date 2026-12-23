@@ -27,7 +27,7 @@ test('la pantalla conserva el modo heredado y carga el espacio financiero despu�
 
 
 test('el CSV neutraliza fórmulas de hojas de cálculo y conserva comillas',()=>{
- const source=ui.split('\\n').find(line=>line.startsWith('function csvCell'));
+ const source=ui.split(/\r?\n/).find(line=>line.startsWith('function csvCell'));
  assert.ok(source,'Debe existir un serializador seguro de celdas CSV');
  const csvCell=vm.runInNewContext('('+source.slice(0,source.lastIndexOf('}')+1).replace(/^function csvCell/, 'function')+'; csvCell)');
  assert.equal(csvCell('=HYPERLINK("https://evil.example")'), '"\'=HYPERLINK(""https://evil.example"")"');
