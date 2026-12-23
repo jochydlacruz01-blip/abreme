@@ -33,10 +33,11 @@ function generateRecurring(storage,month){const {E}=deps();let created=0;const s
 function report(storage,month,currency){const {E}=deps();return E.monthlyReport(getState(storage),month,currency);}
 function budgetStatus(storage,month){const {E}=deps();return E.budgetStatus(getState(storage),month);}
 function balances(storage){const {E}=deps(),s=getState(storage);return {accounts:s.accounts,balances:E.accountBalances(s),totals:E.totalByCurrency(s)};}
+function creditCardStatus(storage,accountId){const {E}=deps();return E.creditCardStatus(getState(storage),accountId);}
 function exportBackup(storage){const {A}=deps();return A.exportStorageBackup(read(storage).envelope);}
 function restore(storage,raw){const {A}=deps();return A.restoreStorageBackup(storage,raw);}
 function replaceBackup(storage,raw,expectedCurrentRaw){const {A}=deps();return A.replaceStorageBackup(storage,raw,expectedCurrentRaw);}
-const api={activate,getState,addAccount,renameAccount,postTransaction,adjustBalance,reconcile,recordReconciliation,exchange,reverse,createDebt,debtSchedule,payDebt,updateDebt,createGoal,contribute,withdrawGoal,updateGoal,setBudget,removeBudget,addRecurrence,removeRecurrence,generateRecurring,report,budgetStatus,balances,exportBackup,restore,replaceBackup};
+const api={activate,getState,addAccount,renameAccount,postTransaction,adjustBalance,reconcile,recordReconciliation,exchange,reverse,createDebt,debtSchedule,payDebt,updateDebt,createGoal,contribute,withdrawGoal,updateGoal,setBudget,removeBudget,addRecurrence,removeRecurrence,generateRecurring,report,budgetStatus,balances,creditCardStatus,exportBackup,restore,replaceBackup};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.MiSueldoFinanceWorkspace=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
