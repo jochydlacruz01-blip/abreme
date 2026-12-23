@@ -345,3 +345,26 @@ test('presupuesto de intereses de deuda cuenta solo el coste financiero',()=>{
  assert.equal(status.spent,350);
  assert.equal(status.remaining,650);
 });
+
+
+test('tarjeta de crédito controla límite, utilización y pagos como transferencias sin duplicar gastos',()=>{
+ let s=base();
+ s=E.addAccount(s,{id:'card-main',name:'Visa',currency:'DOP',openingBalance:0,createdAt:'2026-04-01',kind:'credit_card',creditLimit:50000,statementClosingDay:25,paymentDueDay:10});
+ const status0=E.creditCardStatus(s,'card-main');
+ assert.equal(status0.owed,0);
+ assert.equal(status0.available,50000);
+ assert.equal(status0.utilizationBps,0);
+ const purchase=E.postTransaction(s,{id:'card-purchase-1',type:'expense',accountId:'card-main',category:'Compras',amount:12000,date:'2026-04-05',note:'Compra con tarjeta'});
+ assert.equal(E.accountBalances(purchase)['card-main'],-12000);
+ const status1=E.creditCardStatus(purchase,'card-main');
+ assert.equal(status1.owed,12000);
+ assert.equal(status1.available,38000);
+ assert.equal(status1.utilizationBps,2400);
+ const payment=E.postTransaction(purchase,{id:'card-payment-1',type:'transfer',accountId:'cash',toAccountId:'card-main',amount:5000,date:'2026-04-12',note:'Pago tarjeta'});
+ assert.equal(E.accountBalances(payment)['card-main'],-7000);
+ assert.equal(E.creditCardStatus(payment,'card-main').available,43000);
+ assert.equal(E.monthlyReport(payment,'2026-04','DOP').expense,12000);
+ assert.throws(()=>E.postTransaction(payment,{id:'card-over-limit',type:'expense',accountId:'card-main',category:'Compras',amount:44000,date:'2026-04-13'}),/crédito disponible/);
+ assert.equal(E.accountBalances(payment)['card-main'],-7000);
+ assert.throws(()=>E.addAccount(base(),{id:'bad-card',name:'Tarjeta',currency:'DOP',createdAt:'2026-04-01',kind:'credit_card',creditLimit:0,statementClosingDay:25,paymentDueDay:10}),/Configuración de tarjeta/);
+});
