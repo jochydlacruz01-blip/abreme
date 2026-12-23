@@ -73,6 +73,16 @@ function exportStorageBackup(envelope){
  if(!preserved||typeof preserved!=='object'||!preserved.pres||typeof preserved.pres!=='object'||Array.isArray(preserved.pres))fail('Datos heredados preservados inválidos');
  return JSON.stringify({app:'MiSueldo',storageSchema:1,migratedFrom:envelope.migratedFrom||'unknown',data:envelope.data,legacyPreserved:preserved});
 }
+function restoreStorageBackup(storage,raw){
+ if(!storage||typeof storage.getItem!=='function'||typeof storage.setItem!=='function')fail('Almacenamiento no disponible');
+ if(storage.getItem(STORAGE_KEY)!==null)fail('Ya existen datos financieros; la restauración no sobrescribirá información');
+ const envelope=importStorageBackup(raw),serialized=JSON.stringify(envelope);
+ storage.setItem(STORAGE_KEY,serialized);
+ const verified=storage.getItem(STORAGE_KEY);
+ if(verified!==serialized)fail('No se pudo verificar la restauración del respaldo');
+ const restored=importStorageBackup(verified);
+ return {state:restored.data,legacyPreserved:restored.legacyPreserved,restored:true};
+}
 function importStorageBackup(raw){
  let envelope;try{envelope=typeof raw==='string'?JSON.parse(raw):raw}catch(e){fail('Respaldo ilegible');}
  if(!envelope||envelope.app!=='MiSueldo'||envelope.storageSchema!==1||!envelope.data)fail('Respaldo incompatible');
@@ -81,7 +91,7 @@ function importStorageBackup(raw){
  if(!preserved||typeof preserved!=='object'||!preserved.pres||typeof preserved.pres!=='object'||Array.isArray(preserved.pres))fail('Presupuestos heredados inválidos');
  return JSON.parse(JSON.stringify({app:'MiSueldo',storageSchema:1,migratedFrom:envelope.migratedFrom||'unknown',data:envelope.data,legacyPreserved:preserved}));
 }
-const api={STORAGE_KEY,migrateLegacyDatabase,previewLegacyMigration,commitPreparedMigration,loadOrMigrate,exportStorageBackup,importStorageBackup};
+const api={STORAGE_KEY,migrateLegacyDatabase,previewLegacyMigration,commitPreparedMigration,loadOrMigrate,exportStorageBackup,importStorageBackup,restoreStorageBackup};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.MiSueldoStorageAdapter=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
