@@ -89,6 +89,14 @@ function restoreStorageBackup(storage,raw){
   return {state:restored.data,legacyPreserved:restored.legacyPreserved,restored:true};
  }catch(error){if(attempted){try{storage.removeItem(STORAGE_KEY);}catch(rollbackError){fail('Falló la restauración y no pudo limpiarse la escritura parcial');}}throw error;}
 }
+function replaceStorageBackup(storage,raw,expectedCurrentRaw){
+ if(!storage||typeof storage.getItem!=='function'||typeof storage.setItem!=='function')fail('Almacenamiento no disponible');
+ const current=storage.getItem(STORAGE_KEY);
+ if(current===null||typeof expectedCurrentRaw!=='string'||current!==expectedCurrentRaw)fail('El estado actual cambió; no se reemplazará sin una confirmación vigente');
+ const envelope=importStorageBackup(raw),serialized=JSON.stringify(envelope);
+ try{storage.setItem(STORAGE_KEY,serialized);const verified=storage.getItem(STORAGE_KEY);if(verified!==serialized)fail('No se pudo verificar la recuperación del respaldo');const restored=importStorageBackup(verified);return {state:restored.data,legacyPreserved:restored.legacyPreserved,replaced:true};}
+ catch(error){try{storage.setItem(STORAGE_KEY,current);}catch(rollbackError){fail('Falló la recuperación y no se pudo restaurar el contenido anterior');}throw error;}
+}
 function importStorageBackup(raw){
  let envelope;try{envelope=typeof raw==='string'?JSON.parse(raw):raw}catch(e){fail('Respaldo ilegible');}
  if(!envelope||envelope.app!=='MiSueldo'||envelope.storageSchema!==1||!envelope.data)fail('Respaldo incompatible');
@@ -96,7 +104,7 @@ function importStorageBackup(raw){
  const preserved=validatePreservedBudgets(envelope.legacyPreserved||{pres:{}});
  return JSON.parse(JSON.stringify({app:'MiSueldo',storageSchema:1,migratedFrom:envelope.migratedFrom||'unknown',data:envelope.data,legacyPreserved:preserved}));
 }
-const api={STORAGE_KEY,migrateLegacyDatabase,previewLegacyMigration,commitPreparedMigration,loadOrMigrate,exportStorageBackup,importStorageBackup,restoreStorageBackup};
+const api={STORAGE_KEY,migrateLegacyDatabase,previewLegacyMigration,commitPreparedMigration,loadOrMigrate,exportStorageBackup,importStorageBackup,restoreStorageBackup,replaceStorageBackup};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.MiSueldoStorageAdapter=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
