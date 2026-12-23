@@ -14,7 +14,8 @@ function migrateLegacyDatabase(legacy,options={}){
   if(typeof category!=='string'||!category.trim()||!Number.isSafeInteger(limit)||limit<=0)fail('Presupuesto heredado inválido');
  }
  const s=E.createState();
- const createdAt=options.migrationDate||(legacy.movs[0]&&legacy.movs[0].fecha)||(legacy.fijos[0]&&validMonth(legacy.fijos[0].desde)?legacy.fijos[0].desde+'-01':'1970-01-01');
+ const historicalDates=[...legacy.movs.filter(m=>m&&validDate(m.fecha)).map(m=>m.fecha),...legacy.fijos.filter(f=>f&&validMonth(f.desde)).map(f=>f.desde+'-01')].sort();
+ const createdAt=historicalDates[0]||options.migrationDate||'1970-01-01';
  if(!validDate(createdAt))fail('Fecha de migración inválida');
  s.accounts.push({id:'legacy-cash',name:'Efectivo',currency,openingBalance:0,createdAt});
  const fixedById=new Map();
