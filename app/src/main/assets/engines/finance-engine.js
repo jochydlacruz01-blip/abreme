@@ -22,7 +22,8 @@ function validateState(s){
  s.debts.forEach(d=>{if(typeof d.name!=='string'||!d.name.trim()||!date(d.createdAt))fail('Deuda inválida');money(d.principal);money(d.paid);if(d.paid>d.principal)fail('Pagos superan el principal');});
  s.goals.forEach(g=>{if(typeof g.name!=='string'||!date(g.createdAt))fail('Meta inválida');money(g.target);money(g.saved);});
  s.budgets.forEach(b=>{if(typeof b.category!=='string'||!/^\d{4}-\d{2}$/.test(b.month))fail('Presupuesto inválido');money(b.limit);});
- s.recurrences.forEach(r=>{if(!['income','expense'].includes(r.type)||!date(r.startDate)||!Number.isInteger(r.day)||r.day<1||r.day>31||!accounts.has(r.accountId)||typeof r.category!=='string'||!r.category)fail('Regla recurrente inválida');money(r.amount);});\n s.audit.forEach(a=>{if(typeof a.action!=='string'||!a.action||!id(a.entityId)||!date(a.date))fail('Registro de auditoría inválido');if(a.amount!==undefined)money(a.amount);});
+ s.recurrences.forEach(r=>{if(!['income','expense'].includes(r.type)||!date(r.startDate)||!Number.isInteger(r.day)||r.day<1||r.day>31||!accounts.has(r.accountId)||typeof r.category!=='string'||!r.category)fail('Regla recurrente inválida');money(r.amount);});
+ s.audit.forEach(a=>{if(typeof a.action!=='string'||!a.action||!id(a.entityId)||!date(a.date))fail('Registro de auditoría inválido');if(a.amount!==undefined)money(a.amount);});
  return true;
 }
 function addAccount(state,a){const s=clone(state);s.accounts.push({id:a.id,name:a.name.trim(),currency:a.currency,openingBalance:money(a.openingBalance??0),createdAt:a.createdAt});validateState(s);return s;}
@@ -30,7 +31,8 @@ function postTransaction(state,t){
  const s=clone(state);const row={...t};if(!id(row.id)||s.transactions.some(x=>x.id===row.id))fail('Movimiento duplicado');row.amount=money(row.amount);if(!row.amount||!date(row.date))fail('Importe o fecha inválidos');
  if(!['income','expense','transfer'].includes(row.type))fail('Tipo inválido');
  if(!s.accounts.some(a=>a.id===row.accountId))fail('Cuenta origen inexistente');
- if(row.type==='transfer'&&(!s.accounts.some(a=>a.id===row.toAccountId)||row.toAccountId===row.accountId))fail('Cuenta destino inválida');\n if(row.type==='transfer'&&s.accounts.find(a=>a.id===row.accountId).currency!==s.accounts.find(a=>a.id===row.toAccountId).currency)fail('No se permiten transferencias entre monedas distintas sin conversión explícita');
+ if(row.type==='transfer'&&(!s.accounts.some(a=>a.id===row.toAccountId)||row.toAccountId===row.accountId))fail('Cuenta destino inválida');
+ if(row.type==='transfer'&&s.accounts.find(a=>a.id===row.accountId).currency!==s.accounts.find(a=>a.id===row.toAccountId).currency)fail('No se permiten transferencias entre monedas distintas sin conversión explícita');
  if(row.type!=='transfer'&&(!row.category||typeof row.category!=='string'))fail('Categoría requerida');
  s.transactions.push(row);s.audit.push({id:'audit-'+row.id,action:'transaction.posted',entityId:row.id,date:row.date});validateState(s);return s;
 }
