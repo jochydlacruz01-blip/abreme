@@ -102,3 +102,25 @@ test('aporte a meta desde cuenta registra salida y progreso sin mutar el origen'
  assert.throws(()=>E.contributeFromAccount(saved,'emergency','cash',17000,'goal-save-2','2026-03-13'),/supera/);
  assert.throws(()=>E.contributeFromAccount(saved,'emergency','cash',100,'goal-save-1','2026-03-13'));
 });
+
+test('revierte ingreso y gasto mediante movimiento compensatorio auditable',()=>{
+ let s=base();
+ s=E.postTransaction(s,{id:'income-original',type:'income',accountId:'cash',category:'Sueldo',amount:12000,date:'2026-03-01'});
+ const reversed=E.reverseTransaction(s,'income-original','income-reversal','2026-03-02','Ingreso duplicado');
+ assert.equal(E.accountBalances(reversed).cash,100000);
+ assert.equal(reversed.transactions[1].type,'expense');
+ assert.equal(reversed.transactions[1].reversalOf,'income-original');
+ assert.equal(reversed.audit.at(-1).action,'transaction.reversed');
+ assert.throws(()=>E.reverseTransaction(reversed,'income-original','second-reversal','2026-03-03'),/ya fue revertido/);
+ assert.equal(s.transactions.length,1);
+});
+test('revierte transferencia invirtiendo origen y destino',()=>{
+ let s=base();
+ s=E.postTransaction(s,{id:'transfer-original',type:'transfer',accountId:'cash',toAccountId:'bank',amount:8000,date:'2026-03-01'});
+ const reversed=E.reverseTransaction(s,'transfer-original','transfer-reversal','2026-03-02');
+ assert.deepEqual(E.accountBalances(reversed),{cash:100000,bank:50000});
+ assert.equal(reversed.transactions[1].accountId,'bank');
+ assert.equal(reversed.transactions[1].toAccountId,'cash');
+ assert.throws(()=>E.reverseTransaction(s,'missing','bad-reversal','2026-03-02'),/inexistente/);
+ assert.throws(()=>E.reverseTransaction(s,'transfer-original','bad-date','2026-02-30'));
+});
