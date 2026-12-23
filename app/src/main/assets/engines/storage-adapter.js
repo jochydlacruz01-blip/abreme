@@ -48,7 +48,22 @@ function loadOrMigrate(storage,legacy,options={}){
  root.MiSueldoFinance.validateState(parsed.data);
  return {state:parsed.data,migrated:true,legacyPreserved:parsed.legacyPreserved};
 }
-const api={STORAGE_KEY,migrateLegacyDatabase,loadOrMigrate};
+function exportStorageBackup(envelope){
+ if(!envelope||envelope.app!=='MiSueldo'||envelope.storageSchema!==1||!envelope.data)fail('Respaldo financiero inválido');
+ root.MiSueldoFinance.validateState(envelope.data);
+ const preserved=envelope.legacyPreserved||{pres:{}};
+ if(!preserved||typeof preserved!=='object'||!preserved.pres||typeof preserved.pres!=='object'||Array.isArray(preserved.pres))fail('Datos heredados preservados inválidos');
+ return JSON.stringify({app:'MiSueldo',storageSchema:1,migratedFrom:envelope.migratedFrom||'unknown',data:envelope.data,legacyPreserved:preserved});
+}
+function importStorageBackup(raw){
+ let envelope;try{envelope=typeof raw==='string'?JSON.parse(raw):raw}catch(e){fail('Respaldo ilegible');}
+ if(!envelope||envelope.app!=='MiSueldo'||envelope.storageSchema!==1||!envelope.data)fail('Respaldo incompatible');
+ root.MiSueldoFinance.validateState(envelope.data);
+ const preserved=envelope.legacyPreserved||{pres:{}};
+ if(!preserved||typeof preserved!=='object'||!preserved.pres||typeof preserved.pres!=='object'||Array.isArray(preserved.pres))fail('Presupuestos heredados inválidos');
+ return JSON.parse(JSON.stringify({app:'MiSueldo',storageSchema:1,migratedFrom:envelope.migratedFrom||'unknown',data:envelope.data,legacyPreserved:preserved}));
+}
+const api={STORAGE_KEY,migrateLegacyDatabase,loadOrMigrate,exportStorageBackup,importStorageBackup};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.MiSueldoStorageAdapter=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
