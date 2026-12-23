@@ -40,3 +40,35 @@ test('workspace restaura estado anterior si falla la verificación de escritura'
  assert.throws(()=>W.adjustBalance(broken,'legacy-cash',90000,'rollback-adjust','2026-04-06','Prueba'));
  assert.equal(storage.map.get(A.STORAGE_KEY),before);
 });
+
+test('workspace integra deudas, metas, presupuestos y reglas recurrentes con persistencia verificada',()=>{
+ const {storage}=activated();
+ W.createDebt(storage,{id:'debt-ui-1',name:'Préstamo personal',principal:20000,createdAt:'2026-04-03'});
+ W.payDebt(storage,'debt-ui-1','legacy-cash',5000,'debt-pay-ui-1','2026-04-04');
+ W.createGoal(storage,{id:'goal-ui-1',name:'Fondo emergencia',target:10000,createdAt:'2026-04-03'});
+ W.contribute(storage,'goal-ui-1','legacy-cash',2000,'goal-add-ui-1','2026-04-05');
+ W.setBudget(storage,{id:'budget-ui-1',category:'Comida',month:'2026-04',limit:15000});
+ W.addRecurrence(storage,{id:'rule-ui-1',type:'expense',accountId:'legacy-cash',category:'Internet',amount:3000,day:10,startDate:'2026-04-01',name:'Internet'});
+ const generated=W.generateRecurring(storage,'2026-04');
+ assert.equal(generated.created,1);
+ assert.equal(W.generateRecurring(storage,'2026-04').created,0);
+ const state=W.getState(storage);
+ assert.equal(state.debts[0].paid,5000);
+ assert.equal(state.goals[0].saved,2000);
+ assert.equal(W.budgetStatus(storage,'2026-04')[0].spent,10000);
+ assert.equal(state.transactions.filter(t=>t.recurrenceKey==='rule-ui-1@2026-04').length,1);
+ assert.equal(W.report(storage,'2026-04','DOP').expense,20000);
+ assert.equal(W.balances(storage).balances['legacy-cash'],70000);
+});
+test('workspace no altera datos ante pagos, aportes o reglas inválidas',()=>{
+ const {storage}=activated(),before=storage.map.get(A.STORAGE_KEY);
+ W.createDebt(storage,{id:'debt-ui-invalid',name:'Deuda',principal:1000,createdAt:'2026-04-03'});
+ const after=storage.map.get(A.STORAGE_KEY);
+ assert.throws(()=>W.payDebt(storage,'debt-ui-invalid','legacy-cash',2000,'debt-pay-invalid','2026-04-04'));
+ assert.equal(storage.map.get(A.STORAGE_KEY),after);
+ W.createGoal(storage,{id:'goal-ui-invalid',name:'Meta',target:1000,createdAt:'2026-04-03'});
+ const goalState=storage.map.get(A.STORAGE_KEY);
+ assert.throws(()=>W.contribute(storage,'goal-ui-invalid','legacy-cash',2000,'goal-pay-invalid','2026-04-04'));
+ assert.equal(storage.map.get(A.STORAGE_KEY),goalState);
+ assert.notEqual(after,before);
+});
