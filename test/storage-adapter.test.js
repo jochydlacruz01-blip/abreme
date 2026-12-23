@@ -74,3 +74,19 @@ test('rechaza respaldo con presupuestos heredados malformados',()=>{
  envelope.legacyPreserved={pres:[]};
  assert.throws(()=>A.exportStorageBackup(envelope));
 });
+
+test('rechaza meses y fechas imposibles al migrar datos heredados',()=>{
+ const badMonth=legacy();badMonth.fijos[0].desde='2026-13';
+ assert.throws(()=>A.migrateLegacyDatabase(badMonth,{currency:'DOP'}),/fijo/);
+ const badDay=legacy();badDay.fijos[0].desde='2026-02-30';
+ assert.throws(()=>A.migrateLegacyDatabase(badDay,{currency:'DOP'}),/fijo/);
+ const badMovement=legacy();badMovement.movs[0].fecha='2026-02-30';
+ assert.throws(()=>A.migrateLegacyDatabase(badMovement,{currency:'DOP'}),/Movimiento/);
+ const badReference=legacy();badReference.movs[0].fid=42;
+ assert.throws(()=>A.migrateLegacyDatabase(badReference,{currency:'DOP'}),/Movimiento/);
+});
+test('rechaza notas con tipo incorrecto y fecha de migración inválida',()=>{
+ const badNote=legacy();badNote.movs[0].nota={texto:'x'};
+ assert.throws(()=>A.migrateLegacyDatabase(badNote,{currency:'DOP'}));
+ assert.throws(()=>A.migrateLegacyDatabase(legacy(),{currency:'DOP',migrationDate:'2026-02-30'}));
+});
