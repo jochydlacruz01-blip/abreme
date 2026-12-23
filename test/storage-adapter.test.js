@@ -127,3 +127,28 @@ test('la confirmación rechaza sobrescribir un respaldo financiero existente',()
  assert.throws(()=>A.commitPreparedMigration(storage,preview.envelope),/Ya existen datos/);
  assert.equal(values.get(A.STORAGE_KEY),'contenido existente');
 });
+
+
+test('restaura respaldo financiero en almacenamiento vacío y verifica lectura posterior',()=>{
+ const source=A.migrateLegacyDatabase(legacy(),{currency:'DOP'});
+ const raw=A.exportStorageBackup(source);
+ const values=new Map([['db',JSON.stringify(legacy())]]);
+ const storage={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,v)};
+ const restored=A.restoreStorageBackup(storage,raw);
+ assert.equal(restored.restored,true);
+ assert.equal(restored.state.transactions.length,3);
+ assert.deepEqual(restored.legacyPreserved,{pres:{Comida:20000}});
+ assert.equal(values.get('db'),JSON.stringify(legacy()));
+ assert.deepEqual(A.restoreStorageBackup, A.restoreStorageBackup);
+});
+test('restauración rechaza almacenamiento ocupado o respaldo corrupto sin sobrescribir',()=>{
+ const occupied=new Map([[A.STORAGE_KEY,'datos actuales']]);
+ const storage={getItem:k=>occupied.has(k)?occupied.get(k):null,setItem:(k,v)=>occupied.set(k,v)};
+ const raw=A.exportStorageBackup(A.migrateLegacyDatabase(legacy(),{currency:'DOP'}));
+ assert.throws(()=>A.restoreStorageBackup(storage,raw),/no sobrescribirá/);
+ assert.equal(occupied.get(A.STORAGE_KEY),'datos actuales');
+ const empty=new Map();
+ const blank={getItem:k=>empty.has(k)?empty.get(k):null,setItem:(k,v)=>empty.set(k,v)};
+ assert.throws(()=>A.restoreStorageBackup(blank,'{mal json'));
+ assert.equal(empty.has(A.STORAGE_KEY),false);
+});
