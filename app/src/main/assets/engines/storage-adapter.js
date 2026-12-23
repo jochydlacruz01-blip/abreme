@@ -42,7 +42,7 @@ function loadOrMigrate(storage,legacy,options={}){
  if(existing!==null){
   let envelope;try{envelope=JSON.parse(existing)}catch(e){fail('Los datos financieros nuevos están dañados; no se sobrescribirán');}
   if(!envelope||envelope.app!=='MiSueldo'||envelope.storageSchema!==1||!envelope.data)fail('Versión de almacenamiento no compatible');
-  root.MiSueldoFinance.validateState(envelope.data);
+  root.MiSueldoFinance.validateState(envelope.data);root.MiSueldoFinance.accountBalances(envelope.data);
   return {state:envelope.data,migrated:false};
  }
  const envelope=migrateLegacyDatabase(legacy,options),serialized=JSON.stringify(envelope);
