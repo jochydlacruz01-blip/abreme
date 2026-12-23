@@ -31,3 +31,14 @@ test('rechaza mes o moneda inválidos en reportes y presupuestos',()=>{
  assert.throws(()=>E.monthlyReport(s,'2026-02-30','DOP'),/Mes/);
  assert.throws(()=>E.monthlyReport(s,'2026-02','DOP$'),/moneda/);
 });
+
+test('valida límites internos de deudas, metas, presupuestos y recurrentes',()=>{
+ const debt=base();debt.debts.push({id:'d-zero',name:'Deuda',principal:0,paid:0,createdAt:'2026-01-01'});
+ assert.throws(()=>E.validateState(debt),/principal inválido/);
+ const goal=base();goal.goals.push({id:'g-over',name:'Meta',target:100,saved:101,createdAt:'2026-01-01'});
+ assert.throws(()=>E.validateState(goal),/objetivo/);
+ const budget=base();budget.budgets.push({id:'b-zero',category:'Comida',month:'2026-02',limit:0});
+ assert.throws(()=>E.validateState(budget),/presupuesto/);
+ const recurring=base();recurring.recurrences.push({id:'r-zero',type:'expense',accountId:'cash',category:'Renta',amount:0,day:5,startDate:'2026-01-01'});
+ assert.throws(()=>E.validateState(recurring),/recurrente/);
+});
