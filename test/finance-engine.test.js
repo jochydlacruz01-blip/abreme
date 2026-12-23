@@ -23,3 +23,11 @@ test('rechaza desbordamiento al acumular saldos y reportes',()=>{
  t=E.postTransaction(t,{id:'big2',type:'income',accountId:'cash',category:'Sueldo',amount:1,date:'2026-02-02'});
  assert.throws(()=>E.monthlyReport(t,'2026-02','DOP'));
 });
+
+test('rechaza mes o moneda inválidos en reportes y presupuestos',()=>{
+ const s=base();
+ assert.throws(()=>E.budgetStatus(s,'2026-13'),/Mes/);
+ assert.throws(()=>E.budgetStatus(s,'2026-00'),/Mes/);
+ assert.throws(()=>E.monthlyReport(s,'2026-02-30','DOP'),/Mes/);
+ assert.throws(()=>E.monthlyReport(s,'2026-02','DOP$'),/moneda/);
+});
