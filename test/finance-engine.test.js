@@ -222,3 +222,11 @@ test('respaldo restaura historial FX y rechaza datos dañados o versión ajena',
  const corrupted=E.exportBackup(s).replace('"toAmount":290','"toAmount":291');
  assert.throws(()=>E.importBackup(corrupted),/tasa/);
 });
+
+
+test('ajustes de saldo afectan caja pero no se contabilizan como ingreso operativo',()=>{
+ let s=base();
+ s=E.adjustAccountBalance(s,'cash',105000,'report-adjust','2026-04-01','Arqueo');
+ assert.deepEqual(E.monthlyReport(s,'2026-04','DOP'),{month:'2026-04',currency:'DOP',income:0,expense:0,net:0});
+ assert.equal(E.accountBalances(s).cash,105000);
+});
