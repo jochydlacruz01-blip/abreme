@@ -192,6 +192,17 @@ test('ajuste de saldo registra diferencia como movimiento y no muta el estado pr
  assert.throws(()=>E.adjustAccountBalance(adjusted,'cash',100,'adjust-4','2026-02-30','Fecha inválida'));
  assert.throws(()=>E.adjustAccountBalance(adjusted,'cash',100,'adjust-1','2026-04-03','Duplicado'));
 });
+test('conciliación de tarjeta compara deuda positiva del emisor con saldo contable negativo',()=>{
+ let s=E.createState();
+ s=E.addAccount(s,{id:'reconcile-card',name:'Tarjeta',currency:'DOP',openingBalance:0,createdAt:'2026-04-01',kind:'credit_card',creditLimit:50000,statementClosingDay:25,paymentDueDay:10});
+ s=E.postTransaction(s,{id:'reconcile-card-buy',type:'expense',accountId:'reconcile-card',category:'Compras',amount:25000,date:'2026-04-02'});
+ assert.deepEqual(E.reconcile(s,{accountId:'reconcile-card',reportedBalance:25000,date:'2026-04-03'}),{calculated:25000,reported:25000,difference:0,matches:true,accountId:'reconcile-card',date:'2026-04-03'});
+ const mismatch=E.recordReconciliation(s,{accountId:'reconcile-card',reportedBalance:27000,date:'2026-04-03'},'audit-card-reconcile');
+ assert.equal(mismatch.result.calculated,25000);
+ assert.equal(mismatch.result.difference,2000);
+ assert.equal(E.accountBalances(mismatch.state)['reconcile-card'],-25000);
+ assert.equal(mismatch.state.transactions.length,s.transactions.length);
+});
 test('ajuste de saldo de tarjeta interpreta el objetivo como deuda positiva sin crear ingresos operativos',()=>{
  let s=E.createState();
  s=E.addAccount(s,{id:'adjust-card',name:'Tarjeta',currency:'DOP',openingBalance:0,createdAt:'2026-04-01',kind:'credit_card',creditLimit:50000,statementClosingDay:25,paymentDueDay:10});
