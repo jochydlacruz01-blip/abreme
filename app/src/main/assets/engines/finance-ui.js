@@ -1,0 +1,60 @@
+/* UI del espacio financiero. El modo heredado permanece intacto hasta activación explícita. */
+(function(){
+'use strict';
+const $=id=>document.getElementById(id),W=window.MiSueldoFinanceWorkspace,KEY='misueldo.finance.v1';
+if(!W)return;
+const today=()=>new Date().toISOString().slice(0,10),month=()=>today().slice(0,7),newId=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
+const cents=v=>{const n=Number(String(v).replace(/,/g,''));if(!Number.isFinite(n)||n<=0||!/^\d+(?:\.\d{1,2})?$/.test(String(v).trim()))throw Error('Importe inválido; usa hasta dos decimales.');const x=Math.round(n*100);if(!Number.isSafeInteger(x)||x<=0)throw Error('Importe fuera del límite seguro.');return x;};
+const money=n=>(n<0?'-':'')+' '+(Math.abs(n)/100).toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const status=(msg,bad=false)=>{const el=$('finance-status');el.textContent=msg;el.className=bad?'mal':'ok';};
+const active=()=>localStorage.getItem(KEY)!==null;
+function refresh(){
+ const panel=$('finance-panel');if(!active()){panel.hidden=true;$('finance-activate').hidden=false;return;}
+ panel.hidden=false;$('finance-activate').hidden=true;
+ try{
+  const s=W.getState(localStorage),v=W.balances(localStorage);
+  $('finance-accounts').innerHTML=v.accounts.map(a=>'<div class="i">'+esc(a.name)+' · '+a.currency+' · <b>'+money(v.balances[a.id])+'</b></div>').join('')||'Sin cuentas.';
+  document.querySelectorAll('[data-account-options]').forEach(el=>{const old=el.value;el.innerHTML=v.accounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+' ('+a.currency+')</option>').join('');if(v.accounts.some(a=>a.id===old))el.value=old;});
+  $('finance-debts').innerHTML=s.debts.map(d=>'<div class="i">'+esc(d.name)+' · Principal '+money(d.principal)+' · Pagado '+money(d.paid)+' · Pendiente '+money(d.principal-d.paid)+'</div>').join('')||'Sin deudas registradas.';
+  $('finance-goals').innerHTML=s.goals.map(g=>'<div class="i">'+esc(g.name)+' · '+money(g.saved)+' / '+money(g.target)+'</div>').join('')||'Sin metas.';
+  $('finance-rules').innerHTML=s.recurrences.map(r=>'<div class="i">'+esc(r.name||r.category)+' · '+r.type+' · '+money(r.amount)+' · día '+r.day+'</div>').join('')||'Sin reglas recurrentes.';
+  $('finance-totals').textContent=Object.entries(v.totals).map(([c,n])=>c+': '+money(n)).join(' · ');
+ }catch(e){status(e.message,true);}
+}
+function field(form,name){const el=form.elements.namedItem(name);return el?el.value.trim():'';}
+function account(form,name='accountId'){return field(form,name);}
+function date(form){return field(form,'date')||today();}
+function submit(form){
+ const action=form.dataset.financeAction, f=n=>field(form,n), id=newId();let result;
+ switch(action){
+ case 'account':result=W.addAccount(localStorage,{id,name:f('name'),currency:f('currency').toUpperCase(),openingBalance:f('opening')?cents(f('opening')):0,createdAt:date(form)});break;
+ case 'transaction':result=W.postTransaction(localStorage,{id,type:f('type'),accountId:account(form),category:f('category'),amount:cents(f('amount')),date:date(form),note:f('note')});break;
+ case 'adjust':result=W.adjustBalance(localStorage,account(form),cents(f('target')),id,date(form),f('reason'));break;
+ case 'reconcile':{const x=W.recordReconciliation(localStorage,{accountId:account(form),reportedBalance:cents(f('reported')),date:date(form)},'audit-'+id);status('Conciliación guardada. Diferencia: '+money(x.result.difference)+(x.result.matches?' · Coincide':' · Requiere revisión'));break;}
+ case 'exchange':result=W.exchange(localStorage,{id,fromAccountId:account(form,'fromAccountId'),toAccountId:account(form,'toAccountId'),fromAmount:cents(f('fromAmount')),toAmount:cents(f('toAmount')),rateNumerator:f('numerator'),rateDenominator:f('denominator'),date:date(form),note:f('note')});break;
+ case 'debt':result=W.createDebt(localStorage,{id,name:f('name'),principal:cents(f('principal')),createdAt:date(form)});break;
+ case 'debt-pay':result=W.payDebt(localStorage,f('debtId'),account(form),cents(f('amount')),id,date(form));break;
+ case 'goal':result=W.createGoal(localStorage,{id,name:f('name'),target:cents(f('target')),createdAt:date(form)});break;
+ case 'goal-add':result=W.contribute(localStorage,f('goalId'),account(form),cents(f('amount')),id,date(form));break;
+ case 'budget':result=W.setBudget(localStorage,{id,category:f('category'),month:f('month')||month(),limit:cents(f('limit'))});break;
+ case 'recurrence':result=W.addRecurrence(localStorage,{id,type:f('type'),accountId:account(form),category:f('category'),amount:cents(f('amount')),day:Number(f('day')),startDate:date(form),name:f('name')});break;
+ case 'recurrence-run':{const x=W.generateRecurring(localStorage,f('month')||month());status(x.created+' movimiento(s) recurrente(s) registrado(s).');break;}
+ case 'report':{const x=W.report(localStorage,f('month')||month(),f('currency').toUpperCase());status('Reporte '+x.month+' · '+x.currency+' · Ingresos '+money(x.income)+' · Gastos '+money(x.expense)+' · Neto '+money(x.net));break;}
+ case 'backup':{const raw=W.exportBackup(localStorage);$('finance-backup-text').value=raw;status('Respaldo financiero generado y validado. Cópialo y guárdalo fuera del dispositivo.');break;}
+ case 'restore':{const raw=f('backup');if(!confirm('Restaurar solo si el almacenamiento financiero está vacío. Los datos heredados no se borran. ¿Continuar?'))return;W.restore(localStorage,raw);status('Respaldo restaurado y verificado.');break;}
+ default:throw Error('Operación desconocida.');
+ }
+ if(result!==undefined)status('Operación guardada y verificada.');refresh();
+}
+$('finance-activate').addEventListener('click',()=>{
+ try{if(!confirm('Se creará una copia versionada en una clave separada. La clave heredada "db" no se borra ni se modifica. ¿Activar el espacio financiero?'))return;
+ const legacy=JSON.parse(localStorage.getItem('db')||'{"movs":[],"fijos":[],"pres":{}}');
+ const preview=MiSueldoStorageAdapter.previewLegacyMigration(legacy,{currency:'DOP',migrationDate:today()});
+ W.activate(localStorage,preview.envelope);status('Migración explícita completada: '+preview.summary.transactions+' movimientos. Los datos heredados permanecen intactos.');refresh();
+ }catch(e){status(e.message,true);}
+});
+document.addEventListener('submit',e=>{const form=e.target.closest('form[data-finance-action]');if(!form)return;e.preventDefault();try{submit(form);form.reset();refresh();}catch(err){status(err.message||'No se pudo completar la operación.',true);}});
+$('finance-backup-copy').addEventListener('click',()=>{const el=$('finance-backup-text');el.select();try{document.execCommand('copy');status('Respaldo copiado. Verifica y conserva una copia externa.');}catch(e){status('Selecciona el texto y cópialo manualmente.');}});
+refresh();
+})();
