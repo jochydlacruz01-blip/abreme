@@ -8,6 +8,14 @@ const cents=(v,currency,allowZero=false)=>{const code=currency||primaryCurrency(
 const exchangeRateRatio=(value,fromCurrency,toCurrency)=>{const raw=String(value).trim(),match=raw.match(/^(\d+)(?:\.(\d{1,8}))?$/);if(!match||!C.valid(fromCurrency)||!C.valid(toCurrency)||fromCurrency===toCurrency)throw Error('Introduce una tasa positiva entre monedas distintas, con hasta 8 decimales.');const fraction=match[2]||'',den=10n**BigInt(fraction.length),whole=BigInt(match[1]+fraction),factor=10n**BigInt(C.digits(toCurrency)),sourceFactor=10n**BigInt(C.digits(fromCurrency));let numerator=whole*factor,denominator=den*sourceFactor;if(numerator<=0n)throw Error('La tasa debe ser mayor que cero.');const gcd=(a,b)=>b===0n?a:gcd(b,a%b),divisor=gcd(numerator,denominator);numerator/=divisor;denominator/=divisor;if(numerator>BigInt(Number.MAX_SAFE_INTEGER)||denominator>BigInt(Number.MAX_SAFE_INTEGER))throw Error('La tasa excede la precisión admitida.');return {rateNumerator:numerator.toString(),rateDenominator:denominator.toString()};};
 const percentBps=v=>{if(!/^(?:\d+)(?:\.\d{1,2})?$/.test(String(v).trim()))throw Error('Interés anual inválido.');const n=Number(v);if(!Number.isFinite(n)||n<0||n>1000)throw Error('El interés anual debe estar entre 0% y 1000%.');return Math.round(n*100);};
 const money=(n,currency)=>C.format(n,currency||primaryCurrency());
+const moneyBigInt=(minor,currency)=>{
+ const code=currency||primaryCurrency();if(!C.valid(code))throw Error('Moneda inválida para el reporte.');
+ const value=typeof minor==='bigint'?minor:BigInt(minor),scale=C.digits(code),factor=10n**BigInt(scale),absolute=value<0n?-value:value,whole=absolute/factor,fraction=absolute%factor;
+ const locale=code==='DOP'?'es-DO':'es',formatter=new Intl.NumberFormat(locale,{style:'currency',currency:code,minimumFractionDigits:0,maximumFractionDigits:0});
+ const parts=formatter.formatToParts(value<0n?-whole:whole);
+ if(scale){let last=-1;for(let i=0;i<parts.length;i++)if(parts[i].type==='integer')last=i;const decimal=new Intl.NumberFormat(locale,{minimumFractionDigits:1,maximumFractionDigits:1}).formatToParts(1.1).find(x=>x.type==='decimal')?.value||'.';parts.splice(last+1,0,{type:'decimal',value:decimal},{type:'fraction',value:String(fraction).padStart(scale,'0')});}
+ return parts.map(x=>x.value).join('');
+};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let statusTimer=null;
 const status=(msg,bad=false,warning=false)=>{
@@ -357,7 +365,7 @@ function renderMonthlyReport(x){
  const categorySection=(title,items,kind,emptyText)=>{
   const total=items.reduce((sum,row)=>sum+BigInt(row.amount),0n);
   const rows=items.length?items.map((row,index)=>'<li class="finance-report-row"><span class="finance-report-rank">'+(index+1)+'</span><span class="finance-report-category">'+esc(row.category)+'</span><strong class="finance-report-amount">'+esc(money(row.amount,x.currency))+'</strong></li>').join(''):'<li class="finance-report-empty">'+emptyText+'</li>';
-  return '<section class="finance-report-section"><div class="finance-report-section-head"><h3>'+title+'</h3><span>'+items.length+' '+(items.length===1?'categoría':'categorías')+'</span></div><ul class="finance-report-list">'+rows+'</ul>'+(items.length?'<p class="finance-report-subtotal">Total por categoría <strong>'+esc(money(Number(total),x.currency))+'</strong></p>':'')+'</section>';
+  return '<section class="finance-report-section"><div class="finance-report-section-head"><h3>'+title+'</h3><span>'+items.length+' '+(items.length===1?'categoría':'categorías')+'</span></div><ul class="finance-report-list">'+rows+'</ul>'+(items.length?'<p class="finance-report-subtotal">Total por categoría <strong>'+esc(moneyBigInt(total,x.currency))+'</strong></p>':'')+'</section>';
  };
  const net=BigInt(x.net),netLabel=net>0n?'Superávit del periodo':net<0n?'Déficit del periodo':'Balance neto del periodo';
  const netClass=net>0n?'positive':net<0n?'negative':'neutral';
