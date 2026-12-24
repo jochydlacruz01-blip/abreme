@@ -77,3 +77,12 @@ test('los motores y la interfaz cargan con sintaxis JavaScript válida',()=>{
  assert.doesNotThrow(()=>new vm.Script(ui,{filename:'finance-ui.js'}));
  assert.doesNotThrow(()=>new vm.Script(fs.readFileSync(path.join(root,'engines','currency-catalog.js'),'utf8'),{filename:'currency-catalog.js'}));
 });
+test('la conversión usa una tasa humana entre unidades principales y escala decimales ISO',()=>{
+ assert.match(ui,/function exchangeRateRatio\(value,fromCurrency,toCurrency\)/);
+ assert.match(ui,/C\.digits\(toCurrency\)/);
+ assert.match(ui,/C\.digits\(fromCurrency\)/);
+ assert.match(ui,/rateNumerator:rate\.rateNumerator,rateDenominator:rate\.rateDenominator/);
+ assert.match(html,/name="rate"[^>]*placeholder="Tasa: moneda destino por 1 unidad de origen/);
+ assert.match(html,/La aplicación ajusta automáticamente los decimales ISO de ambas monedas/);
+ assert.doesNotMatch(html,/name="numerator"|name="denominator"/);
+});
