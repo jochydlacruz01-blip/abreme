@@ -510,6 +510,24 @@ button:focus-visible,#finance-nav button:focus-visible{outline-color:#e8bd69!imp
 @media(max-width:700px){.finance-report-summary{grid-template-columns:1fr}.finance-report-breakdown{grid-template-columns:1fr}.finance-report-metric{padding:12px}.finance-report-header{gap:10px}}
 @media(max-width:360px){.finance-monthly-report{padding:11px}.finance-report-row{grid-template-columns:22px minmax(0,1fr);gap:7px}.finance-report-amount{grid-column:2;text-align:left;font-size:12px}.finance-report-subtotal{font-size:11px}}
 @media print{.finance-monthly-report{box-shadow:none;border:1px solid #9aa99f;break-inside:avoid}.finance-report-notes{background:#fff}}
+
+/* Centro de reportes: acceso, selección y exportación visibles. */
+.finance-report-intro{max-width:760px;color:#c0d3df!important;line-height:1.65}
+.finance-report-guide{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.finance-report-guide article{display:flex;flex-direction:column;gap:5px;min-width:0;padding:14px;border:1px solid #2a5269;border-radius:13px;background:linear-gradient(145deg,#14364c,#10283b)}
+.finance-report-guide b{color:#e5f6fb;font-size:13px}
+.finance-report-guide span{color:#a9c0cf;font-size:12px;line-height:1.5}
+.finance-report-controls{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;padding:15px!important;border:1px solid #2c6378!important;background:linear-gradient(145deg,#102f45,#0d2538)!important}
+.finance-report-controls .finance-field{color:#d7eaf2}
+.finance-report-controls button{grid-column:1/-1;min-height:48px;background:linear-gradient(120deg,#087f91,#12618a)!important;border:1px solid #36b8c8!important}
+.finance-report-empty-state{display:flex;flex-direction:column;gap:7px;margin:14px 0;padding:20px;border:1px dashed #527187;border-radius:14px;background:#10283b;color:#d9eaf2}
+.finance-report-empty-state strong{font-size:15px;color:#f2f8fb}
+.finance-report-empty-state span{font-size:13px;line-height:1.6;color:#b4c8d5}
+.finance-report-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.finance-report-actions button{width:auto;min-height:40px;padding:8px 13px;font-size:12px;background:linear-gradient(120deg,#087f91,#145c79)!important;border:1px solid #38c9c4!important}
+.finance-report-actions .finance-report-period{white-space:nowrap}
+@media(max-width:620px){.finance-report-guide,.finance-report-controls{grid-template-columns:1fr!important}.finance-report-controls button{grid-column:1}.finance-report-actions{width:100%}.finance-report-actions button{width:100%}}
+@media print{.finance-report-actions{display:none!important}}
 </style></head><body>
 <section id="finance-onboarding" aria-labelledby="finance-onboarding-title">
  <div class="welcome-brand"><span class="welcome-mark" aria-hidden="true">P</span><span>PrimordiasFinanc</span><span class="welcome-edition">FINANZAS PERSONALES</span></div>
@@ -635,7 +653,15 @@ button:focus-visible,#finance-nav button:focus-visible{outline-color:#e8bd69!imp
  <h2>Presupuestos</h2><label>Consultar presupuestos del mes<input id="finance-budget-month" type="month"></label><div id="finance-budgets"></div><form data-finance-action="budget"><input name="category" data-category-field list="finance-expense-categories" required placeholder="Categoría de gasto"><input name="month" type="month"><select name="currency" data-currency-options required></select><input name="limit" required inputmode="decimal" placeholder="Límite mensual"><input name="date" type="date" aria-label="Fecha del cambio de presupuesto"><button>Guardar presupuesto con auditoría</button></form><form data-finance-action="budget-remove"><input name="category" list="finance-expense-categories" required placeholder="Categoría de gasto a quitar"><input name="month" type="month"><select name="currency" data-currency-options required></select><input name="date" type="date"><button>Quitar presupuesto (con auditoría)</button></form>
  <h2>Movimientos recurrentes</h2><form data-finance-action="recurrence"><input name="name" placeholder="Descripción"><select name="type"><option value="expense">Gasto</option><option value="income">Ingreso</option></select><select name="accountId" data-account-options required></select><input name="category" list="finance-expense-categories" required placeholder="Categoría o categoría personalizada"><input name="amount" required inputmode="decimal" placeholder="Importe"><input name="day" required type="number" min="1" max="31" placeholder="Día del mes"><input name="date" type="date"><button>Crear regla recurrente</button></form>
  <div id="finance-rules"></div><form data-finance-action="recurrence-remove"><select name="ruleId" data-rule-options required></select><input name="date" type="date"><button>Quitar regla recurrente (sin borrar movimientos históricos)</button></form><form data-finance-action="recurrence-run"><input name="month" type="month"><button>Generar movimientos del mes (sin duplicados)</button></form>
- <h2>Reportes</h2><form data-finance-action="report"><input name="month" type="month"><select name="currency" data-currency-options required></select><button>Calcular reporte mensual</button></form><div id="finance-report-details" aria-live="polite"></div>
+ <h2>Centro de reportes</h2>
+ <p class="finance-report-intro">Consulta un resumen de tus ingresos y gastos por mes y moneda. Cada reporte se calcula con los movimientos guardados; puedes revisarlo aquí y guardarlo como PDF.</p>
+ <div class="finance-report-guide"><article><b>Reporte financiero mensual</b><span>Ingresos, gastos, balance neto y desglose por categoría.</span></article><article><b>Exportación PDF</b><span>Documento A4 para guardar, imprimir o compartir desde Android.</span></article></div>
+ <form data-finance-action="report" class="finance-report-controls">
+  <label class="finance-field">Mes del reporte<input name="month" type="month" required></label>
+  <label class="finance-field">Moneda del reporte<select name="currency" data-currency-options required></select></label>
+  <button>Generar reporte mensual</button>
+ </form>
+ <div id="finance-report-details" aria-live="polite"><div class="finance-report-empty-state"><strong>Aún no has generado un reporte.</strong><span>Selecciona el mes y la moneda, luego pulsa “Generar reporte mensual”. El resultado aparecerá aquí y podrás descargarlo en PDF.</span></div></div>
  <h2>Cierre mensual</h2><p>Revisa el informe y confirma el cierre por mes y moneda. El periodo quedará protegido; la reapertura exige un motivo y queda auditada.</p><form data-finance-action="month-close"><input name="month" type="month" required><select name="currency" data-currency-options required></select><input name="date" type="date" aria-label="Fecha del cierre"><button>Preparar y cerrar mes</button></form><div id="finance-month-close-history" aria-live="polite"></div><form data-finance-action="month-reopen"><input name="closeId" required placeholder="Identificador del cierre"><input name="reason" required minlength="5" placeholder="Motivo obligatorio de reapertura"><input name="date" type="date" required><button>Reabrir periodo con auditoría</button></form>
 <h2>Auditoría del espacio financiero</h2><div id="finance-audit"></div>
  <h2>Respaldo y recuperación</h2><form data-finance-action="backup"><button>Generar respaldo financiero</button></form><textarea id="finance-backup-text" rows="5" placeholder="El respaldo generado aparece aquí"></textarea><button id="finance-backup-copy" type="button">Copiar respaldo</button>
