@@ -33,7 +33,7 @@ function validateState(s){
  return true;
 }
 function setPrimaryCurrency(state,currency){if(typeof currency!=='string'||!/^[A-Z]{3}$/.test(currency))fail('Moneda principal inválida');const s=clone(state);s.settings=s.settings||{};s.settings.primaryCurrency=currency;validateState(s);return s;}
-function addAccount(state,a){const s=clone(state),isCard=a.kind==='credit_card',row={id:a.id,name:a.name.trim(),currency:a.currency,openingBalance:money(isCard?0:(a.openingBalance??0)),createdAt:a.createdAt};if(a.kind!==undefined)row.kind=a.kind;if(isCard){row.openingDebt=money(a.openingDebt??0);row.creditLimit=money(a.creditLimit);row.statementClosingDay=a.statementClosingDay;row.paymentDueDay=a.paymentDueDay;}s.accounts.push(row);validateState(s);return s;}
+function addAccount(state,a){const s=clone(state);if((s.monthlyClosures||[]).some(c=>c.status==='closed'&&c.month===String(a.createdAt||'').slice(0,7)&&c.currency===a.currency))fail('El periodo está cerrado; reabre el mes con auditoría antes de crear la cuenta.');const isCard=a.kind==='credit_card',row={id:a.id,name:a.name.trim(),currency:a.currency,openingBalance:money(isCard?0:(a.openingBalance??0)),createdAt:a.createdAt};if(a.kind!==undefined)row.kind=a.kind;if(isCard){row.openingDebt=money(a.openingDebt??0);row.creditLimit=money(a.creditLimit);row.statementClosingDay=a.statementClosingDay;row.paymentDueDay=a.paymentDueDay;}s.accounts.push(row);validateState(s);return s;}
 function postTransaction(state,t){
  const s=clone(state);const row={...t};const affectedCurrencies=s.accounts.filter(a=>a.id===row.accountId||a.id===row.toAccountId).map(a=>a.currency);if((s.monthlyClosures||[]).some(c=>c.month===String(row.date||'').slice(0,7)&&c.status==='closed'&&affectedCurrencies.includes(c.currency)))fail('El periodo está cerrado; requiere reapertura auditada');if(!id(row.id)||s.transactions.some(x=>x.id===row.id))fail('Movimiento duplicado');row.amount=money(row.amount);if(!row.amount||!date(row.date))fail('Importe o fecha inválidos');
  if(!['income','expense','transfer','exchange','debt_payment','debt_payment_reversal'].includes(row.type))fail('Tipo inválido');
@@ -97,6 +97,7 @@ function setBudget(state,budget,auditId,dateValue){
 }
 function addRecurrence(state,recurrence){
  const s=clone(state),row={...recurrence};
+ const recurrenceAccount=s.accounts.find(a=>a.id===row.accountId);if(recurrenceAccount&&(s.monthlyClosures||[]).some(c=>c.status==='closed'&&c.month===String(row.startDate||'').slice(0,7)&&c.currency===recurrenceAccount.currency))fail('El periodo está cerrado; reabre el mes con auditoría antes de crear la regla recurrente.');
  if(s.recurrences.some(x=>x.id===row.id))fail('Regla recurrente duplicada');
  s.recurrences.push(row);validateState(s);return s;
 }
@@ -104,6 +105,7 @@ function renameAccount(state,accountId,name,auditId,dateValue){
  const s=clone(state),account=s.accounts.find(a=>a.id===accountId);
  if(!account)fail('Cuenta inexistente');
  if(typeof name!=='string'||!name.trim()||!id(auditId)||s.audit.some(a=>a.id===auditId)||!date(dateValue))fail('Nombre o auditoría de cuenta inválidos');
+ if((s.monthlyClosures||[]).some(c=>c.status==='closed'&&c.month===dateValue.slice(0,7)&&c.currency===account.currency))fail('El periodo está cerrado; reabre el mes con auditoría antes de renombrar la cuenta.');
  account.name=name.trim();s.audit.push({id:auditId,action:'account.renamed',entityId:accountId,date:dateValue});validateState(s);return s;
 }
 function updateDebtPrincipal(state,debtId,principal,auditId,dateValue){
@@ -128,6 +130,7 @@ function removeRecurrence(state,recurrenceId,auditId,dateValue){
  const s=clone(state),index=s.recurrences.findIndex(r=>r.id===recurrenceId);
  if(index<0)fail('Regla recurrente inexistente');
  if(!id(auditId)||s.audit.some(a=>a.id===auditId)||!date(dateValue))fail('Auditoría de regla recurrente inválida');
+ const recurrenceAccount=s.accounts.find(a=>a.id===s.recurrences[index].accountId);if(recurrenceAccount&&(s.monthlyClosures||[]).some(c=>c.status==='closed'&&c.month===dateValue.slice(0,7)&&c.currency===recurrenceAccount.currency))fail('El periodo está cerrado; reabre el mes con auditoría antes de eliminar la regla recurrente.');
  s.recurrences.splice(index,1);s.audit.push({id:auditId,action:'recurrence.removed',entityId:recurrenceId,date:dateValue});validateState(s);return s;
 }
 function addDebtPayment(state,debtId,amount,txId,dateValue){const s=clone(state),d=s.debts.find(x=>x.id===debtId);if(!d)fail('Deuda inexistente');if((s.monthlyClosures||[]).some(c=>c.status==='closed'&&c.month===String(dateValue||'').slice(0,7)&&c.currency===(d.currency||s.accounts[0]?.currency)))fail('El periodo está cerrado; reabre el mes con auditoría antes de registrar el pago.');money(amount);if(!id(txId)||s.audit.some(a=>a.id==='audit-'+txId)||!date(dateValue)||!amount||safeAdd(d.paid,amount)>d.principal)fail('Pago inválido o supera saldo pendiente');d.paid+=amount;s.audit.push({id:'audit-'+txId,action:'debt.payment',entityId:debtId,amount,date:dateValue});validateState(s);return s;}
