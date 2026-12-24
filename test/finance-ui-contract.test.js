@@ -180,7 +180,8 @@ test('la navegación simplificada conserva acceso a módulos avanzados',()=>{
  const groups=[...ui.matchAll(/\{id:'([^']+)',label:'([^']+)'\}/g)].map(m=>m[2]);
  assert.deepEqual(groups,['Inicio','Movimientos','Cuentas','Presupuestos','Ahorro y deudas','Reportes','Ajustes']);
  assert.match(ui,/h\.startsWith\('tarjetas de crédito'\)\)return 'accounts'/);
- assert.match(ui,/h==='deudas'\|\|h\.startsWith\('metas de ahorro'\)\|\|h==='presupuestos'\)return 'plans'/);
+ assert.match(ui,/h==='presupuestos'\)return 'budgets'/);
+ assert.match(ui,/h==='deudas'\|\|h\.startsWith\('metas de ahorro'\)\)return 'goals'/);
 
  assert.match(ui,/h\.startsWith\('conciliación bancaria'\)\|\|h==='reportes'/);
  assert.match(ui,/h==='preferencias'\|\|h\.startsWith\('respaldo y recuperación'\)\)return 'settings'/);
