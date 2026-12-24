@@ -80,9 +80,9 @@ function createGoal(state,goal){
  s.goals.push(row);s.audit.push({id:'audit-goal-'+row.id,action:'goal.created',entityId:row.id,date:row.createdAt,amount:row.target});validateState(s);return s;
 }
 function setBudget(state,budget){
- const s=clone(state),row={id:budget.id,category:typeof budget.category==='string'?budget.category.trim():'',month:budget.month,currency:typeof budget.currency==='string'?budget.currency.toUpperCase():'DOP',limit:money(budget.limit)};
+ const s=clone(state),row={id:budget.id,category:typeof budget.category==='string'?budget.category.trim():'',month:budget.month,currency:typeof budget.currency==='string'?budget.currency.toUpperCase():(s.accounts[0]?.currency||''),limit:money(budget.limit)};
  if(!row.category||!validMonth(row.month)||!row.limit||!/^[A-Z]{3}$/.test(row.currency))fail('Presupuesto inválido');
- const index=s.budgets.findIndex(x=>x.category===row.category&&x.month===row.month&&(x.currency||'DOP')===row.currency);
+ const index=s.budgets.findIndex(x=>x.category===row.category&&x.month===row.month&&(x.currency||s.accounts[0]?.currency)===row.currency);
  if(index>=0){row.id=s.budgets[index].id;s.budgets[index]=row;}
  else{s.budgets.push(row);}
  validateState(s);return s;
@@ -110,8 +110,8 @@ function updateGoalTarget(state,goalId,target,auditId,dateValue){
  if(!target||target<goal.saved||!id(auditId)||s.audit.some(a=>a.id===auditId)||!date(dateValue))fail('Objetivo inválido o inferior a lo ahorrado');
  goal.target=target;s.audit.push({id:auditId,action:'goal.target.updated',entityId:goalId,amount:target,date:dateValue});validateState(s);return s;
 }
-function removeBudget(state,category,month,auditId,dateValue,currency='DOP'){
- const s=clone(state),index=s.budgets.findIndex(b=>b.category===category&&b.month===month&&(b.currency||'DOP')===String(currency||'DOP').toUpperCase());
+function removeBudget(state,category,month,auditId,dateValue,currency){
+ const s=clone(state),index=s.budgets.findIndex(b=>b.category===category&&b.month===month&&(b.currency||s.accounts[0]?.currency)===String(currency||s.accounts[0]?.currency||'').toUpperCase());
  if(index<0)fail('Presupuesto inexistente');
  if(!id(auditId)||s.audit.some(a=>a.id===auditId)||!date(dateValue))fail('Auditoría de presupuesto inválida');
  s.budgets.splice(index,1);s.audit.push({id:auditId,action:'budget.removed',entityId:category+'@'+month,date:dateValue});validateState(s);return s;
@@ -159,7 +159,7 @@ function contribute(state,goalId,amount,entryId,dateValue){const s=clone(state),
 function budgetStatus(s,month){
  validateState(s);if(!validMonth(month))fail('Mes inválido');
  return s.budgets.filter(b=>b.month===month).map(b=>{
-  const currency=b.currency||'DOP';
+  const currency=b.currency||s.accounts[0]?.currency;if(!currency)continue;
   let spent=0;
   for(const t of s.transactions){
    if(t.date.slice(0,7)!==month||t.category!==b.category)continue;
