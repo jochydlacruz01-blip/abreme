@@ -183,3 +183,17 @@ test('la navegación principal agrupa funciones para reducir la complejidad inic
  assert.match(ui,/h==='presupuestos'\)return 'plans'/);
  assert.match(ui,/h\.startsWith\('conciliación bancaria'\)\|\|h==='reportes'/);
 });
+
+test('después de comenzar, la pantalla guía al usuario a crear una cuenta y luego su primer movimiento',()=>{
+ assert.match(html,/id="finance-getting-started"/);
+ assert.match(html,/Crear mi primera cuenta/);
+ assert.match(ui,/function renderGettingStarted\(state\)/);
+ assert.match(ui,/¡Vamos paso a paso!/);
+ assert.match(ui,/¡Perfecto! Ya tienes tu cuenta\./);
+ assert.match(ui,/Registrar mi primer movimiento/);
+ assert.match(ui,/function openFirstStep\(target\)/);
+ assert.match(ui,/form\[data-finance-action="account"\]/);
+ assert.match(ui,/form\[data-finance-action="transaction"\]/);
+ assert.match(ui,/renderGettingStarted\(s\)/);
+ assert.match(ui,/finance-getting-started'\)\.addEventListener\('click'/);
+});
