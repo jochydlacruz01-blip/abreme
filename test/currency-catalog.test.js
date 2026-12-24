@@ -18,6 +18,7 @@ test('precisión ISO respeta monedas sin decimales, con dos y tres',()=>{
 test('búsqueda por código o nombre y formato conservan moneda explícita',()=>{
  assert.ok(C.search('jpy').some(x=>x.code==='JPY'));
  assert.ok(C.search('euro').some(x=>x.code==='EUR'));
+ assert.ok(C.search('japón').some(x=>x.code==='JPY'));
  assert.throws(()=>C.toMinorUnits('1.00','XXX'),/no admitida/);
  assert.throws(()=>C.format(100,'XXX'),/no admitida/);
 });
