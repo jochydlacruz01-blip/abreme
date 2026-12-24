@@ -135,7 +135,7 @@ function submit(form){
  case 'goal-update':{const goalId=f('goalId');result=W.updateGoal(localStorage,goalId,cents(f('target'),goalCurrency(goalId)),'audit-'+id,date(form));break;}
  case 'goal-add':{const goalId=f('goalId'),accountId=account(form);if(accountCurrency(accountId)!==goalCurrency(goalId))throw Error('Selecciona una cuenta que use la misma moneda que la meta.');result=W.contribute(localStorage,goalId,accountId,cents(f('amount'),goalCurrency(goalId)),id,date(form));break;}
  case 'goal-withdraw':{const goalId=f('goalId'),accountId=account(form);if(accountCurrency(accountId)!==goalCurrency(goalId))throw Error('Selecciona una cuenta que use la misma moneda que la meta.');result=W.withdrawGoal(localStorage,goalId,accountId,cents(f('amount'),goalCurrency(goalId)),id,date(form));break;}
- case 'budget':{const currency=f('currency').toUpperCase();result=W.setBudget(localStorage,{id,category:f('category'),month:f('month')||month(),currency,limit:cents(f('limit'),currency)});break;}
+ case 'budget':{const currency=f('currency').toUpperCase();result=W.setBudget(localStorage,{id,category:f('category'),month:f('month')||month(),currency,limit:cents(f('limit'),currency)},'audit-'+id,date(form));break;}
  case 'recurrence':{const accountId=account(form);result=W.addRecurrence(localStorage,{id,type:f('type'),accountId,category:f('category'),amount:cents(f('amount'),accountCurrency(accountId)),day:Number(f('day')),startDate:date(form),name:f('name')});break;}
  case 'budget-remove':result=W.removeBudget(localStorage,f('category'),f('month')||month(),'audit-'+id,date(form),f('currency').toUpperCase());break;
  case 'recurrence-remove':result=W.removeRecurrence(localStorage,f('ruleId'),'audit-'+id,date(form));break;
