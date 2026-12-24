@@ -174,3 +174,12 @@ test('resumen financiero usa etiquetas compactas y tarjetas adaptadas a móvil',
  assert.match(ui,/<span>Ingresos<\/span>/);
  assert.match(ui,/<span>Gastos<\/span>/);
 });
+
+test('la navegación principal agrupa funciones para reducir la complejidad inicial',()=>{
+ const groups=[...ui.matchAll(/\{id:'([^']+)',label:'([^']+)'\}/g)].map(m=>({id:m[1],label:m[2]}));
+ assert.deepEqual(groups.map(x=>x.label),['Inicio','Mi dinero','Movimientos','Compromisos','Mis planes','Control','Ajustes']);
+ assert.match(ui,/h\.startsWith\('tarjetas de crédito'\)\)return 'money'/);
+ assert.match(ui,/h==='deudas'\)return 'commitments'/);
+ assert.match(ui,/h==='presupuestos'\)return 'plans'/);
+ assert.match(ui,/h\.startsWith\('conciliación bancaria'\)\|\|h==='reportes'/);
+});
