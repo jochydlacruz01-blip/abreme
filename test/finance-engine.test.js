@@ -688,3 +688,40 @@ test('conciliación no asigna automáticamente coincidencias ambiguas',()=>{
  assert.match(result.results[0].reason,/más de un movimiento/);
  assert.equal(result.requiresReview,true);
 });
+
+test('registro auditado de extracto exige confirmación y selección manual de coincidencias probables',()=>{
+ let s=base();
+ s=E.postTransaction(s,{id:'stmt-exact-tx',type:'income',accountId:'bank',category:'Sueldo',amount:50000,date:'2026-05-02',note:'NOMINA',reference:'PAY-1'});
+ s=E.postTransaction(s,{id:'stmt-probable-tx',type:'expense',accountId:'bank',category:'Compra',amount:12000,date:'2026-05-04',note:'SUPERMERCADO'});
+ const statement={accountId:'bank',date:'2026-05-05',movements:[
+  {id:'row-exact',date:'2026-05-02',amount:50000,direction:'credit',reference:'PAY-1',description:'NOMINA',currency:'DOP'},
+  {id:'row-probable',date:'2026-05-05',amount:12000,direction:'debit',description:'SUPERMERCADO',currency:'DOP'}
+ ]};
+ const before=E.accountBalances(s);
+ assert.throws(()=>E.recordBankStatementReconciliation(s,statement,[{statementId:'row-exact',action:'confirm',transactionId:'stmt-exact-tx'},{statementId:'row-probable',action:'confirm'}],'audit-statement-bad'),/candidata válida|selección manual/);
+ const out=E.recordBankStatementReconciliation(s,statement,[
+  {statementId:'row-exact',action:'confirm',transactionId:'stmt-exact-tx'},
+  {statementId:'row-probable',action:'confirm',transactionId:'stmt-probable-tx'}
+ ],'audit-statement-1');
+ assert.equal(out.record.action,'bank.statement.reconciled');
+ assert.equal(out.record.confirmed.length,2);
+ assert.equal(out.record.entityId,'bank');
+ assert.deepEqual(E.accountBalances(out.state),before);
+ assert.equal(E.bankStatementHistory(out.state,'bank').length,1);
+ assert.equal(E.bankStatementHistory(out.state,'cash').length,0);
+ assert.throws(()=>E.recordBankStatementReconciliation(out.state,statement,[
+  {statementId:'row-exact',action:'confirm',transactionId:'stmt-exact-tx'},
+  {statementId:'row-probable',action:'confirm',transactionId:'stmt-probable-tx'}
+ ],'audit-statement-2'),/ya fue registrado/);
+});
+test('registro de extracto no permite confirmar movimientos sin correspondencia ni duplicados',()=>{
+ let s=base();
+ const statement={accountId:'bank',date:'2026-05-05',movements:[
+  {id:'row-new',date:'2026-05-05',amount:9900,direction:'debit',description:'SIN REGISTRO',currency:'DOP'}
+ ]};
+ assert.throws(()=>E.recordBankStatementReconciliation(s,statement,[{statementId:'row-new',action:'confirm',transactionId:'invented'}],'audit-unmatched'),/sin correspondencia/);
+ const out=E.recordBankStatementReconciliation(s,statement,[{statementId:'row-new',action:'pending'}],'audit-pending');
+ assert.equal(out.record.confirmed.length,0);
+ assert.equal(out.record.pending.length,1);
+ assert.equal(E.bankStatementHistory(out.state,'bank')[0].pending.length,1);
+});
