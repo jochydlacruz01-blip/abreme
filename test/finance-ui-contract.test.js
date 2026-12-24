@@ -164,3 +164,13 @@ test('los formularios de cada módulo se adaptan a una o dos columnas',()=>{
  assert.match(html,/@media\(min-width:760px\)\{\.finance-pane form\[data-finance-action\]\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
  assert.match(html,/\.finance-pane\{padding:clamp\(12px,2vw,22px\);border:1px solid/);
 });
+
+test('resumen financiero usa etiquetas compactas y tarjetas adaptadas a móvil',()=>{
+ const html=require('node:fs').readFileSync(require('node:path').join(__dirname,'../app/src/main/assets/index.html'),'utf8');
+ const ui=require('node:fs').readFileSync(require('node:path').join(__dirname,'../app/src/main/assets/engines/finance-ui.js'),'utf8');
+ assert.match(html,/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+ assert.match(html,/\.finance-kpi:last-child\{grid-column:1\/-1\}/);
+ assert.match(ui,/Balance neto/);
+ assert.match(ui,/<span>Ingresos<\/span>/);
+ assert.match(ui,/<span>Gastos<\/span>/);
+});
