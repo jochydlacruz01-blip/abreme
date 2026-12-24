@@ -792,3 +792,22 @@ test('cierre mensual conserva snapshot, bloquea el periodo y exige motivo para r
  const restored=E.importBackup(E.exportBackup(reopened));
  assert.equal(E.monthlyCloseHistory(restored,'2026-05')[0].reopenReason,'Corrección de movimiento omitido');
 });
+
+test('el cierre bloquea movimientos recurrentes y cambios de presupuesto del periodo',()=>{
+ let s=base();
+ s=E.setBudget(s,{id:'budget-closed',category:'Comida',month:'2026-05',currency:'DOP',limit:50000});
+ s=E.addRecurrence(s,{id:'rec-closed',type:'expense',accountId:'cash',category:'Comida',amount:1000,day:15,startDate:'2026-01-01'});
+ const closed=E.closeMonth(s,'2026-05','DOP','close-guard-may','2026-06-01');
+ assert.throws(()=>E.generateRecurring(closed,'2026-05'),/periodo está cerrado/);
+ assert.throws(()=>E.setBudget(closed,{id:'budget-change',category:'Comida',month:'2026-05',currency:'DOP',limit:60000}),/periodo está cerrado/);
+ assert.throws(()=>E.removeBudget(closed,'Comida','2026-05','audit-budget-remove','2026-06-02','DOP'),/periodo está cerrado/);
+});
+test('el snapshot mensual conserva saldos por cuenta, deudas, metas y tarjetas',()=>{
+ let s=base();
+ s=E.createDebt(s,{id:'close-debt',name:'Deuda DOP',currency:'DOP',principal:20000,createdAt:'2026-01-01'});
+ s=E.createGoal(s,{id:'close-goal',name:'Ahorro DOP',currency:'DOP',target:10000,createdAt:'2026-01-01'});
+ const snapshot=E.prepareMonthlyClose(s,'2026-05','DOP');
+ assert.ok(snapshot.accounts.some(a=>a.id==='cash'&&Number.isSafeInteger(a.currentBalance)));
+ assert.ok(snapshot.debts.some(d=>d.id==='close-debt'&&d.remaining===20000));
+ assert.ok(snapshot.goals.some(g=>g.id==='close-goal'&&g.saved===0));
+});
