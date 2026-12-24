@@ -204,6 +204,23 @@ function monthlyReport(s,month,currency){
  }
  return {month,currency,income,expense,net:safeAdd(income,-expense)};
 }
+function monthlyReportByCategory(s,month,currency){
+ const totals=monthlyReport(s,month,currency),ids=new Set(s.accounts.filter(a=>a.currency===currency).map(a=>a.id)),income={},expense={};
+ const add=(map,key,amount)=>{const label=key||'Sin categoría';map[label]=safeAdd(map[label]||0,amount);};
+ for(const t of s.transactions){
+  if(!ids.has(t.accountId)||t.date.slice(0,7)!==month)continue;
+  if((t.type==='income'||t.type==='expense')&&!t.adjustment){
+   const original=t.reversalOf&&s.transactions.find(x=>x.id===t.reversalOf);
+   if(t.type==='income'&&original&&original.type==='expense')add(expense,t.category,-t.amount);
+   else if(t.type==='expense'&&original&&original.type==='income')add(income,t.category,-t.amount);
+   else if(!original&&t.type==='income')add(income,t.category,t.amount);
+   else if(!original&&t.type==='expense')add(expense,t.category,t.amount);
+  }else if(t.type==='debt_payment')add(expense,t.category,t.interestAmount);
+  else if(t.type==='debt_payment_reversal')add(expense,t.category,-t.interestAmount);
+ }
+ const rows=map=>Object.entries(map).map(([category,amount])=>({category,amount})).sort((a,b)=>Math.abs(b.amount)-Math.abs(a.amount)||a.category.localeCompare(b.category));
+ return {...totals,incomeCategories:rows(income),expenseCategories:rows(expense)};
+}
 function exportBackup(s){validateState(s);return JSON.stringify({app:'MiSueldo',schema:SCHEMA,data:s});}
 function importBackup(raw){const x=typeof raw==='string'?JSON.parse(raw):raw;if(!x||x.app!=='MiSueldo'||x.schema!==SCHEMA)fail('Respaldo incompatible');validateState(x.data);accountBalances(x.data);return clone(x.data);}
 function creditCardStatus(s,accountId){validateState(s);const a=s.accounts.find(x=>x.id===accountId);if(!a||a.kind!=='credit_card')fail('Tarjeta de crédito inexistente');const balance=accountBalances(s)[accountId],owed=Math.max(0,-balance),available=Math.max(0,a.creditLimit-owed);return {accountId,creditLimit:a.creditLimit,owed,available,statementClosingDay:a.statementClosingDay,paymentDueDay:a.paymentDueDay,utilizationBps:a.creditLimit?Math.round(owed*10000/a.creditLimit):0};}
@@ -220,6 +237,6 @@ function creditCardStatement(s,accountId,closingMonth){
  const closingDay=Number(closingDate.slice(-2)),dueMonth=a.paymentDueDay>closingDay?closingMonth:addMonthsClamped(closingMonth+'-01',1).slice(0,7),paymentDueDate=dueDate(dueMonth,a.paymentDueDay);
  return {accountId,currency:a.currency,closingMonth,periodStart,closingDate,paymentDueDate,previousBalance,purchases,credits,payments,closingBalance};
 }
-const api={SCHEMA,createState,validateState,addAccount,creditCardStatus,creditCardStatement,renameAccount,postTransaction,postCurrencyExchange,adjustAccountBalance,recordReconciliation,reconcile,reverseTransaction,accountBalances,totalByCurrency,createDebt,debtSchedule,createGoal,updateDebtPrincipal,updateGoalTarget,setBudget,removeBudget,addRecurrence,removeRecurrence,addDebtPayment,payDebtFromAccount,reverseDebtPayment,contribute,contributeFromAccount,withdrawFromGoal,budgetStatus,generateRecurring,reconcile,monthlyReport,exportBackup,importBackup};
+const api={SCHEMA,createState,validateState,addAccount,creditCardStatus,creditCardStatement,renameAccount,postTransaction,postCurrencyExchange,adjustAccountBalance,recordReconciliation,reconcile,reverseTransaction,accountBalances,totalByCurrency,createDebt,debtSchedule,createGoal,updateDebtPrincipal,updateGoalTarget,setBudget,removeBudget,addRecurrence,removeRecurrence,addDebtPayment,payDebtFromAccount,reverseDebtPayment,contribute,contributeFromAccount,withdrawFromGoal,budgetStatus,generateRecurring,reconcile,monthlyReport,monthlyReportByCategory,exportBackup,importBackup};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;root.MiSueldoFinance=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
