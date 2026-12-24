@@ -43,7 +43,7 @@ function parse(text,options){
  for(const [code,aliases] of currencies){if(aliases.some(a=>s.includes(normalize(a)))){if(currency&&currency!==code)return {ok:false,reason:'currency_ambiguous'};currency=code;}}
  // También admite cualquier código ISO 4217 pronunciado o dictado en mayúsculas.
  for(const match of raw.matchAll(/\b([A-Z]{3})\b/g)){const code=match[1];if(C&&C.valid(code)){if(currency&&currency!==code)return {ok:false,reason:'currency_ambiguous'};currency=code;}}
- if(!currency)currency=options&&options.primaryCurrency&&C&&C.valid(options.primaryCurrency)?options.primaryCurrency:null;
+ if(!currency&&/\\b(peso|pesos)\\b/.test(s))return {ok:false,reason:'currency_ambiguous',message:'¿De qué país son los pesos? Indica la moneda para evitar registrar el movimiento en una moneda equivocada.'};\n if(!currency)currency=options&&options.primaryCurrency&&C&&C.valid(options.primaryCurrency)?options.primaryCurrency:null;
  if(!currency)return {ok:false,reason:'currency_missing',message:'¿En qué moneda fue el movimiento?'};
  const description=s.replace(amountMatch[0],' ').replace(/\b(registra|registrar|anota|anotar|gaste|gasto|recibi|dinero|pague|pago|compre|compra|ingreso|cobre|cobro|me pagaron|hoy|ayer)\b/g,' ').replace(/\b[a-z]{3}\b/g,token=>C&&C.valid(token.toUpperCase())?' ':token).replace(/\s+/g,' ').trim();
  return {ok:true,draft:{type,amount,currency,category:category?category[0]:'',description,date:/\bayer\b/.test(s)?'yesterday':'today',accountId:null},needs:category?['accountId']:['category','accountId']};
