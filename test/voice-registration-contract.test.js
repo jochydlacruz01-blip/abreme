@@ -48,6 +48,6 @@ test('la transcripción siempre queda visible aunque el intérprete no pueda cre
 });
 test('Android solo consume la transcripción cuando la interfaz confirma que la procesó',()=>{
  assert.match(native,/outcome===\x27accepted\x27\?\x27delivered\x27:\x27ui-processing-error\x27/);
- assert.match(native,/value == "\\\\"delivered\\\\""/);
+ assert.ok(native.includes('value == "\\"delivered\\""'),"Kotlin debe comparar el resultado JSON serializado con delivered");
  assert.match(native,/Recognizer returned resultCode=/);
 });
