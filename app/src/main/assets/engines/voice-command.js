@@ -42,7 +42,7 @@ function parse(text,options){
  let currency=null;
  for(const [code,aliases] of currencies){if(aliases.some(a=>s.includes(normalize(a)))){if(currency&&currency!==code)return {ok:false,reason:'currency_ambiguous'};currency=code;}}
  // También admite cualquier código ISO 4217 pronunciado o dictado en mayúsculas.
- for(const match of raw.matchAll(/\b([A-Z]{3})\b/g)){const code=match[1];if(C&&C.valid(code)){if(currency&&currency!==code)return {ok:false,reason:'currency_ambiguous'};currency=code;}}
+ for(const match of raw.matchAll(/\b([a-z]{3})\b/gi)){const code=match[1].toUpperCase();if(C&&C.valid(code)){if(currency&&currency!==code)return {ok:false,reason:'currency_ambiguous'};currency=code;}}
  if(!currency&&/\b(peso|pesos)\b/.test(s))return {ok:false,reason:'currency_ambiguous',message:'¿De qué país son los pesos? Indica la moneda para evitar registrar el movimiento en una moneda equivocada.'};
  if(!currency)currency=options&&options.primaryCurrency&&C&&C.valid(options.primaryCurrency)?options.primaryCurrency:null;
  if(!currency)return {ok:false,reason:'currency_missing',message:'¿En qué moneda fue el movimiento?'};
