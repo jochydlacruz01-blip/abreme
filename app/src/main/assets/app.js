@@ -17,10 +17,10 @@ function pintar(){
   $('cats').innerHTML=CATS.g.filter(c=>r.cat[c]||db.pres[c]).map(c=>{
     const g=r.cat[c]||0,p=db.pres[c];
     return '<div class="i" style="display:block">'+c+': <b>'+dinero(g)+'</b>'+(p?' de '+dinero(p)+(g>p?' <span class="mal">Excedido por '+dinero(g-p)+'</span>':'')+'<progress max="'+p+'" value="'+g+'"></progress>':'')+'</div>'}).join('')||'Sin gastos este mes.';
-  $('fijos').innerHTML=db.fijos.map(f=>fila(f.cat+' (día '+f.dia+')',dinero(f.monto),'<button data-qf="'+f.id+'">Quitar</button>')).join('')||'No tienes fijos.';
+  $('fijos').innerHTML=db.fijos.map(f=>fila(f.cat+' (día '+f.dia+')',dinero(f.monto),'<button data-qf="'+esc(f.id)+'">Quitar</button>')).join('')||'No tienes fijos.';
   const q=$('buscar').value.toLowerCase();
   $('lista').innerHTML=db.movs.filter(m=>m.fecha.startsWith(mes)&&(m.cat+' '+m.nota).toLowerCase().includes(q)).sort((a,b)=>b.fecha.localeCompare(a.fecha))
-    .map(m=>fila(m.fecha.slice(8)+' · '+m.cat+'<br><small>'+esc(m.nota)+'</small>',(m.tipo==='i'?'+':'-')+dinero(m.monto),'<br><button data-ed="'+m.id+'">Editar</button><button data-bo="'+m.id+'">Borrar</button>')).join('')||'Sin movimientos.';
+    .map(m=>fila(m.fecha.slice(8)+' · '+m.cat+'<br><small>'+esc(m.nota)+'</small>',(m.tipo==='i'?'+':'-')+dinero(m.monto),'<br><button data-ed="'+esc(m.id)+'">Editar</button><button data-bo="'+esc(m.id)+'">Borrar</button>')).join('')||'Sin movimientos.';
 }
 function tipo(){$('cat').innerHTML=opciones(CATS[$('tipo').value])}
 function limpiar(){editando=null;$('monto').value=$('nota').value='';$('fijo').checked=false;$('tit').textContent='Nuevo movimiento'}
