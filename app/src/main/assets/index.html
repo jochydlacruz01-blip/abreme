@@ -155,7 +155,45 @@ button{background:linear-gradient(135deg,#087f9b,#12577a)}
 .finance-card-fields[hidden]{display:none}
 .finance-card-fields legend{padding:0 6px;color:#42627b;font-size:12px;font-weight:800}
 @media(min-width:760px){.finance-simple-form{grid-template-columns:repeat(2,minmax(0,1fr))!important}.finance-simple-form>button,.finance-simple-form>small,.finance-simple-form>fieldset{grid-column:1/-1}.finance-card-fields{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.finance-voice-card{margin:14px 0;padding:16px;border:1px solid #b9d9c8;border-radius:16px;background:linear-gradient(145deg,#e7f5ed,#fff);box-shadow:0 6px 20px #173f2b0b}.finance-voice-card h2{margin-top:5px}.finance-voice-card #finance-voice-preview{margin-top:12px;padding:14px;background:#fff;border:1px solid #dce9e3;border-radius:12px}.finance-voice-card #finance-voice-preview label{display:block;font-weight:650;margin:8px 0}.finance-voice-card #finance-voice-preview button{margin-top:8px}.finance-voice-card #finance-voice-preview button+button{background:#66766f;margin-left:6px}#finance-voice-status{margin-top:8px;color:#245344;font-weight:600}</style></head><body>
+.finance-voice-card{margin:14px 0;padding:16px;border:1px solid #b9d9c8;border-radius:16px;background:linear-gradient(145deg,#e7f5ed,#fff);box-shadow:0 6px 20px #173f2b0b}.finance-voice-card h2{margin-top:5px}.finance-voice-card #finance-voice-preview{margin-top:12px;padding:14px;background:#fff;border:1px solid #dce9e3;border-radius:12px}.finance-voice-card #finance-voice-preview label{display:block;font-weight:650;margin:8px 0}.finance-voice-card #finance-voice-preview button{margin-top:8px}.finance-voice-card #finance-voice-preview button+button{background:#66766f;margin-left:6px}#finance-voice-status{margin-top:8px;color:#245344;font-weight:600}
+/* Ajuste de lectura del panel: cada moneda ocupa el ancho disponible y sus KPI no se encogen entre sí. */
+#finance-dashboard-kpis.finance-kpis{display:block!important;min-width:0;width:100%;overflow:visible}
+.finance-currency-group{display:block;min-width:0;width:100%;margin:0 0 14px}
+.finance-currency-group:last-child{margin-bottom:0}
+.finance-currency-group>.finance-currency-label{display:block;margin:0 0 8px;color:#526a7d;font-size:12px;font-weight:800;letter-spacing:.04em}
+.finance-currency-group>.finance-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%;min-width:0;margin:0}
+.finance-currency-group .finance-kpi{min-width:0;width:100%;box-sizing:border-box;padding:14px;border-radius:14px}
+.finance-currency-group .finance-kpi strong{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:normal;line-height:1.2;font-size:clamp(14px,2.1vw,21px);letter-spacing:-.3px}
+.finance-currency-group .finance-kpi:first-child{border-top:3px solid #0b9b83}
+.finance-currency-group .finance-kpi:nth-child(2){border-top:3px solid #d49a43}
+.finance-currency-group .finance-kpi:nth-child(3){border-top:3px solid #1684b0}
+@media(max-width:620px){
+ .finance-currency-group>.finance-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .finance-currency-group .finance-kpi{padding:11px 10px}
+ .finance-currency-group .finance-kpi:last-child{grid-column:1/-1}
+ .finance-currency-group .finance-kpi strong{font-size:clamp(14px,3.7vw,18px)}
+}
+/* Vista previa de voz: resumen visual claro, campos editables y acciones separadas. */
+.finance-voice-card #finance-voice-preview{display:block;margin-top:14px;padding:16px;border:1px solid #d6e5ef;border-radius:18px;background:linear-gradient(160deg,#fff,#f5f9fc);box-shadow:0 8px 24px #173b5710;min-width:0;overflow:hidden}
+.finance-voice-card #finance-voice-preview[hidden]{display:none}
+.voice-draft-summary{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:15px;border-radius:14px;background:linear-gradient(125deg,#102d4b,#126184);color:#fff}
+.voice-draft-kind{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;letter-spacing:.04em;color:#e3f5fb}
+.voice-draft-amount{display:block;margin-top:7px;font-size:clamp(24px,5vw,34px);line-height:1.1;font-weight:850;letter-spacing:-.8px;color:#fff;overflow-wrap:anywhere}
+.voice-draft-currency{display:block;margin-top:4px;font-size:12px;color:#d2e8f1}
+.voice-draft-transcript{margin:13px 0;padding:11px 13px;border-left:3px solid #d9ad58;border-radius:0 10px 10px 0;background:#fbf7ed;color:#536a7d;font-size:13px;overflow-wrap:anywhere}
+.voice-draft-transcript b{display:block;margin-bottom:4px;color:#173d59;font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+.voice-draft-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.finance-voice-card #finance-voice-preview .voice-draft-fields label{display:flex;flex-direction:column;gap:5px;min-width:0;margin:0;color:#29465f;font-size:12px;font-weight:750}
+.voice-draft-fields label:first-child,.voice-draft-fields label:nth-child(4){grid-column:1/-1}
+.finance-voice-card #finance-voice-preview .voice-draft-fields input,.finance-voice-card #finance-voice-preview .voice-draft-fields select{box-sizing:border-box;width:100%;min-width:0;margin:0;padding:11px;border:1px solid #cbdce8;border-radius:10px;background:#fff;color:#172b42;font-size:14px}
+.finance-voice-card #finance-voice-preview .voice-draft-fields input[readonly]{background:#edf4f8;color:#526a7d;font-weight:750}
+.voice-draft-safety{margin:13px 0;padding:10px 12px;border-radius:10px;background:#edf7f2;color:#276047;font-size:12px;line-height:1.45}
+.voice-draft-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.finance-voice-card #finance-voice-preview .voice-draft-actions button{flex:1 1 170px;min-width:0;margin:0;padding:12px 14px}
+.finance-voice-card #finance-voice-preview .voice-draft-actions #finance-voice-cancel{background:#eaf0f5;color:#38536a;border:1px solid #cbd9e4;box-shadow:none}
+#finance-voice-status{overflow-wrap:anywhere;line-height:1.45}
+@media(max-width:460px){.voice-draft-fields{grid-template-columns:minmax(0,1fr)}.voice-draft-fields label:first-child,.voice-draft-fields label:nth-child(4){grid-column:auto}.voice-draft-actions{flex-direction:column}.finance-voice-card #finance-voice-preview .voice-draft-actions button{flex-basis:auto;width:100%}}
+</style></head><body>
 <section id="finance-onboarding" aria-labelledby="finance-onboarding-title">
  <div class="welcome-brand"><span class="welcome-mark" aria-hidden="true">P</span><span>PrimordiasFinanc</span><span class="welcome-edition">FINANZAS PERSONALES</span></div>
  <div class="welcome-hero"><span class="finance-eyebrow">TU DINERO, MÁS CLARO</span><h1 id="finance-onboarding-title">Controla tu dinero. Construye tu futuro.</h1><p>Organiza tus ingresos, gastos, cuentas y metas desde un solo lugar. Sin complicaciones y con tus monedas siempre separadas.</p>
