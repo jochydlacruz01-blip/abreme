@@ -69,3 +69,14 @@ test('la vista previa de voz presenta un resumen ordenado y campos editables',()
  assert.match(ui,/voice-draft-actions/);
  assert.match(ui,/Moneda principal/);
 });
+
+test('los depósitos a ahorro por voz se confirman como transferencias internas entre dos cuentas',()=>{
+ assert.match(ui,/draft\.type==='transfer'/);
+ assert.match(ui,/data-finance-action="transfer"/);
+ assert.match(ui,/finance-voice-from/);
+ assert.match(ui,/finance-voice-to/);
+ assert.match(ui,/transferencia interna: no contará como ingreso ni como gasto/i);
+ assert.match(ui,/fromAccountId===toAccountId/);
+ assert.match(ui,/from\.currency!==draft\.currency\|\|to\.currency!==draft\.currency/);
+ assert.match(ui,/form\.requestSubmit\(\)/);
+});
