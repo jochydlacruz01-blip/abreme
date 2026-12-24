@@ -1064,3 +1064,26 @@ test('el cierre mensual rechaza una fecha de confirmación futura',()=>{
  const month=iso(previousMonth).slice(0,7);
  assert.throws(()=>E.closeMonth(base(),month,'DOP','future-close-date',iso(tomorrow)),/no puede ser futura/);
 });
+
+test('validateState incluye la deuda inicial de tarjeta y protege el límite en respaldos importados',()=>{
+ let s=E.createState();
+ s=E.addAccount(s,{id:'card-limit',name:'Tarjeta',currency:'DOP',openingBalance:0,createdAt:'2026-01-01',kind:'credit_card',creditLimit:10000,openingDebt:9000,statementClosingDay:25,paymentDueDay:10});
+ assert.equal(E.accountBalances(s)['card-limit'],-9000);
+ const tampered=JSON.parse(JSON.stringify(s));
+ tampered.transactions.push({id:'over-limit-import',type:'expense',accountId:'card-limit',category:'Compras',amount:2000,date:'2026-02-01'});
+ assert.throws(()=>E.validateState(tampered),/límite de crédito/);
+ const overdrawnOpening=JSON.parse(JSON.stringify(s));
+ overdrawnOpening.accounts[0].openingDebt=10001;
+ assert.throws(()=>E.validateState(overdrawnOpening),/deuda inicial supera/);
+});
+test('validateState conserva el límite de tarjeta tras compras y pagos cronológicos',()=>{
+ let s=E.createState();
+ s=E.addAccount(s,{id:'cash-limit',name:'Efectivo',currency:'DOP',openingBalance:20000,createdAt:'2026-01-01',kind:'cash'});
+ s=E.addAccount(s,{id:'card-pay',name:'Tarjeta',currency:'DOP',openingBalance:0,createdAt:'2026-01-01',kind:'credit_card',creditLimit:10000,openingDebt:9000,statementClosingDay:25,paymentDueDay:10});
+ s=E.postTransaction(s,{id:'card-payment',type:'transfer',accountId:'cash-limit',toAccountId:'card-pay',amount:3000,date:'2026-02-01'});
+ s=E.postTransaction(s,{id:'card-purchase',type:'expense',accountId:'card-pay',category:'Compras',amount:4000,date:'2026-02-02'});
+ assert.equal(E.accountBalances(s)['card-pay'],-10000);
+ const invalid=JSON.parse(JSON.stringify(s));
+ invalid.transactions.push({id:'card-over',type:'expense',accountId:'card-pay',category:'Compras',amount:1,date:'2026-02-03'});
+ assert.throws(()=>E.validateState(invalid),/límite de crédito/);
+});
