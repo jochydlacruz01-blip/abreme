@@ -5,7 +5,7 @@ const ui=fs.readFileSync(path.join(root,'assets','engines','finance-ui.js'),'utf
 const native=fs.readFileSync(path.join(root,'java','com','isaias','misueldo','MainActivity.kt'),'utf8');
 test('el registro por voz tiene acceso visible y una vista previa antes de guardar',()=>{
  assert.match(html,/id="finance-voice-start"/);assert.match(html,/id="finance-voice-preview"/);assert.match(html,/engines\/voice-command\.js/);
- assert.match(ui,/Revisa lo que entendí/);assert.match(ui,/Confirmar y guardar/);assert.match(ui,/No se guardará hasta que pulses/);
+ assert.match(ui,/Revisa y corrige los datos/);assert.match(ui,/Confirmar y guardar/);assert.match(ui,/No se guardará hasta que pulses/);
 });
 test('el borrador exige cuenta compatible, categoría y confirmación explícita',()=>{
  assert.match(ui,/account\.currency!==draft\.currency/);assert.match(ui,/if\(!accountId\)/);assert.match(ui,/if\(!category\)/);assert.match(ui,/cents\(amount,account\.currency\)/);assert.match(ui,/form\.requestSubmit\(\)/);
@@ -50,4 +50,20 @@ test('Android solo consume la transcripción cuando la interfaz confirma que la 
  assert.match(native,/outcome===\x27accepted\x27\?\x27delivered\x27:\x27ui-processing-error\x27/);
  assert.ok(native.includes('value == "\\"delivered\\""'),"Kotlin debe comparar el resultado JSON serializado con delivered");
  assert.match(native,/Recognizer returned resultCode=/);
+});
+
+test('el panel separa cada moneda y mantiene visibles los importes de ingresos y gastos',()=>{
+ assert.match(html,/#finance-dashboard-kpis\\.finance-kpis\\{display:block!important/);
+ assert.match(html,/finance-currency-group>\\.finance-kpis/);
+ assert.match(html,/overflow-wrap:anywhere/);
+ assert.match(html,/white-space:normal;overflow:visible;text-overflow:clip/);
+});
+test('la vista previa de voz presenta un resumen ordenado y campos editables',()=>{
+ assert.match(ui,/voice-draft-summary/);
+ assert.match(ui,/voice-draft-amount/);
+ assert.match(ui,/voice-draft-transcript/);
+ assert.match(ui,/voice-draft-fields/);
+ assert.match(ui,/voice-draft-safety/);
+ assert.match(ui,/voice-draft-actions/);
+ assert.match(ui,/Moneda principal/);
 });
