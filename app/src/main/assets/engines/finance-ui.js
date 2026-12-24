@@ -14,7 +14,7 @@ const accountCurrency=accountId=>{const row=W.getState(localStorage).accounts.fi
 const debtCurrency=debtId=>{const row=W.getState(localStorage).debts.find(d=>d.id===debtId);if(!row)throw Error('Deuda inexistente.');return row.currency||primaryCurrency();};
 const goalCurrency=goalId=>{const row=W.getState(localStorage).goals.find(g=>g.id===goalId);if(!row)throw Error('Meta inexistente.');return row.currency||primaryCurrency();};
 const preferences=()=>{try{return JSON.parse(localStorage.getItem(PREF_KEY)||'{}');}catch(_){return {};}};
-const primaryCurrency=()=>{const p=preferences();if(C.valid(p.primaryCurrency))return p.primaryCurrency;try{const s=W.getState(localStorage);return s.accounts[0]?.currency||'';}catch(_){return '';}};
+const primaryCurrency=()=>{try{const s=W.getState(localStorage);if(C.valid(s.settings?.primaryCurrency))return s.settings.primaryCurrency;if(s.accounts[0]?.currency)return s.accounts[0].currency;}catch(_){}const p=preferences();return C.valid(p.primaryCurrency)?p.primaryCurrency:'';};
 function populateCurrencySelects(){
  const rows=C.list('es');
  const onboarding=$('finance-onboarding-currency');
@@ -22,7 +22,7 @@ function populateCurrencySelects(){
  document.querySelectorAll('[data-currency-options]').forEach(el=>{const selected=el.value||primaryCurrency();el.innerHTML=rows.map(x=>'<option value="'+x.code+'">'+esc(x.name)+' ('+x.code+')</option>').join('');if(selected&&C.valid(selected))el.value=selected;});
  const pref=$('finance-primary-currency');if(pref&&primaryCurrency())pref.value=primaryCurrency();
 }
-function savePrimaryCurrency(code){if(!C.valid(code))throw Error('Selecciona una moneda ISO 4217 válida.');const p=preferences();p.primaryCurrency=code;localStorage.setItem(PREF_KEY,JSON.stringify(p));document.querySelectorAll('[data-currency-options]').forEach(el=>el.value=code);const onboarding=$('finance-onboarding-currency');if(onboarding)onboarding.value=code;}
+function savePrimaryCurrency(code){if(!C.valid(code))throw Error('Selecciona una moneda ISO 4217 válida.');if(active())W.setPrimaryCurrency(localStorage,code);const p=preferences();p.primaryCurrency=code;localStorage.setItem(PREF_KEY,JSON.stringify(p));document.querySelectorAll('[data-currency-options]').forEach(el=>el.value=code);const onboarding=$('finance-onboarding-currency');if(onboarding)onboarding.value=code;}
 let pendingBankStatement=null;
 
 
