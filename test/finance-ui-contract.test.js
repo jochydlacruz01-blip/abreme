@@ -357,3 +357,13 @@ test('los subtotales del reporte conservan precisión BigInt sin convertir sumas
  assert.match(ui,/moneyBigInt\(total,x\.currency\)/);
  assert.doesNotMatch(ui,/money\(Number\(total\),x\.currency\)/);
 });
+
+test('el registro de deudas separa los datos necesarios del calendario opcional',()=>{
+ assert.match(html,/¿A quién o qué debes\?/);
+ assert.match(html,/¿Cuánto debes actualmente\?/);
+ assert.match(html,/<summary>Agregar calendario de pagos \(opcional\)<\/summary>/);
+ assert.match(html,/puedes dejar esta parte sin completar/);
+ assert.match(html,/Guardar deuda/);
+ assert.match(ui,/if\(rate\|\|count\|\|first\)/);
+ assert.match(ui,/Completa interés anual, número de cuotas y primer vencimiento, o deja los tres vacíos/);
+});
