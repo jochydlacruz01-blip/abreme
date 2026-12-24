@@ -1087,3 +1087,16 @@ test('validateState conserva el límite de tarjeta tras compras y pagos cronoló
  invalid.transactions.push({id:'card-over',type:'expense',accountId:'card-pay',category:'Compras',amount:1,date:'2026-02-03'});
  assert.throws(()=>E.validateState(invalid),/límite de crédito/);
 });
+
+test('revertir un pago de tarjeta restaura la deuda inicial y respeta el límite',()=>{
+ let s=E.createState();
+ s=E.addAccount(s,{id:'cash-card-reversal',name:'Efectivo',currency:'DOP',openingBalance:20000,createdAt:'2026-01-01',kind:'cash'});
+ s=E.addAccount(s,{id:'card-reversal',name:'Tarjeta',currency:'DOP',openingBalance:0,createdAt:'2026-01-01',kind:'credit_card',creditLimit:10000,openingDebt:9000,statementClosingDay:25,paymentDueDay:10});
+ s=E.postTransaction(s,{id:'card-payment-reversal-source',type:'transfer',accountId:'cash-card-reversal',toAccountId:'card-reversal',amount:3000,date:'2026-02-01'});
+ assert.equal(E.accountBalances(s)['card-reversal'],-6000);
+ s=E.reverseTransaction(s,'card-payment-reversal-source','card-payment-reversal-back','2026-02-02');
+ assert.equal(E.accountBalances(s)['card-reversal'],-9000);
+ assert.equal(E.accountBalances(s)['cash-card-reversal'],20000);
+ assert.equal(E.creditCardStatus(s,'card-reversal').available,1000);
+ assert.equal(E.validateState(s),true);
+});
