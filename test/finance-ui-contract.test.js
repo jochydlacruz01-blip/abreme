@@ -236,7 +236,7 @@ test('la navegación separa movimientos de solo lectura, registro manual y repor
  assert.match(ui,/return 'manual'/);
  assert.match(ui,/\['report','month-close','month-reopen','backup','restore','replace','csv'\]/);
  assert.match(ui,/el\.id==='finance-voice-card'\)\{panes\.overview\.appendChild\(el\);return;\}/);
- assert.match(ui,/data-open-home-voice='true'/);
+ assert.match(ui,/dataset\.openHomeVoice='true'/);
  assert.match(ui,/Abrir registro por voz en Inicio/);
  assert.match(ui,/panes\.reports\.appendChild\(el\)/);
 });
@@ -250,7 +250,7 @@ test('el registro por voz está disponible directamente en Inicio y desde Regist
  assert.match(ui,/if\(el\.id==='finance-voice-card'\)\{panes\.overview\.appendChild\(el\);return;\}/);
  assert.match(html,/id="finance-voice-card"/);
  assert.match(html,/id="finance-voice-start"/);
- assert.match(ui,/data-open-home-voice='true'/);
+ assert.match(ui,/dataset\.openHomeVoice='true'/);
  assert.match(ui,/activate\('overview'\)/);
  assert.match(ui,/voice\.scrollIntoView/);
 });
