@@ -41,3 +41,14 @@ test('los ingresos y gastos ofrecen catálogos separados y admiten categorías p
  assert.match(ui,/type\.value==='income'\?'finance-income-categories':'finance-expense-categories'/);
  assert.match(html,/categoría personalizada/i);
 });
+
+test('el resumen visible usa indicadores calculados desde el libro financiero y mantiene monedas separadas',()=>{
+ for(const id of ['finance-dashboard-month','finance-dashboard-kpis','finance-totals','finance-accounts'])assert.match(html,new RegExp('id="'+id+'"'));
+ assert.match(html,/Resumen financiero/);
+ assert.match(html,/Disponible por moneda/);
+ assert.match(ui,/W\.reportByCategory\(localStorage,dashboardMonth,currency\)/);
+ assert.match(ui,/Object\.entries\(v\.totals\)/);
+ assert.match(ui,/finance-dashboard-month'\)\.addEventListener\('change',refresh\)/);
+ assert.match(ui,/finance-account-card/);
+ assert.match(html,/Ingresos del periodo|finance-dashboard-kpis/);
+});
