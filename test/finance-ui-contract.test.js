@@ -90,6 +90,7 @@ test('la conversión usa una tasa humana entre unidades principales y escala dec
  const helper=ui.slice(start,end),context={C:{valid:code=>['JPY','USD'].includes(code),digits:code=>code==='JPY'?0:2}};
  vm.runInNewContext(helper+';globalThis.result=exchangeRateRatio("0.0067","JPY","USD")',context);
  assert.deepEqual(JSON.parse(JSON.stringify(context.result)),{rateNumerator:'67',rateDenominator:'100'});
- vm.runInNewContext(helper+';globalThis.result=exchangeRateRatio("150","USD","JPY")',context);
- assert.deepEqual(JSON.parse(JSON.stringify(context.result)),{rateNumerator:'3',rateDenominator:'2'});
+ const context2={C:{valid:code=>['JPY','USD'].includes(code),digits:code=>code==='JPY'?0:2}};
+ vm.runInNewContext(helper+';globalThis.result=exchangeRateRatio("150","USD","JPY")',context2);
+ assert.deepEqual(JSON.parse(JSON.stringify(context2.result)),{rateNumerator:'3',rateDenominator:'2'});
 });
