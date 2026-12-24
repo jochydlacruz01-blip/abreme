@@ -764,3 +764,14 @@ test('la moneda principal se guarda en el estado y sobrevive al respaldo',()=>{
  assert.equal(restored.settings.primaryCurrency,'JPY');
  assert.throws(()=>E.setPrimaryCurrency(selected,'JP'),/Moneda principal inválida/);
 });
+test('la tasa de cambio entre unidades principales respeta decimales ISO distintos',()=>{
+ let s=base();
+ s=E.addAccount(s,{id:'jpy-fx',name:'Cuenta JPY',currency:'JPY',openingBalance:10000,createdAt:'2026-01-01'});
+ s=E.addAccount(s,{id:'usd-fx',name:'Cuenta USD',currency:'USD',openingBalance:0,createdAt:'2026-01-01'});
+ s=E.postCurrencyExchange(s,{id:'jpy-to-usd',fromAccountId:'jpy-fx',toAccountId:'usd-fx',fromAmount:1000,toAmount:670,rateNumerator:'67',rateDenominator:'100',date:'2026-04-01'});
+ assert.equal(E.accountBalances(s)['jpy-fx'],9000);
+ assert.equal(E.accountBalances(s)['usd-fx'],670);
+ let reverse=E.postCurrencyExchange(s,{id:'usd-to-jpy',fromAccountId:'usd-fx',toAccountId:'jpy-fx',fromAmount:670,toAmount:1000,rateNumerator:'100',rateDenominator:'67',date:'2026-04-02'});
+ assert.equal(E.accountBalances(reverse)['usd-fx'],0);
+ assert.equal(E.accountBalances(reverse)['jpy-fx'],10000);
+});
