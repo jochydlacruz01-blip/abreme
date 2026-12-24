@@ -350,3 +350,10 @@ test('la conciliación bancaria guía al usuario y traduce los resultados a leng
  assert.match(ui,/statementDate\.value=today\(\)/);
  assert.match(ui,/No se modificaron movimientos ni saldos/);
 });
+
+test('los subtotales del reporte conservan precisión BigInt sin convertir sumas a Number',()=>{
+ assert.match(ui,/const moneyBigInt=\(minor,currency\)=>/);
+ assert.match(ui,/formatter\.formatToParts\(value<0n\?-whole:whole\)/);
+ assert.match(ui,/moneyBigInt\(total,x\.currency\)/);
+ assert.doesNotMatch(ui,/money\(Number\(total\),x\.currency\)/);
+});
