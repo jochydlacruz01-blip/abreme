@@ -7,7 +7,7 @@
 const SCHEMA=1;
 const fail=m=>{throw new Error(m)};
 const money=n=>{if(!Number.isSafeInteger(n)||n<0)fail('Importe inválido');return n};
-const safeAdd=(a,b)=>{const n=a+b;if(!Number.isSafeInteger(n))fail('El cálculo supera el límite seguro de centavos');return n};
+const safeAdd=(a,b)=>{const n=a+b;if(!Number.isSafeInteger(n))fail('El cálculo supera el límite seguro de unidades monetarias menores');return n};
 const date=s=>{if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+'T00:00:00Z');return !Number.isNaN(d.valueOf())&&d.toISOString().slice(0,10)===s};
 const validMonth=s=>{if(typeof s!=='string'||!/^\d{4}-\d{2}$/.test(s))return false;const [y,m]=s.split('-').map(Number);return y>=1&&m>=1&&m<=12;};
 const id=s=>typeof s==='string'&&s.length>0&&s.length<=80;
