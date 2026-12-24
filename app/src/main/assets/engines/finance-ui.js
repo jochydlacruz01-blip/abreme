@@ -62,6 +62,7 @@ function setupFinanceNavigation(){
   {id:'overview',label:'Inicio'},
   {id:'movements',label:'Movimientos'},
   {id:'manual',label:'Registro manual'},
+  {id:'management',label:'Gestión'},
   {id:'reports',label:'Reportes'}
  ];
  const nav=document.createElement('nav');nav.id='finance-nav';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Secciones financieras');
@@ -75,9 +76,12 @@ function setupFinanceNavigation(){
  const category=heading=>{
   const h=heading.trim().toLowerCase();
   if(h.includes('reporte')||h.includes('auditoría')||h.includes('cierre mensual')||
-     h.includes('conciliación bancaria')||h.includes('gastos por categoría')||
      h.includes('respaldo y recuperación'))return 'reports';
   if(h.startsWith('historial de movimientos'))return 'movements';
+  if(h.includes('cuentas')||h.includes('tarjetas')||h.includes('conciliación')||
+     h.includes('deudas')||h.includes('metas de ahorro')||h.includes('presupuestos')||
+     h.includes('recurrentes')||h.includes('preferencias')||h.includes('fijos mensuales')||
+     h.includes('conversión explícita'))return 'management';
   return 'manual';
  };
  children.forEach(el=>{
