@@ -75,7 +75,7 @@ function setupFinanceNavigation(){
  };
  children.forEach(el=>{
   if(el===summary||el===guide)return;
-  if(el.id==='finance-voice-card'){panes.manual.appendChild(el);return;}
+  if(el.id==='finance-voice-card'){panes.overview.appendChild(el);return;}
   if(el.tagName==='H2')current=category(el.textContent||'');
   const action=el.matches?.('form[data-finance-action]')?el.dataset.financeAction:'';
   if(['report','month-close','month-reopen','backup','restore','replace','csv'].includes(action)){
@@ -85,6 +85,18 @@ function setupFinanceNavigation(){
  });
  if(guide)panel.insertBefore(nav,guide.nextSibling);else panel.insertBefore(nav,panel.firstChild);
  groups.forEach(g=>panel.appendChild(panes[g.id]));
+ const manualVoiceShortcut=document.createElement('button');
+ manualVoiceShortcut.type='button';
+ manualVoiceShortcut.dataset.openHomeVoice='true';
+ manualVoiceShortcut.textContent='Abrir registro por voz en Inicio';
+ manualVoiceShortcut.setAttribute('aria-label','Ir al registro por voz de la pantalla principal');
+ panes.manual.insertBefore(manualVoiceShortcut,panes.manual.firstChild);
+ manualVoiceShortcut.addEventListener('click',()=>{
+  activate('overview');
+  const voice=$('finance-voice-card');
+  if(voice)voice.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+  const start=$('finance-voice-start');if(start)start.focus({preventScroll:true});
+ });
  function activate(id){
   groups.forEach(g=>{const selected=g.id===id;panes[g.id].hidden=!selected;const b=nav.querySelector('[data-finance-tab="'+g.id+'"]');b.setAttribute('aria-selected',selected?'true':'false');b.tabIndex=selected?0:-1;});
   const selectedTab=nav.querySelector('[data-finance-tab="'+id+'"]');
