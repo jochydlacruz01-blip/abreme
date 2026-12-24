@@ -631,3 +631,19 @@ test('el reporte mensual desglosa categorías y refleja reversión en la categor
  assert.deepEqual(report.incomeCategories,[{category:'Sueldo',amount:90000}]);
  assert.deepEqual(report.expenseCategories,[{category:'Transporte',amount:3000}]);
 });
+
+
+test('las reglas recurrentes no generan movimientos anteriores a su fecha real de inicio',()=>{
+ let s=base();
+ s=E.addRecurrence(s,{id:'midmonth-rule',type:'income',accountId:'cash',category:'Trabajo independiente',amount:25000,day:5,startDate:'2026-06-20',name:'Primer cobro'});
+ const june=E.generateRecurring(s,'2026-06');
+ assert.equal(june.created,0);
+ assert.equal(june.state.transactions.length,s.transactions.length);
+ const july=E.generateRecurring(june.state,'2026-07');
+ assert.equal(july.created,1);
+ const generated=july.state.transactions.find(x=>x.recurrenceKey==='midmonth-rule@2026-07');
+ assert.equal(generated.date,'2026-07-05');
+ assert.equal(generated.type,'income');
+ assert.equal(generated.category,'Trabajo independiente');
+ assert.equal(E.generateRecurring(july.state,'2026-07').created,0);
+});
