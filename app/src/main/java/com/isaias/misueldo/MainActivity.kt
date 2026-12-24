@@ -116,7 +116,7 @@ class MainActivity : Activity() {
         if (requestCode == VOICE_REQUEST_CODE) {
             val spoken = if (resultCode == RESULT_OK) data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull() else null
             val payload = org.json.JSONObject.quote(spoken ?: "")
-            financeWebView?.post { financeWebView?.evaluateJavascript("window.MiSueldoVoiceUI && window.MiSueldoVoiceUI.onResult($payload)", null) }
+            financeWebView?.post { financeWebView?.evaluateJavascript("window.PrimordiasFinancVoiceUI && window.PrimordiasFinancVoiceUI.onResult($payload)", null) }
             return
         }
         if (requestCode == FILE_CHOOSER_REQUEST_CODE) {
@@ -155,7 +155,7 @@ class MainActivity : Activity() {
         try {
             startActivityForResult(intent, VOICE_REQUEST_CODE)
         } catch (_: ActivityNotFoundException) {
-            financeWebView?.evaluateJavascript("window.MiSueldoVoiceUI && window.MiSueldoVoiceUI.onError('No hay un servicio de reconocimiento de voz disponible en este dispositivo.')", null)
+            financeWebView?.evaluateJavascript("window.PrimordiasFinancVoiceUI && window.PrimordiasFinancVoiceUI.onError('No hay un servicio de reconocimiento de voz disponible en este dispositivo.')", null)
         }
     }
 
@@ -165,7 +165,7 @@ class MainActivity : Activity() {
             runOnUiThread {
                 AlertDialog.Builder(this@MainActivity)
                     .setTitle("Usar reconocimiento de voz")
-                    .setMessage("Android abrirá su servicio de reconocimiento para convertir tu voz en texto. Ese servicio puede procesar el audio fuera del teléfono según sus propias condiciones. MiSueldo no guardará nada: podrás revisar y confirmar el movimiento antes de registrarlo.")
+                    .setMessage("Android abrirá su servicio de reconocimiento para convertir tu voz en texto. Ese servicio puede procesar el audio fuera del teléfono según sus propias condiciones. PrimordiasFinanc no guardará nada: podrás revisar y confirmar el movimiento antes de registrarlo.")
                     .setPositiveButton("Continuar") { _, _ -> startVoiceRecognition() }
                     .setNegativeButton("Ahora no", null)
                     .show()
