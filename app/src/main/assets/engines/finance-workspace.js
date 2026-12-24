@@ -35,6 +35,10 @@ function removeBudget(storage,category,month,auditId,date,currency){return mutat
 function addRecurrence(storage,rule){return mutate(storage,'addRecurrence',[rule]);}
 function removeRecurrence(storage,id,auditId,date){return mutate(storage,'removeRecurrence',[id,auditId,date]);}
 function generateRecurring(storage,month){const {E}=deps();let created=0;const state=update(storage,s=>{const out=E.generateRecurring(s,month);created=out.created;return out.state;});return {state,created};}
+function prepareMonthlyClose(storage,month,currency){const {E}=deps();return E.prepareMonthlyClose(getState(storage),month,currency);}
+function closeMonth(storage,month,currency,closeId,date){return mutate(storage,'closeMonth',[month,currency,closeId,date]);}
+function reopenMonth(storage,closeId,reason,auditId,date){return mutate(storage,'reopenMonth',[closeId,reason,auditId,date]);}
+function monthlyCloseHistory(storage,month){const {E}=deps();return E.monthlyCloseHistory(getState(storage),month);}
 function report(storage,month,currency){const {E}=deps();return E.monthlyReport(getState(storage),month,currency);}
 function reportByCategory(storage,month,currency){const {E}=deps();return E.monthlyReportByCategory(getState(storage),month,currency);}
 function budgetStatus(storage,month){const {E}=deps();return E.budgetStatus(getState(storage),month);}
@@ -44,7 +48,7 @@ function creditCardStatement(storage,accountId,closingMonth){const {E}=deps();re
 function exportBackup(storage){const {A}=deps();return A.exportStorageBackup(read(storage).envelope);}
 function restore(storage,raw){const {A}=deps();return A.restoreStorageBackup(storage,raw);}
 function replaceBackup(storage,raw,expectedCurrentRaw){const {A}=deps();return A.replaceStorageBackup(storage,raw,expectedCurrentRaw);}
-const api={activate,getState,setPrimaryCurrency,addAccount,renameAccount,postTransaction,adjustBalance,reconcile,matchBankStatement,recordReconciliation,recordBankStatementReconciliation,bankStatementHistory,exchange,reverse,reverseDebtPayment,createDebt,debtSchedule,payDebt,updateDebt,createGoal,contribute,withdrawGoal,updateGoal,setBudget,removeBudget,addRecurrence,removeRecurrence,generateRecurring,report,budgetStatus,balances,creditCardStatus,creditCardStatement,reportByCategory,exportBackup,restore,replaceBackup};
+const api={activate,getState,prepareMonthlyClose,closeMonth,reopenMonth,monthlyCloseHistory,setPrimaryCurrency,addAccount,renameAccount,postTransaction,adjustBalance,reconcile,matchBankStatement,recordReconciliation,recordBankStatementReconciliation,bankStatementHistory,exchange,reverse,reverseDebtPayment,createDebt,debtSchedule,payDebt,updateDebt,createGoal,contribute,withdrawGoal,updateGoal,setBudget,removeBudget,addRecurrence,removeRecurrence,generateRecurring,report,budgetStatus,balances,creditCardStatus,creditCardStatement,reportByCategory,exportBackup,restore,replaceBackup};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.MiSueldoFinanceWorkspace=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
