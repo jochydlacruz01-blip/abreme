@@ -26,7 +26,7 @@ test('Android conserva y entrega una transcripción cuando WebView y su interfaz
  assert.match(native,/override fun onPageFinished/);
  assert.match(native,/deliverPendingVoiceResult\(\)/);
  assert.match(native,/web\.postDelayed\(\{ deliverPendingVoiceResult\(\) \}, 150L\)/);
- assert.match(native,/voiceDeliveryAttempts <= 20/);
+ assert.match(native,/voiceDeliveryAttempts <= 20/);\n assert.match(native,/voiceDeliveryInFlight/);
  assert.match(native,/pendingVoiceResult = null/);
  assert.match(native,/ui\.onResult\(\$payload\)/);
 });
