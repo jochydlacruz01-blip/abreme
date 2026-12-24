@@ -293,7 +293,7 @@ document.querySelector('.finance-quick-actions').addEventListener('click',e=>{co
     form.elements.namedItem('accountId').value=accountId;
     form.elements.namedItem('category').value=category;
     form.elements.namedItem('amount').value=amount;
-    form.elements.namedItem('date').value=today();
+    const spokenDay=new Date();if(draft.date==='yesterday')spokenDay.setDate(spokenDay.getDate()-1);const movementDate=[spokenDay.getFullYear(),String(spokenDay.getMonth()+1).padStart(2,'0'),String(spokenDay.getDate()).padStart(2,'0')].join('-');form.elements.namedItem('date').value=movementDate;
     form.elements.namedItem('note').value=note;
     host.hidden=true;host.innerHTML='';draft=null;
     say('Confirmación recibida. Guardando mediante el registro financiero habitual…');
