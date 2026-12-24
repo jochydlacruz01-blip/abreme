@@ -18,7 +18,7 @@ const categories=[
 function parse(transcript,context={}){
  const raw=String(transcript||'').trim(),text=normalize(raw);
  if(!text)return {ok:false,transcript:raw,missing:['descripción'],message:'No pude escuchar una frase clara.'};
- const type=/\b(recibi|recibi dinero|cobre|cobr[eé]|me pagaron|ingreso|gane|gan[eé]|depositaron)\b/.test(text)?'income':/\b(gaste|pague|pague dinero|compre|consumi|use|registre gasto)\b/.test(text)?'expense':null;
+ const type=/\b(recibi|recibi dinero|cobre|me pagaron|ingreso|gane|depositaron)\b/.test(text)?'income':/\b(gaste|pague|compre|consumi|use|registre gasto|registra)\b/.test(text)?'expense':null;
  const amountMatch=text.match(/(?:\$\s*)?(\d+(?:[.,]\d{1,2})?)/);
  const amount=amountMatch?amountMatch[1].replace(',','.'):null;
  const currency=/\b(dolares|dolar|usd|us\$)\b|\$/.test(text)?'USD':/\b(euros|euro|eur)\b/.test(text)?'EUR':/\b(pesos dominicanos|peso dominicano|dop|rd\$)\b/.test(text)?'DOP':null;
