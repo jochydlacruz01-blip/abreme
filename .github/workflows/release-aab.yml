@@ -47,7 +47,7 @@ jobs:
               exit 1
             fi
           done
-          key_file="$RUNNER_TEMP/misueldo-upload.jks"
+          key_file="$RUNNER_TEMP/misueldo-upload.p12"
           printf '%s' "$MISUELDO_UPLOAD_KEYSTORE_BASE64" | base64 --decode > "$key_file"
           test -s "$key_file"
           chmod 600 "$key_file"
