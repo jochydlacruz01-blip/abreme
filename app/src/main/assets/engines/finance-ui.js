@@ -180,7 +180,7 @@ $('finance-bank-import').addEventListener('submit',async e=>{e.preventDefault();
 
 function renderBankHistory(accountId){
  const host=$('finance-bank-history');if(!host||!active())return;
- try{const rows=W.bankStatementHistory(localStorage,accountId);host.innerHTML=rows.length?'<h3>Historial de conciliaciones</h3>'+rows.map(r=>'<div class="i"><span>'+esc(r.statementDate)+' · '+esc(r.currency)+' · Confirmadas: '+r.confirmed.length+' · Pendientes: '+r.pending.length+'</span><small>'+esc(r.id)+'</small></div>').join(''):'<p>Aún no hay conciliaciones de extractos registradas para esta cuenta.</p>';}catch(e){host.textContent=e.message;}
+ try{const rows=W.bankStatementHistory(localStorage,accountId);host.innerHTML=rows.length?'<h3>Historial de conciliaciones</h3>'+rows.map(r=>'<div class="i"><span>'+esc(r.statementDate)+' · '+esc(r.currency)+' · Confirmadas: '+r.confirmed.length+' · Pendientes: '+r.pending.length+' · Omitidas: '+r.ignored.length+' · Sin correspondencia: '+r.unmatchedLedger.length+'</span><small>'+esc(r.id)+'</small></div>').join(''):'<p>Aún no hay conciliaciones de extractos registradas para esta cuenta.</p>';}catch(e){host.textContent=e.message;}
 }
 document.addEventListener('submit',e=>{
  const form=e.target;if(form.id!=='finance-bank-confirm')return;e.preventDefault();
