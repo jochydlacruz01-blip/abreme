@@ -755,3 +755,12 @@ test('cuentas, deudas y metas conservan su moneda internacional',()=>{
  assert.equal(funded.goals.find(g=>g.id==='jpy-goal').currency,'JPY');
  assert.equal(funded.goals.find(g=>g.id==='jpy-goal').saved,1000);
 });
+
+test('la moneda principal se guarda en el estado y sobrevive al respaldo',()=>{
+ const initial=E.createState(),selected=E.setPrimaryCurrency(initial,'JPY');
+ assert.equal(selected.settings.primaryCurrency,'JPY');
+ assert.equal(initial.settings.primaryCurrency,null);
+ const restored=E.importBackup(E.exportBackup(selected));
+ assert.equal(restored.settings.primaryCurrency,'JPY');
+ assert.throws(()=>E.setPrimaryCurrency(selected,'XXX'),/Moneda principal inválida/);
+});
