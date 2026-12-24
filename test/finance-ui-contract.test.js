@@ -26,7 +26,7 @@ test('la interfaz conserva los flujos de respaldo, recuperación y conciliación
 });
 
 test('el registro financiero ofrece categorías de gastos predefinidas y permite categorías personalizadas',()=>{
- const catalog=html.match(/<datalist id="finance-expense-categories">([\\s\\S]*?)<\\/datalist>/);
+ const catalog=html.match(/<datalist id="finance-expense-categories">([\s\S]*?)<\/datalist>/);
  assert.ok(catalog,'Debe existir el catálogo de categorías');
  for(const group of ['Alimentación','Vivienda','Educación','Salud','Personal','Familia','Vehículo','Finanzas','Impuestos y trámites','Trabajo','Extraordinarios'])assert.ok(catalog[1].includes(group),'Falta grupo '+group);
  const categoryFields=[...html.matchAll(/<input name="category"([^>]*)>/g)].map(m=>m[1]);
