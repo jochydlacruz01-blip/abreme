@@ -739,3 +739,19 @@ test('conciliación rechaza extractos vacíos, fechas posteriores y doble confir
  assert.deepEqual(analysis.results.map(r=>r.status),['probable','probable']);
  assert.throws(()=>E.recordBankStatementReconciliation(s,statement,analysis.results.map(r=>({statementId:r.statementId,action:'confirm',transactionId:'single-match-a'})),'audit-double-confirm'),/más de una fila/);
 });
+
+test('cuentas, deudas y metas conservan su moneda internacional',()=>{
+ let s=E.createState();
+ s=E.addAccount(s,{id:'account-jpy',name:'Cuenta yen',currency:'JPY',openingBalance:10000,createdAt:'2026-01-01'});
+ s=E.addAccount(s,{id:'account-kwd',name:'Cuenta dinar',currency:'KWD',openingBalance:10000,createdAt:'2026-01-01'});
+ s=E.postTransaction(s,{id:'jpy-income-precision',type:'income',accountId:'account-jpy',category:'Ingreso',amount:1250,date:'2026-04-02'});
+ assert.equal(E.monthlyReport(s,'2026-04','JPY').income,1250);
+ assert.equal(E.monthlyReport(s,'2026-04','KWD').income,0);
+ s=E.createDebt(s,{id:'kwd-debt',name:'Deuda en dinares',currency:'KWD',principal:5000,createdAt:'2026-04-01'});
+ assert.throws(()=>E.payDebtFromAccount(s,'kwd-debt','account-jpy',1000,0,'wrong-currency-debt-pay','2026-04-03'),/misma moneda/);
+ s=E.createGoal(s,{id:'jpy-goal',name:'Meta en yenes',currency:'JPY',target:2000,createdAt:'2026-04-01'});
+ assert.throws(()=>E.contributeFromAccount(s,'jpy-goal','account-kwd',1000,'wrong-currency-goal','2026-04-03'),/misma moneda/);
+ const funded=E.contributeFromAccount(s,'jpy-goal','account-jpy',1000,'jpy-goal-contribution','2026-04-03');
+ assert.equal(funded.goals.find(g=>g.id==='jpy-goal').currency,'JPY');
+ assert.equal(funded.goals.find(g=>g.id==='jpy-goal').saved,1000);
+});
