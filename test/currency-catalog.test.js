@@ -5,11 +5,10 @@ test('catálogo incluye monedas internacionales y excluye códigos históricos o
  assert.equal(new Set(C.CODES).size,C.CODES.length);
 });
 test('precisión ISO respeta monedas sin decimales, con dos, tres y cuatro',()=>{
- assert.equal(C.digits('JPY'),0);assert.equal(C.digits('DOP'),2);assert.equal(C.digits('KWD'),3);assert.equal(C.digits('CLF'),4);
+ assert.equal(C.digits('JPY'),0);assert.equal(C.digits('DOP'),2);assert.equal(C.digits('KWD'),3);assert.equal(C.valid('CLF'),false);
  assert.equal(C.toMinorUnits('1250','JPY'),1250);
  assert.equal(C.toMinorUnits('12.34','DOP'),1234);
  assert.equal(C.toMinorUnits('1.250','KWD'),1250);
- assert.equal(C.toMinorUnits('1.2345','CLF'),12345);
  assert.throws(()=>C.toMinorUnits('1.01','JPY'),/admite 0 decimales/);
  assert.throws(()=>C.toMinorUnits('1.2345','KWD'),/admite 3 decimales/);
  assert.equal(C.fromMinorUnits(1250,'KWD'),'1.250');
