@@ -254,3 +254,20 @@ test('el registro por voz está disponible directamente en Inicio y desde Regist
  assert.match(ui,/activate\('overview'\)/);
  assert.match(ui,/voice\.scrollIntoView/);
 });
+
+test('los avisos de éxito desaparecen solos y los errores o revisiones permanecen',()=>{
+ assert.match(ui,/let statusTimer=null/);
+ assert.match(ui,/setTimeout\(\(\)=>\{/);
+ assert.match(ui,/statusTimer=setTimeout[\s\S]*?5000/);
+ assert.match(ui,/if\(!bad&&!warning\)/);
+ assert.match(ui,/el\.dataset\.statusKind==='success'/);
+ assert.match(ui,/el\.setAttribute\('aria-live',bad\?'assertive':'polite'\)/);
+ assert.match(ui,/status\([^;]*false,!x\.result\.matches\)/);
+ assert.match(ui,/status\(result\.requiresReview\?[\s\S]*?false,result\.requiresReview\)/);
+});
+test('la barra de estado usa estilos distintos para éxito, error y advertencia',()=>{
+ assert.match(html,/#finance-status\.ok\{/);
+ assert.match(html,/#finance-status\.mal\{/);
+ assert.match(html,/#finance-status\.warn\{/);
+ assert.match(html,/#finance-status:empty\{display:none\}/);
+});
