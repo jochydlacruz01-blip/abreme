@@ -31,3 +31,10 @@ test('Android conserva y entrega una transcripción cuando WebView y su interfaz
  assert.match(native,/pendingVoiceResult = null/);
  assert.match(native,/ui\.onResult\(\$payload\)/);
 });
+
+test('la interfaz de voz se registra antes de inicializar los manejadores financieros',()=>{
+ const voiceInit=ui.indexOf('window.PrimordiasFinancVoiceUI=window.MiSueldoVoiceUI');
+ const firstFinanceBinding=ui.indexOf("$('finance-getting-started').addEventListener");
+ assert.ok(voiceInit>=0,'la interfaz pública debe existir');
+ assert.ok(firstFinanceBinding>voiceInit,'el puente de voz debe quedar listo antes de los manejadores posteriores');
+});
