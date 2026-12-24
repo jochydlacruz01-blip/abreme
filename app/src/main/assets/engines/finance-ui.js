@@ -54,7 +54,7 @@ function setupFinanceNavigation(){
  ];
  const nav=document.createElement('nav');nav.id='finance-nav';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Secciones financieras');
  const panes={};
- groups.forEach((g,i)=>{const pane=document.createElement('section');pane.className='finance-pane';pane.dataset.financePane=g.id;pane.hidden=i!==0;pane.setAttribute('role','tabpanel');pane.id='finance-pane-'+g.id;panes[g.id]=pane;const btn=document.createElement('button');btn.type='button';btn.textContent=g.label;btn.dataset.financeTab=g.id;btn.id='finance-tab-'+g.id;btn.setAttribute('role','tab');btn.setAttribute('aria-controls',pane.id);btn.setAttribute('aria-selected',i===0?'true':'false');btn.tabIndex=i===0?0:-1;nav.appendChild(btn);});
+ groups.forEach((g,i)=>{const pane=document.createElement('section');pane.className='finance-pane';pane.dataset.financePane=g.id;pane.hidden=i!==0;pane.setAttribute('role','tabpanel');pane.id='finance-pane-'+g.id;pane.setAttribute('aria-labelledby','finance-tab-'+g.id);panes[g.id]=pane;const btn=document.createElement('button');btn.type='button';btn.textContent=g.label;btn.dataset.financeTab=g.id;btn.id='finance-tab-'+g.id;btn.setAttribute('role','tab');btn.setAttribute('aria-controls',pane.id);btn.setAttribute('aria-selected',i===0?'true':'false');btn.tabIndex=i===0?0:-1;nav.appendChild(btn);});
  const children=Array.from(panel.children);
  const summary=children.find(el=>el.classList&&el.classList.contains('i'));
  if(summary)panes.overview.appendChild(summary);
@@ -81,6 +81,8 @@ function setupFinanceNavigation(){
  groups.forEach(g=>panel.appendChild(panes[g.id]));
  function activate(id){
   groups.forEach(g=>{const selected=g.id===id;panes[g.id].hidden=!selected;const b=nav.querySelector('[data-finance-tab="'+g.id+'"]');b.setAttribute('aria-selected',selected?'true':'false');b.tabIndex=selected?0:-1;});
+  const selectedTab=nav.querySelector('[data-finance-tab="'+id+'"]');
+  if(selectedTab&&window.matchMedia('(max-width: 899px)').matches)selectedTab.scrollIntoView({block:'nearest',inline:'nearest',behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
  }
  nav.addEventListener('click',e=>{const b=e.target.closest('[data-finance-tab]');if(b)activate(b.dataset.financeTab);});
  nav.addEventListener('keydown',e=>{
