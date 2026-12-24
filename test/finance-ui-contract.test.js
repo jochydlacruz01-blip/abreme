@@ -26,7 +26,7 @@ test('la interfaz conserva los flujos de respaldo, recuperación y conciliación
 });
 
 test('los ingresos y gastos ofrecen catálogos separados y admiten categorías personalizadas',()=>{
- const expense=html.match(/<datalist id="finance-expense-categories">([\\s\\S]*?)<\\/datalist>/);
+ const expense=html.match(/<datalist id="finance-expense-categories">([\s\S]*?)<\/datalist>/);
  const income=html.match(/<datalist id="finance-income-categories">([\\s\\S]*?)<\\/datalist>/);
  assert.ok(expense,'Debe existir el catálogo de gastos');
  assert.ok(income,'Debe existir el catálogo de ingresos');
