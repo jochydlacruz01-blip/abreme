@@ -129,6 +129,7 @@ class MainActivity : Activity() {
                 data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
             } else null
             val spoken = results?.firstOrNull()?.trim()?.takeIf { it.isNotEmpty() }
+            Log.i("PrimordiasFinancVoice", "Recognizer returned resultCode=$resultCode, hasText=${spoken != null}, alternatives=${results?.size ?: 0}")
             pendingVoiceResult = spoken
             pendingVoiceError = if (spoken == null) {
                 if (resultCode == RESULT_OK) {
@@ -171,7 +172,8 @@ class MainActivity : Activity() {
             val script = if (spoken != null) {
                 "(function(){var ui=window.PrimordiasFinancVoiceUI;" +
                     "if(!ui||typeof ui.onResult!=='function')return 'ui-not-ready';" +
-                    "ui.onResult($payload);return 'delivered';})()"
+                    "var outcome=ui.onResult($payload);" +
+                    "return outcome==='accepted'?'delivered':'ui-processing-error';})()"
             } else {
                 "(function(){var ui=window.PrimordiasFinancVoiceUI;" +
                     "if(!ui||typeof ui.onError!=='function')return 'ui-not-ready';" +
@@ -179,7 +181,7 @@ class MainActivity : Activity() {
             }
             web.evaluateJavascript(script) { value ->
                 voiceDeliveryInFlight = false
-                if (value != null && value.contains("delivered")) {
+                if (value == "\"delivered\"") {
                     // Limpiar solo el mismo resultado que se acaba de entregar.
                     if (pendingVoiceResult == spoken && pendingVoiceError == error) {
                         pendingVoiceResult = null
@@ -225,6 +227,9 @@ class MainActivity : Activity() {
             startActivityForResult(intent, VOICE_REQUEST_CODE)
         } catch (_: ActivityNotFoundException) {
             financeWebView?.evaluateJavascript("window.PrimordiasFinancVoiceUI && window.PrimordiasFinancVoiceUI.onError('No hay un servicio de reconocimiento de voz disponible en este dispositivo.')", null)
+        } catch (error: Exception) {
+            Log.e("PrimordiasFinancVoice", "No se pudo iniciar el reconocimiento de voz", error)
+            financeWebView?.evaluateJavascript("window.PrimordiasFinancVoiceUI && window.PrimordiasFinancVoiceUI.onError('Android no pudo iniciar el reconocimiento de voz. Revisa el servicio de voz del dispositivo.')", null)
         }
     }
 
