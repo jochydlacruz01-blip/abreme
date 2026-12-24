@@ -200,10 +200,14 @@ test('después de comenzar, la pantalla guía al usuario a crear una cuenta y lu
 
 test('el primer uso muestra solo la siguiente acción y oculta la navegación hasta registrar un movimiento',()=>{
  assert.match(ui,/if\(nav\)nav\.hidden=transactions\.length===0/);
+ assert.match(ui,/dashboard\.hidden=transactions\.length===0/);
  assert.match(ui,/if\(firstRunBefore&&action==='account'\)openFirstStep\('transaction'\)/);
  assert.match(ui,/firstRunBefore&&action==='transaction'/);
  assert.match(ui,/pane\.id='finance-pane-'\+g\.id/);
+ assert.match(ui,/el===summary\|\|el===guide/);
+ assert.match(ui,/panel\.insertBefore\(nav,guide\.nextSibling\)/);
  assert.match(ui,/data-start-target/);
+ assert.match(html,/#finance-nav\[hidden\],\.finance-dashboard\[hidden\]\{display:none!important\}/);
 });
 test('el formulario inicial de cuenta muestra solo los datos necesarios y reserva los campos de tarjeta',()=>{
  assert.match(html,/class="finance-simple-form"/);
