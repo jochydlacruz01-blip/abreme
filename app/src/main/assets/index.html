@@ -454,6 +454,16 @@ button:focus-visible,#finance-nav button:focus-visible{outline-color:#e8bd69!imp
 @media(max-width:700px){.finance-dashboard-insights{grid-template-columns:1fr}.finance-insight-card{padding:13px}.finance-category-chart{gap:12px}.finance-donut{flex-basis:112px;width:112px;height:112px}}
 @media(max-width:360px){.finance-category-chart{align-items:flex-start;flex-direction:column}.finance-category-legend{width:100%}}
 
+
+/* Acceso por voz: botón de micrófono compacto, táctil y accesible. */
+.finance-voice-card{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:18px 14px;background:linear-gradient(145deg,#0b1c31,#102d4b 65%,#123c54);border:1px solid #1b7180;border-radius:22px;color:#eafaff;box-shadow:0 10px 28px #06152535}
+.finance-voice-card .finance-voice-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.finance-voice-card .finance-voice-icon-button{display:grid;place-items:center;width:76px;height:76px;min-width:76px;min-height:76px;padding:15px;border:2px solid #35d4cf;border-radius:50%;background:linear-gradient(145deg,#123d59,#087f8b);color:#66f4eb;box-shadow:0 0 0 6px #2bd5cf18,0 8px 22px #0005;cursor:pointer;transition:transform .18s ease,box-shadow .18s ease}
+.finance-voice-card .finance-voice-icon-button svg{width:100%;height:100%}
+.finance-voice-card .finance-voice-icon-button:active{transform:scale(.95)}
+.finance-voice-card .finance-voice-icon-button:focus-visible{outline:3px solid #e9c16e;outline-offset:5px}
+.finance-voice-card #finance-voice-status{max-width:38rem;color:#d6f4f3;font-size:13px}
+@media(prefers-reduced-motion:reduce){.finance-voice-card .finance-voice-icon-button{transition:none}}
 </style></head><body>
 <section id="finance-onboarding" aria-labelledby="finance-onboarding-title">
  <div class="welcome-brand"><span class="welcome-mark" aria-hidden="true">P</span><span>PrimordiasFinanc</span><span class="welcome-edition">FINANZAS PERSONALES</span></div>
@@ -508,10 +518,14 @@ button:focus-visible,#finance-nav button:focus-visible{outline-color:#e8bd69!imp
   </div>
  </section>
  <section id="finance-voice-card" class="finance-voice-card" aria-labelledby="finance-voice-title">
-  <span class="finance-eyebrow">REGISTRO SENCILLO</span>
-  <h2 id="finance-voice-title">Habla para registrar</h2>
-  <p>Di algo como «Gasté 250 en transporte» o «Recibí 500 de sueldo». PrimordiasFinanc mostrará primero lo que entendió para que lo revises antes de guardarlo.</p>
-  <button id="finance-voice-start" type="button">🎙️ Hablar para registrar</button>
+  <h2 id="finance-voice-title" class="finance-voice-sr-only">Registro por voz</h2>
+  <button id="finance-voice-start" class="finance-voice-icon-button" type="button" aria-label="Habla para registrar un movimiento" title="Habla para registrar">
+   <svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">
+    <path d="M24 5.5a7 7 0 0 0-7 7v11a7 7 0 0 0 14 0v-11a7 7 0 0 0-7-7Z" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M10.5 22.5v1a13.5 13.5 0 0 0 27 0v-1M24 37v6M17 43h14" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/>
+    <path d="M5 17v13M43 17v13" fill="none" stroke="#d9ad58" stroke-width="2.4" stroke-linecap="round"/>
+   </svg>
+  </button>
   <div id="finance-voice-status" role="status" aria-live="polite"></div>
   <div id="finance-voice-preview" hidden></div>
  </section>
