@@ -15,9 +15,9 @@ test('cada formulario financiero tiene manejador y cada llamada existe en el wor
 });
 test('la interfaz permite cero intereses y conciliación o ajuste con saldo cero',()=>{
  assert.match(ui,/const cents=\(v,currency,allowZero=false\)/);assert.match(ui,/C\.toMinorUnits\(v,code\)/);
- assert.match(ui,/cents\(f\('interestAmount'\)\|\|'0',true\)/);
- assert.match(ui,/cents\(f\('target'\),true\)/);
- assert.match(ui,/cents\(f\('reported'\),true\)/);
+ assert.match(ui,/cents\(f\('interestAmount'\)\|\|'0',currency,true\)/);
+ assert.match(ui,/cents\(f\('target'\),accountCurrency\(accountId\),true\)/);
+ assert.match(ui,/cents\(f\('reported'\),currency,true\)/);
 });
 test('la interfaz conserva los flujos de respaldo, recuperación y conciliación histórica',()=>{
  for(const action of ['reconcile','backup','restore','replace','exchange','reverse'])assert.ok(actions.includes(action),action);
@@ -50,7 +50,7 @@ test('el resumen visible usa indicadores calculados desde el libro financiero y 
  assert.match(ui,/Object\.entries\(v\.totals\)/);
  assert.match(ui,/finance-dashboard-month'\)\.addEventListener\('change',refresh\)/);
  assert.match(ui,/finance-account-card/);
- assert.match(ui,/card\?'Deuda '\+money\(card\.owed\)/,'Las tarjetas deben mostrar la deuda como importe adeudado positivo');
+ assert.match(ui,/card\?'Deuda '\+money\(card\.owed,a\.currency\)/,'Las tarjetas deben mostrar la deuda como importe adeudado positivo');
  assert.match(html,/Ingresos del periodo|finance-dashboard-kpis/);
 });
 
@@ -60,4 +60,15 @@ test('la entrada de migración se oculta cuando el espacio financiero ya está a
  assert.match(ui,/finance-onboarding'\)\.hidden=false/);
  assert.match(ui,/finance-onboarding'\)\.hidden=true/);
  assert.match(html,/placeholder="Categoría de gasto"/);
+});
+
+test('la configuración inicial ofrece monedas ISO y precisión según unidades menores',()=>{
+ assert.match(html,/finance-onboarding-currency/);
+ assert.match(html,/finance-onboarding-currency-search/);
+ assert.match(html,/finance-primary-currency-form/);
+ assert.match(html,/engines\/currency-catalog\.js/);
+ assert.match(ui,/C\.toMinorUnits\(v,code\)/);
+ assert.match(ui,/C\.format\(n,currency\|\|primaryCurrency\(\)\)/);
+ assert.match(ui,/MiSueldoStorageAdapter\.previewLegacyMigration\(legacy,\{currency:selectedCurrency/);
+ assert.match(ui,/savePrimaryCurrency\(selectedCurrency\)/);
 });
