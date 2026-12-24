@@ -183,9 +183,9 @@ function generateRecurring(state,month){const s=clone(state);if(!validMonth(mont
 function normalizeMatchText(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
 function dayDistance(a,b){return Math.abs((Date.parse(a+'T00:00:00Z')-Date.parse(b+'T00:00:00Z'))/86400000);}
 function matchBankStatement(state,statement){
- validateState(state);if(!statement||typeof statement!=='object'||!id(statement.accountId)||!date(statement.date)||!Array.isArray(statement.movements))fail('Extracto bancario inválido');
+ validateState(state);if(!statement||typeof statement!=='object'||!id(statement.accountId)||!date(statement.date)||!Array.isArray(statement.movements)||statement.movements.length===0)fail('El extracto debe contener al menos un movimiento válido');
  const account=state.accounts.find(a=>a.id===statement.accountId);if(!account||(account.kind!==undefined&&account.kind!=='bank'))fail('Selecciona una cuenta bancaria válida');
- const seenIds=new Set();statement.movements.forEach(m=>{if(!m||!id(m.id)||seenIds.has(m.id)||!date(m.date)||!Number.isSafeInteger(m.amount)||m.amount<=0||!['debit','credit'].includes(m.direction))fail('Movimiento del extracto inválido');if(m.currency!==undefined&&m.currency!==account.currency)fail('La moneda del extracto no coincide con la cuenta');seenIds.add(m.id);});
+ const seenIds=new Set();statement.movements.forEach(m=>{if(!m||!id(m.id)||seenIds.has(m.id)||!date(m.date)||m.date>statement.date||!Number.isSafeInteger(m.amount)||m.amount<=0||!['debit','credit'].includes(m.direction))fail('Movimiento del extracto inválido o posterior a la fecha de corte');if(m.currency!==undefined&&m.currency!==account.currency)fail('La moneda del extracto no coincide con la cuenta');seenIds.add(m.id);});
  const ledger=state.transactions.filter(t=>t.date<=statement.date&&(t.accountId===account.id||((t.type==='transfer'||t.type==='exchange')&&t.toAccountId===account.id))).map(t=>{let signed;if(t.accountId===account.id)signed=['income','debt_payment_reversal'].includes(t.type)?t.amount:-t.amount;else signed=t.type==='exchange'?t.toAmount:t.amount;return {transaction:t,signed};});
  const used=new Set(),statementKeys=new Set(),results=[];
  for(const movement of statement.movements){const signed=movement.direction==='credit'?movement.amount:-movement.amount;const key=[movement.date,signed,normalizeMatchText(movement.reference),normalizeMatchText(movement.description)].join('|');if(statementKeys.has(key)){results.push({statementId:movement.id,status:'duplicate',candidates:[],reason:'Movimiento repetido dentro del extracto'});continue;}statementKeys.add(key);
@@ -212,13 +212,15 @@ function recordBankStatementReconciliation(state,statement,decisions,auditId){
  const decisionMap=new Map();
  for(const d of decisions){if(!d||!id(d.statementId)||decisionMap.has(d.statementId)||!['confirm','ignore','pending'].includes(d.action))fail('Decisión de conciliación inválida');decisionMap.set(d.statementId,d);}
  if(decisionMap.size!==analysis.results.length||analysis.results.some(r=>!decisionMap.has(r.statementId)))fail('Debes indicar una decisión para cada movimiento del extracto');
- const confirmed=[];
+ const confirmed=[],confirmedTransactions=new Set();
  for(const row of analysis.results){
   const d=decisionMap.get(row.statementId);
   if(d.action==='confirm'){
    if(row.status==='duplicate'||row.status==='unmatched_bank')fail('No se puede confirmar un duplicado o movimiento sin correspondencia');
    const candidate=row.candidates.find(x=>x.id===d.transactionId);
    if(!candidate)fail('Selecciona una transacción candidata válida');
+   if(confirmedTransactions.has(candidate.id))fail('Una transacción no puede confirmarse para más de una fila del extracto');
+   confirmedTransactions.add(candidate.id);
    if(row.status==='exact'&&row.candidates[0].id!==candidate.id)fail('La coincidencia exacta ya no corresponde a la selección');
    confirmed.push({statementId:row.statementId,transactionId:candidate.id,status:row.status,amount:candidate.amount,date:candidate.date});
   }else if(d.action==='ignore'&&row.status==='exact')fail('Una coincidencia exacta requiere confirmación o dejarse pendiente');
