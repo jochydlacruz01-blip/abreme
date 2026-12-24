@@ -38,3 +38,16 @@ test('la interfaz de voz se registra antes de inicializar los manejadores financ
  assert.ok(voiceInit>=0,'la interfaz pública debe existir');
  assert.ok(firstFinanceBinding>voiceInit,'el puente de voz debe quedar listo antes de los manejadores posteriores');
 });
+
+test('la transcripción siempre queda visible aunque el intérprete no pueda crear un borrador',()=>{
+ assert.match(ui,/Texto reconocido:/);
+ assert.match(ui,/Escuché lo siguiente/);
+ assert.match(ui,/window\.MiSueldoVoiceCommand\|\|typeof window\.MiSueldoVoiceCommand\.parse/);
+ assert.match(ui,/return 'accepted'/);
+ assert.match(ui,/return 'failed'/);
+});
+test('Android solo consume la transcripción cuando la interfaz confirma que la procesó',()=>{
+ assert.match(native,/outcome===\x27accepted\x27\?\x27delivered\x27:\x27ui-processing-error\x27/);
+ assert.match(native,/value == "\\\\"delivered\\\\""/);
+ assert.match(native,/Recognizer returned resultCode=/);
+});
