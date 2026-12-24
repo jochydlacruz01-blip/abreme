@@ -16,5 +16,5 @@ test('Android informa del procesamiento de audio y solicita consentimiento antes
  assert.match(native,/puede procesar el audio fuera del teléfono/);
  assert.match(native,/setPositiveButton\("Continuar"\)/);
  assert.match(native,/RecognizerIntent\.ACTION_RECOGNIZE_SPEECH/);
- assert.match(native,/VOICE_REQUEST_CODE/);
+ assert.match(native,/VOICE_REQUEST_CODE/);\n assert.match(native,/window\\.PrimordiasFinancVoiceUI/);\n assert.match(ui,/window\\.PrimordiasFinancVoiceUI=window\\.MiSueldoVoiceUI/);
 });
