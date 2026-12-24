@@ -22,7 +22,7 @@ function toMinorUnits(value,code){
  return Number(minor);
 }
 function fromMinorUnits(value,code){if(!valid(code)||!Number.isSafeInteger(value))throw new Error('Importe o moneda inválidos');const scale=digits(code),factor=10**scale,whole=Math.floor(Math.abs(value)/factor),fraction=Math.abs(value)%factor;return (value<0?'-':'')+String(whole)+(scale?'.'+String(fraction).padStart(scale,'0'):'');}
-function format(value,code,locale='es'){if(!valid(code))throw new Error('Moneda ISO 4217 no admitida');if(!Number.isSafeInteger(value))throw new Error('Importe inválido');const scale=digits(code),amount=value/(10**scale);return new Intl.NumberFormat(locale,{style:'currency',currency:code,minimumFractionDigits:scale,maximumFractionDigits:scale}).format(amount);}
+function format(value,code,locale='es'){if(!valid(code))throw new Error('Moneda ISO 4217 no admitida');if(!Number.isSafeInteger(value))throw new Error('Importe inválido');const scale=digits(code),amount=value/(10**scale);try{return new Intl.NumberFormat(locale,{style:'currency',currency:code,minimumFractionDigits:scale,maximumFractionDigits:scale}).format(amount);}catch(_){return fromMinorUnits(value,code)+' '+code;}}
 const api={CODES:Object.freeze(CODES.slice()),valid,digits,name,list,search,toMinorUnits,fromMinorUnits,format};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.MiSueldoCurrencyCatalog=api;
