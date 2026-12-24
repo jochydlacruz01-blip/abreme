@@ -145,7 +145,7 @@ test('la navegación principal usa cinco secciones con nombres cotidianos',()=>{
  const groups=[...ui.matchAll(/\{id:'([^']+)',label:'([^']+)'\}/g)].map(m=>m[2]);
  assert.deepEqual(groups,['Inicio','Movimientos','Cuentas','Planes','Más']);
  assert.match(ui,/h==='cuentas'.*return 'accounts'/);
- assert.match(ui,/h==='deudas'.*return 'plans'/);
+ assert.match(ui,/h==='deudas'\|\|h\.startsWith\('metas de ahorro'\)\|\|h==='presupuestos'\)return 'plans'/);
  assert.match(ui,/h\.startsWith\('conciliación bancaria'\).*return 'more'/);
  assert.match(html,/<h2>Tarjetas de crédito<\/h2>/);
  assert.match(html,/id="finance-card-accounts"/);
@@ -202,7 +202,7 @@ test('el primer uso muestra solo la siguiente acción y oculta la navegación ha
  assert.match(ui,/if\(nav\)nav\.hidden=transactions\.length===0/);
  assert.match(ui,/if\(firstRunBefore&&action==='account'\)openFirstStep\('transaction'\)/);
  assert.match(ui,/firstRunBefore&&action==='transaction'/);
- assert.match(ui,/finance-pane-overview/);
+ assert.match(ui,/pane\.id='finance-pane-'\+g\.id/);
  assert.match(ui,/data-start-target/);
 });
 test('el formulario inicial de cuenta muestra solo los datos necesarios y reserva los campos de tarjeta',()=>{
