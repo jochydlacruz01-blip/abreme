@@ -161,15 +161,19 @@ function openFirstStep(target){
    const state=W.getState(localStorage),accounts=state.accounts.filter(a=>a.currency===draft.currency);
    const chosen=accounts.length===1?accounts[0].id:'';
    const opts=accounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+' · '+esc(a.currency)+'</option>').join('');
-   host.innerHTML='<h3>Revisa lo que entendí</h3><p>Frase: «'+esc(spoken)+'»</p>'+
+   const kindLabel=draft.type==='income'?'Ingreso detectado':'Gasto detectado';
+   const amountLabel=money(cents(draft.amount,draft.currency,true),draft.currency);
+   host.innerHTML='<div class="voice-draft-summary"><div><span class="voice-draft-kind">'+(draft.type==='income'?'↗':'↘')+' '+kindLabel+'</span><strong class="voice-draft-amount">'+esc(amountLabel)+'</strong><span class="voice-draft-currency">Moneda principal · '+esc(draft.currency)+'</span></div></div>'+
+    '<div class="voice-draft-transcript"><b>Lo que dijiste</b>«'+esc(spoken)+'»</div>'+
+    '<h3>Revisa y corrige los datos</h3><div class="voice-draft-fields">'+
     '<label>Tipo<select id="finance-voice-type"><option value="expense">Gasto</option><option value="income">Ingreso</option></select></label>'+
     '<label>Importe<input id="finance-voice-amount" inputmode="decimal" value="'+esc(draft.amount)+'"></label>'+
-    '<label>Moneda<input value="'+esc(draft.currency)+'" readonly aria-label="Moneda reconocida"></label>'+
+    '<label>Moneda<input value="'+esc(draft.currency)+'" readonly aria-label="Moneda principal"></label>'+
     '<label>Categoría<input id="finance-voice-category" value="'+esc(draft.category)+'" placeholder="Escribe o corrige la categoría"></label>'+
-    '<label>Nota<input id="finance-voice-note" value="'+esc(draft.description)+'"></label>'+
-    '<label>Cuenta<select id="finance-voice-account"><option value="">Selecciona una cuenta</option>'+opts+'</select></label>'+
-    '<p>Esto todavía no se ha guardado. Confirma únicamente si los datos son correctos.</p>'+
-    '<button id="finance-voice-confirm" type="button">Confirmar y guardar</button><button id="finance-voice-cancel" type="button">Cancelar</button>';
+    '<label>Nota<input id="finance-voice-note" value="'+esc(draft.description)+'" placeholder="Opcional"></label>'+
+    '<label>Cuenta<select id="finance-voice-account"><option value="">Selecciona una cuenta</option>'+opts+'</select></label></div>'+
+    '<p class="voice-draft-safety">Todavía no se ha guardado. Comprueba el importe, la categoría y la cuenta. El movimiento solo se registra cuando confirmes.</p>'+
+    '<div class="voice-draft-actions"><button id="finance-voice-confirm" type="button">Confirmar y guardar</button><button id="finance-voice-cancel" type="button">Cancelar</button></div>';
    host.hidden=false;
    $('finance-voice-type').value=draft.type;
    $('finance-voice-account').value=chosen;
