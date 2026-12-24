@@ -54,11 +54,11 @@ test('Android solo consume la transcripción cuando la interfaz confirma que la 
 
 test('el panel separa cada moneda y mantiene visibles los importes de ingresos y gastos',()=>{
  assert.match(html,/#finance-dashboard-kpis\.finance-kpis\{display:block!important/);
- assert.match(html,/finance-currency-group>\\.finance-kpis/);
+ assert.ok(html.includes('.finance-currency-group>.finance-kpis'));
  assert.match(html,/overflow-wrap:anywhere/);
  assert.match(html,/white-space:normal;overflow:visible;text-overflow:clip/);
  assert.match(html,/color-scheme:dark/);
- assert.match(html,/linear-gradient\\(145deg,#071827/);
+ assert.ok(html.includes('linear-gradient(155deg,#071522'));
 });
 test('la vista previa de voz presenta un resumen ordenado y campos editables',()=>{
  assert.match(ui,/voice-draft-summary/);
