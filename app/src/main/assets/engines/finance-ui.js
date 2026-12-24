@@ -134,6 +134,73 @@ function openFirstStep(target){
  const field=form.querySelector(config.field);if(field)setTimeout(()=>field.focus({preventScroll:true}),180);
 }
 
+// Registro por voz: prepara un borrador editable; solo el formulario financiero existente guarda.
+(function setupVoiceRegistration(){
+ const start=$('finance-voice-start'),host=$('finance-voice-preview'),voiceStatus=$('finance-voice-status');
+ if(!start||!host)return;
+ let draft=null;
+ const say=message=>{voiceStatus.textContent=message;};
+ const cancel=()=>{draft=null;host.hidden=true;host.innerHTML='';say('Registro cancelado. No se guardó ningún movimiento.');};
+ window.MiSueldoVoiceUI={
+  onError:message=>say(message),
+  onResult:spoken=>{
+   try{
+   if(!spoken){say('No se reconoció ninguna frase. Puedes intentarlo de nuevo.');return;}
+   const parsed=window.MiSueldoVoiceCommand.parse(spoken,{primaryCurrency:primaryCurrency()});
+   if(parsed.cancel){cancel();return;}
+   if(!parsed.ok){say(parsed.message||'No pude interpretar la frase con seguridad. Prueba indicando si fue un ingreso o gasto, el importe y la moneda.');return;}
+   draft=parsed.draft;
+   const state=W.getState(localStorage),accounts=state.accounts.filter(a=>a.currency===draft.currency);
+   const chosen=accounts.length===1?accounts[0].id:'';
+   const opts=accounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+' · '+esc(a.currency)+'</option>').join('');
+   host.innerHTML='<h3>Revisa lo que entendí</h3><p>Frase: «'+esc(spoken)+'»</p>'+
+    '<label>Tipo<select id="finance-voice-type"><option value="expense">Gasto</option><option value="income">Ingreso</option></select></label>'+
+    '<label>Importe<input id="finance-voice-amount" inputmode="decimal" value="'+esc(draft.amount)+'"></label>'+
+    '<label>Moneda<input value="'+esc(draft.currency)+'" readonly aria-label="Moneda reconocida"></label>'+
+    '<label>Categoría<input id="finance-voice-category" value="'+esc(draft.category)+'" placeholder="Escribe o corrige la categoría"></label>'+
+    '<label>Nota<input id="finance-voice-note" value="'+esc(draft.description)+'"></label>'+
+    '<label>Cuenta<select id="finance-voice-account"><option value="">Selecciona una cuenta</option>'+opts+'</select></label>'+
+    '<p>Esto todavía no se ha guardado. Confirma únicamente si los datos son correctos.</p>'+
+    '<button id="finance-voice-confirm" type="button">Confirmar y guardar</button><button id="finance-voice-cancel" type="button">Cancelar</button>';
+   host.hidden=false;
+   $('finance-voice-type').value=draft.type;
+   $('finance-voice-account').value=chosen;
+   if(!accounts.length)say('No tienes una cuenta en '+draft.currency+'. Crea una cuenta en esa moneda antes de registrar este movimiento.');
+   else if(accounts.length>1)say('Elige la cuenta correcta y revisa los datos antes de confirmar.');
+   else say('Revisa el borrador. No se guardará hasta que pulses «Confirmar y guardar».');
+   $('finance-voice-cancel').addEventListener('click',cancel);
+   $('finance-voice-confirm').addEventListener('click',()=>{
+    const type=$('finance-voice-type').value,amount=$('finance-voice-amount').value.trim(),category=$('finance-voice-category').value.trim(),note=$('finance-voice-note').value.trim(),accountId=$('finance-voice-account').value;
+    if(!accountId){say('Selecciona una cuenta compatible con '+draft.currency+'.');return;}
+    if(!category){say('Escribe o selecciona una categoría antes de confirmar.');return;}
+    const currentState=W.getState(localStorage);
+    const account=currentState.accounts.find(a=>a.id===accountId);
+    if(!account||account.currency!==draft.currency){say('La cuenta ya no existe o su moneda no coincide. No se guardó nada.');return;}
+    try{cents(amount,account.currency);}catch(err){say(err.message||'Revisa el importe antes de confirmar.');return;}
+    const form=document.querySelector('form[data-finance-action="transaction"]');
+    if(!form){say('No está disponible el formulario de movimientos.');return;}
+    form.elements.namedItem('type').value=type;
+    form.elements.namedItem('accountId').value=accountId;
+    form.elements.namedItem('category').value=category;
+    form.elements.namedItem('amount').value=amount;
+    const spokenDay=new Date();if(draft.date==='yesterday')spokenDay.setDate(spokenDay.getDate()-1);const movementDate=[spokenDay.getFullYear(),String(spokenDay.getMonth()+1).padStart(2,'0'),String(spokenDay.getDate()).padStart(2,'0')].join('-');form.elements.namedItem('date').value=movementDate;
+    form.elements.namedItem('note').value=note;
+    host.hidden=true;host.innerHTML='';draft=null;
+    say('Confirmación recibida. Guardando mediante el registro financiero habitual…');
+    form.requestSubmit();
+   });
+   }catch(error){say('No pude preparar el movimiento: '+(error&&error.message?error.message:'error inesperado')+'. No se guardó ningún gasto. Inténtalo otra vez o regístralo manualmente.');}
+  }
+ };
+ // Nombre público alineado con el puente Android; se conserva el alias técnico anterior.
+ window.PrimordiasFinancVoiceUI=window.MiSueldoVoiceUI;
+ start.addEventListener('click',()=>{
+  if(window.Android&&typeof Android.reconocerVoz==='function'){say('Antes de abrir el reconocimiento de Android, revisa el aviso de privacidad.');Android.reconocerVoz();}
+  else if(window.SpeechRecognition||window.webkitSpeechRecognition){say('El reconocimiento web no está habilitado en esta versión. Usa la aplicación Android.');}
+  else say('El reconocimiento de voz está disponible en la aplicación Android.');
+ });
+})();
+
 function refresh(){
  const panel=$('finance-panel'),enabled=active();$('legacy-panel').hidden=enabled;if(!enabled){panel.hidden=true;$('finance-onboarding').hidden=false;$('finance-activate').hidden=false;return;}
  panel.hidden=false;$('finance-onboarding').hidden=true;$('finance-activate').hidden=true;
@@ -247,72 +314,7 @@ $('finance-getting-started').addEventListener('click',e=>{const button=e.target.
 document.querySelector('.finance-quick-actions').addEventListener('click',e=>{const button=e.target.closest('[data-quick-action]');if(button)openQuickAction(button.dataset.quickAction);});
 
 
-// Registro por voz: prepara un borrador editable; solo el formulario financiero existente guarda.
-(function setupVoiceRegistration(){
- const start=$('finance-voice-start'),host=$('finance-voice-preview'),voiceStatus=$('finance-voice-status');
- if(!start||!host)return;
- let draft=null;
- const say=message=>{voiceStatus.textContent=message;};
- const cancel=()=>{draft=null;host.hidden=true;host.innerHTML='';say('Registro cancelado. No se guardó ningún movimiento.');};
- window.MiSueldoVoiceUI={
-  onError:message=>say(message),
-  onResult:spoken=>{
-   try{
-   if(!spoken){say('No se reconoció ninguna frase. Puedes intentarlo de nuevo.');return;}
-   const parsed=window.MiSueldoVoiceCommand.parse(spoken,{primaryCurrency:primaryCurrency()});
-   if(parsed.cancel){cancel();return;}
-   if(!parsed.ok){say(parsed.message||'No pude interpretar la frase con seguridad. Prueba indicando si fue un ingreso o gasto, el importe y la moneda.');return;}
-   draft=parsed.draft;
-   const state=W.getState(localStorage),accounts=state.accounts.filter(a=>a.currency===draft.currency);
-   const chosen=accounts.length===1?accounts[0].id:'';
-   const opts=accounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+' · '+esc(a.currency)+'</option>').join('');
-   host.innerHTML='<h3>Revisa lo que entendí</h3><p>Frase: «'+esc(spoken)+'»</p>'+
-    '<label>Tipo<select id="finance-voice-type"><option value="expense">Gasto</option><option value="income">Ingreso</option></select></label>'+
-    '<label>Importe<input id="finance-voice-amount" inputmode="decimal" value="'+esc(draft.amount)+'"></label>'+
-    '<label>Moneda<input value="'+esc(draft.currency)+'" readonly aria-label="Moneda reconocida"></label>'+
-    '<label>Categoría<input id="finance-voice-category" value="'+esc(draft.category)+'" placeholder="Escribe o corrige la categoría"></label>'+
-    '<label>Nota<input id="finance-voice-note" value="'+esc(draft.description)+'"></label>'+
-    '<label>Cuenta<select id="finance-voice-account"><option value="">Selecciona una cuenta</option>'+opts+'</select></label>'+
-    '<p>Esto todavía no se ha guardado. Confirma únicamente si los datos son correctos.</p>'+
-    '<button id="finance-voice-confirm" type="button">Confirmar y guardar</button><button id="finance-voice-cancel" type="button">Cancelar</button>';
-   host.hidden=false;
-   $('finance-voice-type').value=draft.type;
-   $('finance-voice-account').value=chosen;
-   if(!accounts.length)say('No tienes una cuenta en '+draft.currency+'. Crea una cuenta en esa moneda antes de registrar este movimiento.');
-   else if(accounts.length>1)say('Elige la cuenta correcta y revisa los datos antes de confirmar.');
-   else say('Revisa el borrador. No se guardará hasta que pulses «Confirmar y guardar».');
-   $('finance-voice-cancel').addEventListener('click',cancel);
-   $('finance-voice-confirm').addEventListener('click',()=>{
-    const type=$('finance-voice-type').value,amount=$('finance-voice-amount').value.trim(),category=$('finance-voice-category').value.trim(),note=$('finance-voice-note').value.trim(),accountId=$('finance-voice-account').value;
-    if(!accountId){say('Selecciona una cuenta compatible con '+draft.currency+'.');return;}
-    if(!category){say('Escribe o selecciona una categoría antes de confirmar.');return;}
-    const currentState=W.getState(localStorage);
-    const account=currentState.accounts.find(a=>a.id===accountId);
-    if(!account||account.currency!==draft.currency){say('La cuenta ya no existe o su moneda no coincide. No se guardó nada.');return;}
-    try{cents(amount,account.currency);}catch(err){say(err.message||'Revisa el importe antes de confirmar.');return;}
-    const form=document.querySelector('form[data-finance-action="transaction"]');
-    if(!form){say('No está disponible el formulario de movimientos.');return;}
-    form.elements.namedItem('type').value=type;
-    form.elements.namedItem('accountId').value=accountId;
-    form.elements.namedItem('category').value=category;
-    form.elements.namedItem('amount').value=amount;
-    const spokenDay=new Date();if(draft.date==='yesterday')spokenDay.setDate(spokenDay.getDate()-1);const movementDate=[spokenDay.getFullYear(),String(spokenDay.getMonth()+1).padStart(2,'0'),String(spokenDay.getDate()).padStart(2,'0')].join('-');form.elements.namedItem('date').value=movementDate;
-    form.elements.namedItem('note').value=note;
-    host.hidden=true;host.innerHTML='';draft=null;
-    say('Confirmación recibida. Guardando mediante el registro financiero habitual…');
-    form.requestSubmit();
-   });
-   }catch(error){say('No pude preparar el movimiento: '+(error&&error.message?error.message:'error inesperado')+'. No se guardó ningún gasto. Inténtalo otra vez o regístralo manualmente.');}
-  }
- };
- // Nombre público alineado con el puente Android; se conserva el alias técnico anterior.
- window.PrimordiasFinancVoiceUI=window.MiSueldoVoiceUI;
- start.addEventListener('click',()=>{
-  if(window.Android&&typeof Android.reconocerVoz==='function'){say('Antes de abrir el reconocimiento de Android, revisa el aviso de privacidad.');Android.reconocerVoz();}
-  else if(window.SpeechRecognition||window.webkitSpeechRecognition){say('El reconocimiento web no está habilitado en esta versión. Usa la aplicación Android.');}
-  else say('El reconocimiento de voz está disponible en la aplicación Android.');
- });
-})();
+
 
 setupAccountForm();
 setupFinanceNavigation();
