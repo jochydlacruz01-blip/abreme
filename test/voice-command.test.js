@@ -1,0 +1,22 @@
+const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const vm=require('node:vm');
+const source=fs.readFileSync(require('node:path').join(__dirname,'../app/src/main/assets/engines/voice-command.js'),'utf8');
+function parser(primaryCurrency='DOP'){const context={MiSueldoCurrencyCatalog:{valid:x=>/^[A-Z]{3}$/.test(x)}};vm.runInNewContext(source,context);return text=>context.MiSueldoVoiceCommand.parse(text,{primaryCurrency});}
+test('interpreta gastos cotidianos por voz sin guardar movimientos',()=>{
+ const parse=parser();
+ const result=parse('Registra 50 pesos de pasaje');
+ assert.equal(result.ok,true);assert.equal(result.draft.type,'expense');assert.equal(result.draft.amount,'50');assert.equal(result.draft.currency,'DOP');assert.equal(result.draft.category,'Transporte');assert.equal(result.draft.accountId,null);
+});
+test('reconoce ingresos, moneda explícita y categorías',()=>{
+ const result=parser()('Recibí 3,000 dólares de sueldo');
+ assert.equal(result.ok,true);assert.equal(result.draft.type,'income');assert.equal(result.draft.amount,'3000');assert.equal(result.draft.currency,'USD');assert.equal(result.draft.category,'Sueldo');
+});
+test('pide aclaración si faltan importe, tipo o moneda principal',()=>{
+ assert.equal(parser()('Gasté en comida').reason,'amount_missing');
+ assert.equal(parser()('50 pesos de pasaje').reason,'type_ambiguous');
+ assert.equal(parser(null)('Gasté 50 de pasaje').reason,'currency_missing');
+});
+test('no inventa categorías ni cuentas y reconoce cancelación',()=>{
+ const result=parser()('Gasté 125 pesos en algo');
+ assert.equal(result.ok,true);assert.equal(result.draft.category,'');assert.equal(result.draft.accountId,null);assert.deepEqual(Array.from(result.needs),['category','accountId']);
+ assert.equal(parser()('cancela el registro').cancel,true);
+});
