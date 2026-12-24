@@ -4,12 +4,15 @@
 const $=id=>document.getElementById(id),W=window.MiSueldoFinanceWorkspace,C=window.MiSueldoCurrencyCatalog,KEY='misueldo.finance.v1',PREF_KEY='misueldo.preferences.v1';
 if(!W||!C)throw new Error('No se pudo cargar el catálogo monetario internacional.');
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');},month=()=>today().slice(0,7),newId=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
-const cents=(v,allowZero=false)=>{const n=Number(String(v).replace(/,/g,''));if(!Number.isFinite(n)||n<0||(!allowZero&&n===0)||!/^\d+(?:\.\d{1,2})?$/.test(String(v).trim()))throw Error('Importe inválido; usa hasta dos decimales.');const x=Math.round(n*100);if(!Number.isSafeInteger(x)||x<0||(!allowZero&&x===0))throw Error('Importe fuera del límite seguro.');return x;};
+const cents=(v,currency,allowZero=false)=>{const code=currency||primaryCurrency();if(!C.valid(code))throw Error('Selecciona una moneda válida antes de introducir importes.');const x=C.toMinorUnits(v,code);if(!allowZero&&x===0)throw Error('El importe debe ser mayor que cero.');return x;};
 const percentBps=v=>{if(!/^(?:\d+)(?:\.\d{1,2})?$/.test(String(v).trim()))throw Error('Interés anual inválido.');const n=Number(v);if(!Number.isFinite(n)||n<0||n>1000)throw Error('El interés anual debe estar entre 0% y 1000%.');return Math.round(n*100);};
-const money=n=>(n<0?'-':'')+' '+(Math.abs(n)/100).toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2});
+const money=(n,currency)=>C.format(n,currency||primaryCurrency());
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const status=(msg,bad=false)=>{const el=$('finance-status');el.textContent=msg;el.className=bad?'mal':'ok';};
 const active=()=>localStorage.getItem(KEY)!==null;
+const accountCurrency=accountId=>{const row=W.getState(localStorage).accounts.find(a=>a.id===accountId);if(!row)throw Error('Cuenta inexistente.');return row.currency;};
+const debtCurrency=debtId=>{const row=W.getState(localStorage).debts.find(d=>d.id===debtId);if(!row)throw Error('Deuda inexistente.');return row.currency||primaryCurrency();};
+const goalCurrency=goalId=>{const row=W.getState(localStorage).goals.find(g=>g.id===goalId);if(!row)throw Error('Meta inexistente.');return row.currency||primaryCurrency();};
 const preferences=()=>{try{return JSON.parse(localStorage.getItem(PREF_KEY)||'{}');}catch(_){return {};}};
 const primaryCurrency=()=>{const p=preferences();if(C.valid(p.primaryCurrency))return p.primaryCurrency;try{const s=W.getState(localStorage);return s.accounts[0]?.currency||'';}catch(_){return '';}};
 function populateCurrencySelects(){
