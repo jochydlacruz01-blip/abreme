@@ -1,4 +1,4 @@
-const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');
+const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const vm=require('node:vm');
 const root=path.join(__dirname,'..','app','src','main','assets');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const ui=fs.readFileSync(path.join(root,'engines','finance-ui.js'),'utf8');
@@ -71,4 +71,9 @@ test('la configuración inicial ofrece monedas ISO y precisión según unidades 
  assert.match(ui,/C\.format\(n,currency\|\|primaryCurrency\(\)\)/);
  assert.match(ui,/MiSueldoStorageAdapter\.previewLegacyMigration\(legacy,\{currency:selectedCurrency/);
  assert.match(ui,/savePrimaryCurrency\(selectedCurrency\)/);
+});
+
+test('los motores y la interfaz cargan con sintaxis JavaScript válida',()=>{
+ assert.doesNotThrow(()=>new vm.Script(ui,{filename:'finance-ui.js'}));
+ assert.doesNotThrow(()=>new vm.Script(fs.readFileSync(path.join(root,'engines','currency-catalog.js'),'utf8'),{filename:'currency-catalog.js'}));
 });
