@@ -141,17 +141,12 @@ test('la interfaz heredada escapa categorías, fechas y días antes de insertarl
 });
 
 
-test('la navegación agrupa las funciones relacionadas en siete secciones sencillas',()=>{
- assert.match(ui,/\{id:'money',label:'Mi dinero'\}/);
- assert.match(ui,/\{id:'movements',label:'Movimientos'\}/);
- assert.match(ui,/\{id:'commitments',label:'Compromisos'\}/);
- assert.match(ui,/\{id:'plans',label:'Mis planes'\}/);
- assert.match(ui,/\{id:'control',label:'Control'\}/);
- assert.match(ui,/\{id:'settings',label:'Ajustes'\}/);
- assert.match(ui,/h\.startsWith\('tarjetas de crédito'\)\)return 'money'/);
- assert.match(ui,/h\.startsWith\('conciliación bancaria'\)\|\|h==='reportes'/);
- assert.match(ui,/h==='deudas'\)return 'commitments'/);
- assert.match(ui,/h\.startsWith\('metas de ahorro'\)\|\|h==='presupuestos'/);
+test('la navegación principal usa cinco secciones con nombres cotidianos',()=>{
+ const groups=[...ui.matchAll(/\{id:'([^']+)',label:'([^']+)'\}/g)].map(m=>m[2]);
+ assert.deepEqual(groups,['Inicio','Movimientos','Cuentas','Planes','Más']);
+ assert.match(ui,/h==='cuentas'.*return 'accounts'/);
+ assert.match(ui,/h==='deudas'.*return 'plans'/);
+ assert.match(ui,/h\.startsWith\('conciliación bancaria'\).*return 'more'/);
  assert.match(html,/<h2>Tarjetas de crédito<\/h2>/);
  assert.match(html,/id="finance-card-accounts"/);
  assert.match(ui,/\$\('finance-card-accounts'\)\.innerHTML=v\.accounts\.filter\(a=>a\.kind==='credit_card'\)/);
@@ -180,11 +175,11 @@ test('resumen financiero usa etiquetas compactas y tarjetas adaptadas a móvil',
  assert.match(ui,/<span>Gastos<\/span>/);
 });
 
-test('la navegación principal agrupa funciones para reducir la complejidad inicial',()=>{
- const groups=[...ui.matchAll(/\{id:'([^']+)',label:'([^']+)'\}/g)].map(m=>({id:m[1],label:m[2]}));
- assert.deepEqual(groups.map(x=>x.label),['Inicio','Mi dinero','Movimientos','Compromisos','Mis planes','Control','Ajustes']);
- assert.match(ui,/h\.startsWith\('tarjetas de crédito'\)\)return 'money'/);
- assert.match(ui,/h==='deudas'\)return 'commitments'/);
+test('la navegación simplificada conserva acceso a módulos avanzados',()=>{
+ const groups=[...ui.matchAll(/\{id:'([^']+)',label:'([^']+)'\}/g)].map(m=>m[2]);
+ assert.deepEqual(groups,['Inicio','Movimientos','Cuentas','Planes','Más']);
+ assert.match(ui,/h\.startsWith\('tarjetas de crédito'\)\)return 'accounts'/);
+ assert.match(ui,/h==='deudas'\)return 'plans'/);
  assert.match(ui,/h==='presupuestos'\)return 'plans'/);
  assert.match(ui,/h\.startsWith\('conciliación bancaria'\)\|\|h==='reportes'/);
 });
@@ -201,4 +196,33 @@ test('después de comenzar, la pantalla guía al usuario a crear una cuenta y lu
  assert.match(ui,/form\[data-finance-action="transaction"\]/);
  assert.match(ui,/renderGettingStarted\(s\)/);
  assert.match(ui,/finance-getting-started'\)\.addEventListener\('click'/);
+});
+
+test('el primer uso muestra solo la siguiente acción y oculta la navegación hasta registrar un movimiento',()=>{
+ assert.match(ui,/if\(nav\)nav\.hidden=transactions\.length===0/);
+ assert.match(ui,/if\(firstRunBefore&&action==='account'\)openFirstStep\('transaction'\)/);
+ assert.match(ui,/firstRunBefore&&action==='transaction'/);
+ assert.match(ui,/finance-pane-overview/);
+ assert.match(ui,/data-start-target/);
+});
+test('el formulario inicial de cuenta muestra solo los datos necesarios y reserva los campos de tarjeta',()=>{
+ assert.match(html,/class="finance-simple-form"/);
+ assert.match(html,/data-credit-card-fields hidden/);
+ assert.match(html,/¿Dónde está tu dinero\?/);
+ assert.match(ui,/function syncAccountKind\(\)/);
+ assert.match(ui,/field\.required=card/);
+ assert.match(ui,/fields\.hidden=!card/);
+ assert.match(html,/Guardar mi cuenta/);
+});
+test('el formulario de ingreso y gasto utiliza instrucciones claras y campos etiquetados',()=>{
+ assert.match(html,/¿Qué quieres registrar\?/);
+ assert.match(html,/Recibí dinero/);
+ assert.match(html,/Gasté dinero/);
+ assert.match(html,/¿En qué cuenta\?/);
+ assert.match(html,/¿Cuánto dinero\?/);
+ assert.match(html,/Guardar movimiento/);
+});
+test('la activación evita una confirmación extra cuando no existen datos anteriores',()=>{
+ assert.match(ui,/hasLegacyData=Number\(summary\.transactions\|\|0\)\+Number\(summary\.recurrences\|\|0\)\+Number\(summary\.preservedBudgets\|\|0\)>0/);
+ assert.match(ui,/if\(hasLegacyData&&!confirm/);
 });
