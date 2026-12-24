@@ -12,10 +12,10 @@ const date=s=>{if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return fal
 const validMonth=s=>{if(typeof s!=='string'||!/^\d{4}-\d{2}$/.test(s))return false;const [y,m]=s.split('-').map(Number);return y>=1&&m>=1&&m<=12;};
 const id=s=>typeof s==='string'&&s.length>0&&s.length<=80;
 const clone=s=>JSON.parse(JSON.stringify(s));
-function createState(){return {schema:SCHEMA,accounts:[],transactions:[],debts:[],goals:[],budgets:[],recurrences:[],audit:[]};}
+function createState(){return {schema:SCHEMA,settings:{primaryCurrency:null},accounts:[],transactions:[],debts:[],goals:[],budgets:[],recurrences:[],audit:[]};}
 function unique(list,key='id'){const seen=new Set();for(const x of list){if(!id(x[key])||seen.has(x[key]))fail('Identificador duplicado o inválido');seen.add(x[key]);}}
 function validateState(s){
- if(!s||s.schema!==SCHEMA)fail('Versión de datos no compatible');
+ if(!s||s.schema!==SCHEMA)fail('Versión de datos no compatible');if(s.settings!==undefined&&(!s.settings||typeof s.settings!=='object'||Array.isArray(s.settings)||s.settings.primaryCurrency!==undefined&&s.settings.primaryCurrency!==null&&(typeof s.settings.primaryCurrency!=='string'||!/^[A-Z]{3}$/.test(s.settings.primaryCurrency))))fail('Preferencias financieras inválidas');
  for(const k of ['accounts','transactions','debts','goals','budgets','recurrences','audit'])if(!Array.isArray(s[k]))fail('Colección inválida: '+k);
  for(const k of ['accounts','transactions','debts','goals','budgets','recurrences','audit'])unique(s[k]);
  const accounts=new Set(s.accounts.map(a=>a.id));
@@ -30,7 +30,7 @@ function validateState(s){
  s.audit.forEach(a=>{if(typeof a.action!=='string'||!a.action||!id(a.entityId)||!date(a.date))fail('Registro de auditoría inválido');if(a.amount!==undefined)money(a.amount);if(a.action==='debt.payment'){const debt=s.debts.find(d=>d.id===a.entityId);if(!debt||a.date<debt.createdAt)fail('El pago de deuda precede a su creación o referencia una deuda inexistente');}});
  return true;
 }
-function addAccount(state,a){const s=clone(state),row={id:a.id,name:a.name.trim(),currency:a.currency,openingBalance:money(a.openingBalance??0),createdAt:a.createdAt};if(a.kind!==undefined)row.kind=a.kind;if(a.kind==='credit_card'){row.creditLimit=money(a.creditLimit);row.statementClosingDay=a.statementClosingDay;row.paymentDueDay=a.paymentDueDay;}s.accounts.push(row);validateState(s);return s;}
+function setPrimaryCurrency(state,currency){if(typeof currency!=='string'||!/^[A-Z]{3}$/.test(currency))fail('Moneda principal inválida');const s=clone(state);s.settings=s.settings||{};s.settings.primaryCurrency=currency;validateState(s);return s;}\nfunction addAccount(state,a){const s=clone(state),row={id:a.id,name:a.name.trim(),currency:a.currency,openingBalance:money(a.openingBalance??0),createdAt:a.createdAt};if(a.kind!==undefined)row.kind=a.kind;if(a.kind==='credit_card'){row.creditLimit=money(a.creditLimit);row.statementClosingDay=a.statementClosingDay;row.paymentDueDay=a.paymentDueDay;}s.accounts.push(row);validateState(s);return s;}
 function postTransaction(state,t){
  const s=clone(state);const row={...t};if(!id(row.id)||s.transactions.some(x=>x.id===row.id))fail('Movimiento duplicado');row.amount=money(row.amount);if(!row.amount||!date(row.date))fail('Importe o fecha inválidos');
  if(!['income','expense','transfer','exchange','debt_payment','debt_payment_reversal'].includes(row.type))fail('Tipo inválido');
@@ -291,6 +291,6 @@ function creditCardStatement(s,accountId,closingMonth){
  const closingDay=Number(closingDate.slice(-2)),dueMonth=a.paymentDueDay>closingDay?closingMonth:addMonthsClamped(closingMonth+'-01',1).slice(0,7),paymentDueDate=dueDate(dueMonth,a.paymentDueDay);
  return {accountId,currency:a.currency,closingMonth,periodStart,closingDate,paymentDueDate,previousBalance,purchases,credits,payments,closingBalance};
 }
-const api={SCHEMA,createState,validateState,addAccount,creditCardStatus,creditCardStatement,renameAccount,postTransaction,postCurrencyExchange,adjustAccountBalance,recordReconciliation,reconcile,matchBankStatement,recordBankStatementReconciliation,bankStatementHistory,reverseTransaction,accountBalances,totalByCurrency,createDebt,debtSchedule,createGoal,updateDebtPrincipal,updateGoalTarget,setBudget,removeBudget,addRecurrence,removeRecurrence,addDebtPayment,payDebtFromAccount,reverseDebtPayment,contribute,contributeFromAccount,withdrawFromGoal,budgetStatus,generateRecurring,reconcile,monthlyReport,monthlyReportByCategory,exportBackup,importBackup};
+const api={SCHEMA,createState,validateState,setPrimaryCurrency,addAccount,creditCardStatus,creditCardStatement,renameAccount,postTransaction,postCurrencyExchange,adjustAccountBalance,recordReconciliation,reconcile,matchBankStatement,recordBankStatementReconciliation,bankStatementHistory,reverseTransaction,accountBalances,totalByCurrency,createDebt,debtSchedule,createGoal,updateDebtPrincipal,updateGoalTarget,setBudget,removeBudget,addRecurrence,removeRecurrence,addDebtPayment,payDebtFromAccount,reverseDebtPayment,contribute,contributeFromAccount,withdrawFromGoal,budgetStatus,generateRecurring,reconcile,monthlyReport,monthlyReportByCategory,exportBackup,importBackup};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;root.MiSueldoFinance=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
