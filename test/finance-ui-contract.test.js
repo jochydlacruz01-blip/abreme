@@ -141,12 +141,12 @@ test('la interfaz heredada escapa categorías, fechas y días antes de insertarl
 });
 
 
-test('la navegación principal usa cinco secciones con nombres cotidianos',()=>{
+test('la navegación principal separa los módulos financieros con nombres cotidianos',()=>{
  const groups=[...ui.matchAll(/\{id:'([^']+)',label:'([^']+)'\}/g)].map(m=>m[2]);
- assert.deepEqual(groups,['Inicio','Movimientos','Cuentas','Planes','Más']);
+ assert.deepEqual(groups,['Inicio','Movimientos','Cuentas','Presupuestos','Ahorro y deudas','Reportes','Ajustes']);
  assert.match(ui,/h==='cuentas'.*return 'accounts'/);
- assert.match(ui,/h==='deudas'\|\|h\.startsWith\('metas de ahorro'\)\|\|h==='presupuestos'\)return 'plans'/);
- assert.match(ui,/h\.startsWith\('conciliación bancaria'\).*return 'more'/);
+ assert.match(ui,/h==='presupuestos'\)return 'budgets'/);\n assert.match(ui,/h==='deudas'\|\|h\.startsWith\('metas de ahorro'\)\)return 'goals'/);
+ assert.match(ui,/h\.startsWith\('conciliación bancaria'\).*return 'reports'/);
  assert.match(html,/<h2>Tarjetas de crédito<\/h2>/);
  assert.match(html,/id="finance-card-accounts"/);
  assert.match(ui,/\$\('finance-card-accounts'\)\.innerHTML=v\.accounts\.filter\(a=>a\.kind==='credit_card'\)/);
@@ -181,7 +181,7 @@ test('la navegación simplificada conserva acceso a módulos avanzados',()=>{
  assert.match(ui,/h\.startsWith\('tarjetas de crédito'\)\)return 'accounts'/);
  assert.match(ui,/h==='deudas'\|\|h\.startsWith\('metas de ahorro'\)\|\|h==='presupuestos'\)return 'plans'/);
 
- assert.match(ui,/h\.startsWith\('conciliación bancaria'\)\|\|h==='reportes'/);
+ assert.match(ui,/h\.startsWith\('conciliación bancaria'\)\|\|h==='reportes'/);\n assert.match(ui,/h==='preferencias'\|\|h\.startsWith\('respaldo y recuperación'\)\)return 'settings'/);
 });
 
 test('después de comenzar, la pantalla guía al usuario a crear una cuenta y luego su primer movimiento',()=>{
