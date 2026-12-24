@@ -714,6 +714,20 @@ test('registro auditado de extracto exige confirmación y selección manual de c
   {statementId:'row-probable',action:'confirm',transactionId:'stmt-probable-tx'}
  ],'audit-statement-2'),/ya fue registrado/);
 });
+test('los periodos cerrados protegen cuentas, nombres y reglas recurrentes',()=>{
+ let s=base();
+ s=E.closeMonth(s,'2026-05','DOP','close-entity-period','2026-06-01');
+ assert.throws(()=>E.addAccount(s,{id:'late-account',name:'Cuenta tardía',currency:'DOP',openingBalance:0,createdAt:'2026-05-20',kind:'bank'}),/periodo está cerrado/);
+ assert.throws(()=>E.renameAccount(s,'bank','Banco renombrado','audit-rename-closed','2026-05-20'),/periodo está cerrado/);
+ const recurrence={id:'closed-recurring',name:'Aporte',type:'expense',accountId:'cash',category:'Ahorro',amount:1000,day:15,startDate:'2026-05-01'};
+ assert.throws(()=>E.addRecurrence(s,recurrence),/periodo está cerrado/);
+ let open=E.reopenMonth(s,'close-entity-period','Ajuste de planificación auditado','audit-reopen-entity','2026-06-02');
+ open=E.addRecurrence(open,{...recurrence,startDate:'2026-06-01'});
+ const closedAgain=E.closeMonth(open,'2026-06','DOP','close-entity-period-june','2026-07-01');
+ assert.throws(()=>E.removeRecurrence(closedAgain,'closed-recurring','audit-remove-closed-recurring','2026-06-20'),/periodo está cerrado/);
+ assert.throws(()=>E.renameAccount(closedAgain,'bank','Banco histórico','audit-rename-june','2026-06-20'),/periodo está cerrado/);
+});
+
 test('los registros de conciliación respetan los periodos cerrados',()=>{
  let s=base();
  s=E.postTransaction(s,{id:'closed-reconcile-income',type:'income',accountId:'bank',category:'Ingreso',amount:15000,date:'2026-05-10'});
