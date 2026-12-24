@@ -41,14 +41,16 @@ function setupFinanceNavigation(){
  const panel=$('finance-panel');
  if(panel.querySelector('#finance-nav'))return;
  const groups=[
-  {id:'overview',label:'Resumen'},
+  {id:'overview',label:'Inicio'},
   {id:'accounts',label:'Cuentas'},
-  {id:'movements',label:'Movimientos'},
-  {id:'debts',label:'Deudas'},
-  {id:'savings',label:'Ahorros'},
+  {id:'cards',label:'Tarjetas'},
+  {id:'movements',label:'Ingresos y gastos'},
+  {id:'debts',label:'Préstamos'},
+  {id:'savings',label:'Metas'},
   {id:'budgets',label:'Presupuestos'},
-  {id:'reports',label:'Informes'},
-  {id:'backup',label:'Respaldos'}
+  {id:'reconciliation',label:'Conciliación'},
+  {id:'reports',label:'Reportes'},
+  {id:'settings',label:'Configuración'}
  ];
  const nav=document.createElement('nav');nav.id='finance-nav';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Secciones financieras');
  const panes={};
@@ -59,13 +61,15 @@ function setupFinanceNavigation(){
  let current=null;
  const category=heading=>{
   const h=heading.trim().toLowerCase();
-  if(h==='cuentas'||h.startsWith('transferencias')||h.startsWith('ajuste y conciliación')||h.startsWith('conciliación bancaria')||h.startsWith('conversión explícita')||h.startsWith('revertir movimiento'))return 'accounts';
+  if(h==='cuentas'||h.startsWith('transferencias')||h.startsWith('ajuste y conciliación')||h.startsWith('conversión explícita')||h.startsWith('revertir movimiento'))return 'accounts';
+  if(h.startsWith('tarjetas de crédito'))return 'cards';
+  if(h.startsWith('conciliación bancaria'))return 'reconciliation';
   if(h.startsWith('historial')||h.startsWith('ingresos y gastos')||h.startsWith('movimientos recurrentes'))return 'movements';
   if(h==='deudas')return 'debts';
   if(h.startsWith('metas de ahorro'))return 'savings';
   if(h==='presupuestos')return 'budgets';
   if(h==='reportes'||h.startsWith('auditoría'))return 'reports';
-  if(h.startsWith('respaldo y recuperación'))return 'backup';
+  if(h==='preferencias'||h.startsWith('respaldo y recuperación'))return 'settings';
   return 'overview';
  };
  children.forEach(el=>{
@@ -97,7 +101,8 @@ function refresh(){
   $('finance-totals').innerHTML=Object.entries(v.totals).sort(([a],[b])=>a.localeCompare(b)).map(([currency,total])=>'<span class="finance-currency-chip">'+esc(currency)+' · '+money(total,currency)+'</span>').join('')||'<span class="finance-empty">Aún no hay saldos registrados.</span>';
   const query=$('finance-tx-search').value.trim().toLowerCase(),selectedMonth=$('finance-tx-month').value||month();
   $('finance-transactions').innerHTML=s.transactions.filter(t=>t.date.startsWith(selectedMonth)&&[t.category,t.note,t.type].join(' ').toLowerCase().includes(query)).sort((a,b)=>b.date.localeCompare(a.date)).map(t=>{const a=s.accounts.find(x=>x.id===t.accountId);return '<div class=\"i\">'+esc(t.date)+' · '+esc(t.type)+' · '+esc(t.category||t.type)+' · '+money(t.amount,a?.currency||primaryCurrency())+' '+esc(a?.currency||primaryCurrency())+' · '+esc(t.note||'')+'</div>';}).join('')||'Sin movimientos en este periodo.';
-  $('finance-accounts').innerHTML=v.accounts.map(a=>{const card=a.kind==='credit_card'?W.creditCardStatus(localStorage,a.id):null;let statement=null;if(card){try{statement=W.creditCardStatement(localStorage,a.id,statementMonth);}catch(e){statement={error:e.message};}}const kind={cash:'Efectivo',bank:'Cuenta bancaria',savings:'Ahorros',credit_card:'Tarjeta de crédito'}[a.kind]||a.kind;return '<article class="finance-account-card"><span>'+esc(kind)+' · '+esc(a.currency)+'</span><strong>'+esc(a.name)+'</strong><b>'+(card?'Deuda '+money(card.owed,a.currency):'Saldo '+money(v.balances[a.id],a.currency))+' '+esc(a.currency)+'</b>'+(card?'<small>Disponible '+money(card.available,a.currency)+' '+esc(a.currency)+' / Límite '+money(card.creditLimit,a.currency)+' '+esc(a.currency)+'</small><small>Utilización '+(card.utilizationBps/100).toFixed(2)+'%'+(statement.error?' · '+esc(statement.error):' · Vence '+esc(statement.paymentDueDate))+'</small>':'')+'</article>';}).join('')||'<div class="finance-empty">Todavía no has creado cuentas. Registra una cuenta para ver aquí tus saldos.</div>';
+  $('finance-accounts').innerHTML=v.accounts.filter(a=>a.kind!=='credit_card').map(a=>'<article class="finance-account-card"><span>'+esc(({cash:'Efectivo',bank:'Cuenta bancaria',savings:'Ahorros'}[a.kind]||a.kind))+' · '+esc(a.currency)+'</span><strong>'+esc(a.name)+'</strong><b>Saldo '+money(v.balances[a.id],a.currency)+' '+esc(a.currency)+'</b></article>').join('')||'<div class="finance-empty">Todavía no has creado cuentas de efectivo, banco o ahorro.</div>';
+  $('finance-card-accounts').innerHTML=v.accounts.filter(a=>a.kind==='credit_card').map(a=>{const card=W.creditCardStatus(localStorage,a.id);let statement=null;try{statement=W.creditCardStatement(localStorage,a.id,statementMonth);}catch(e){statement={error:e.message};}return '<article class="finance-account-card"><span>Tarjeta de crédito · '+esc(a.currency)+'</span><strong>'+esc(a.name)+'</strong><b>Deuda '+money(card.owed,a.currency)+' '+esc(a.currency)+'</b><small>Disponible '+money(card.available,a.currency)+' '+esc(a.currency)+' / Límite '+money(card.creditLimit,a.currency)+' '+esc(a.currency)+'</small><small>Utilización '+(card.utilizationBps/100).toFixed(2)+'%'+(statement.error?' · '+esc(statement.error):' · Vence '+esc(statement.paymentDueDate))+'</small></article>';}).join('')||'<div class="finance-empty">Todavía no has registrado tarjetas de crédito.</div>';
   document.querySelectorAll('[data-bank-account-options]').forEach(el=>{const old=el.value,accounts=v.accounts.filter(a=>a.kind==='bank');el.innerHTML=accounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+' ('+esc(a.currency)+')</option>').join('');if(accounts.some(a=>a.id===old))el.value=old;});
   document.querySelectorAll('[data-account-options]').forEach(el=>{const old=el.value;el.innerHTML=v.accounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+' ('+esc(a.currency)+')</option>').join('');if(v.accounts.some(a=>a.id===old))el.value=old;});
   document.querySelectorAll('[data-debt-options]').forEach(el=>{const old=el.value;el.innerHTML=s.debts.map(d=>'<option value=\"'+esc(d.id)+'\">'+esc(d.name)+' · Pendiente '+money(d.principal-d.paid,d.currency||primaryCurrency())+' '+esc(d.currency||primaryCurrency())+'</option>').join('');if(s.debts.some(d=>d.id===old))el.value=old;});
