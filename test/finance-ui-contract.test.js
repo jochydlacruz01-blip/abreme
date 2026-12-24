@@ -232,7 +232,7 @@ test('el dashboard incluye evolución mensual y distribución de gastos por mone
 
 test('la navegación separa movimientos de solo lectura, registro manual y reportes',()=>{
  const groups=[...ui.matchAll(/\{id:'([^']+)',label:'([^']+)'\}/g)].map(m=>m[2]);
- assert.deepEqual(groups,['Inicio','Movimientos','Registro manual','Reportes']);
+ assert.deepEqual(groups,['Inicio','Movimientos','Registro manual','Gestión','Reportes']);
  assert.match(ui,/h.startsWith\('historial de movimientos'\)\)return 'movements'/);
  assert.match(ui,/return 'manual'/);
  assert.match(ui,/\['report','month-close','month-reopen','backup','restore','replace','csv'\]/);
