@@ -729,11 +729,13 @@ test('registro de extracto no permite confirmar movimientos sin correspondencia 
 test('conciliación rechaza extractos vacíos, fechas posteriores y doble confirmación de una transacción',()=>{
  let s=base();
  assert.throws(()=>E.matchBankStatement(s,{accountId:'bank',date:'2026-05-05',movements:[]}),/al menos un movimiento/);
- s=E.postTransaction(s,{id:'single-match',type:'income',accountId:'bank',category:'Sueldo',amount:10000,date:'2026-05-04',note:'NOMINA'});
+ s=E.postTransaction(s,{id:'single-match-a',type:'income',accountId:'bank',category:'Sueldo',amount:10000,date:'2026-05-04',note:'NOMINA'});
+ s=E.postTransaction(s,{id:'single-match-b',type:'income',accountId:'bank',category:'Sueldo',amount:10000,date:'2026-05-04',note:'NOMINA'});
  const future={accountId:'bank',date:'2026-05-05',movements:[{id:'future-row',date:'2026-05-06',amount:10000,direction:'credit',description:'NOMINA'}]};
  assert.throws(()=>E.matchBankStatement(s,future),/posterior a la fecha de corte/);
- const statement={accountId:'bank',date:'2026-05-05',movements:[{id:'row-a',date:'2026-05-04',amount:10000,direction:'credit',description:'NOMINA'},{id:'row-b',date:'2026-05-04',amount:10000,direction:'credit',description:'NOMINA'}]};
+ const statement={accountId:'bank',date:'2026-05-05',movements:[{id:'row-a',date:'2026-05-04',amount:10000,direction:'credit',description:'NOMINA'},{id:'row-b',date:'2026-05-05',amount:10000,direction:'credit',description:'NOMINA'}]};
  const analysis=E.matchBankStatement(s,statement);
  assert.equal(analysis.results.length,2);
- assert.throws(()=>E.recordBankStatementReconciliation(s,statement,analysis.results.map(r=>({statementId:r.statementId,action:'confirm',transactionId:'single-match'})),'audit-double-confirm'),/más de una fila/);
+ assert.deepEqual(analysis.results.map(r=>r.status),['probable','probable']);
+ assert.throws(()=>E.recordBankStatementReconciliation(s,statement,analysis.results.map(r=>({statementId:r.statementId,action:'confirm',transactionId:'single-match-a'})),'audit-double-confirm'),/más de una fila/);
 });
