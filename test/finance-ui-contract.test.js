@@ -239,3 +239,11 @@ test('la pantalla de inicio ofrece accesos directos a las tareas cotidianas',()=
  assert.match(ui,/type\.value=target/);
  assert.match(ui,/finance-quick-actions'\)\.addEventListener\('click'/);
 });
+
+test('el dashboard incluye evolución mensual y distribución de gastos por moneda',()=>{
+ assert.match(html,/id="finance-dashboard-insights"/);
+ assert.match(ui,/function renderDashboardInsights\(state,selectedMonth\)/);
+ assert.match(ui,/Evolución de ingresos y gastos/);
+ assert.match(ui,/Gastos por categoría/);
+ assert.match(ui,/accountCurrencies\.get\(t\.accountId\)===currency/);
+});
