@@ -85,7 +85,7 @@ test('la conversión usa una tasa humana entre unidades principales y escala dec
  assert.match(html,/name="rate"[^>]*placeholder="Tasa: moneda destino por 1 unidad de origen/);
  assert.match(html,/La aplicación ajusta automáticamente los decimales ISO de ambas monedas/);
  assert.doesNotMatch(html,/name="numerator"|name="denominator"/);
- const start=ui.indexOf('const exchangeRateRatio='),end=ui.indexOf(';\\nconst percentBps',start)+1;
+ const start=ui.indexOf('const exchangeRateRatio='),end=ui.indexOf(';\nconst percentBps',start)+1;
  assert.ok(start>=0&&end>start,'Debe existir el conversor de tasa');
  const helper=ui.slice(start,end),context={C:{valid:code=>['JPY','USD'].includes(code),digits:code=>code==='JPY'?0:2}};
  vm.runInNewContext(helper+';globalThis.result=exchangeRateRatio("0.0067","JPY","USD")',context);
