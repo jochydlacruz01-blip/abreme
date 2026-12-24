@@ -77,6 +77,7 @@ function setupFinanceNavigation(){
   const h=heading.trim().toLowerCase();
   if(h.includes('reporte')||h.includes('auditoría')||h.includes('cierre mensual')||
      h.includes('respaldo y recuperación'))return 'reports';
+   if(h.includes('copias de seguridad'))return 'management';
   if(h.startsWith('historial de movimientos'))return 'movements';
   if(h.includes('cuentas')||h.includes('tarjetas')||h.includes('conciliación')||
      h.includes('deudas')||h.includes('metas de ahorro')||h.includes('presupuestos')||
