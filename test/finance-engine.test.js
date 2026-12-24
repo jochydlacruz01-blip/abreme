@@ -820,3 +820,38 @@ test('snapshot de cierre calcula saldos de cuenta a fin de mes y excluye movimie
  assert.equal(snapshot.accounts.find(a=>a.id==='cash').currentBalance,110000);
  assert.equal(E.accountBalances(s).cash,115000);
 });
+
+test('el cierre calcula deuda y ahorro al fin de mes, no con estado futuro',()=>{
+ let s=base();
+ s=E.createDebt(s,{id:'historical-debt',name:'Deuda histórica',currency:'DOP',principal:30000,createdAt:'2026-01-01'});
+ s=E.createGoal(s,{id:'historical-goal',name:'Meta histórica',currency:'DOP',target:20000,createdAt:'2026-01-01'});
+ s=E.payDebtFromAccount(s,'historical-debt','cash',5000,0,'future-debt-payment','2026-06-05');
+ s=E.contributeFromAccount(s,'historical-goal','cash',4000,'future-goal-contribution','2026-06-06');
+ const snapshot=E.prepareMonthlyClose(s,'2026-05','DOP');
+ assert.equal(snapshot.debts.find(d=>d.id==='historical-debt').paid,0);
+ assert.equal(snapshot.debts.find(d=>d.id==='historical-debt').remaining,30000);
+ assert.equal(snapshot.goals.find(g=>g.id==='historical-goal').saved,0);
+});
+test('el cierre advierte cuentas bancarias sin conciliar y extractos pendientes',()=>{
+ let s=base();
+ const untouched=E.prepareMonthlyClose(s,'2026-05','DOP');
+ assert.equal(untouched.reconciliationStatus.notChecked,1);
+ assert.equal(untouched.reconciliationStatus.accounts[0].status,'not_checked');
+ const statement={accountId:'bank',date:'2026-05-05',movements:[{id:'unmatched-pending',date:'2026-05-05',amount:1200,direction:'debit',description:'SIN REGISTRO',currency:'DOP'}]};
+ const reconciled=E.recordBankStatementReconciliation(s,statement,[{statementId:'unmatched-pending',action:'pending'}],'audit-close-pending').state;
+ const snapshot=E.prepareMonthlyClose(reconciled,'2026-05','DOP');
+ assert.equal(snapshot.reconciliationStatus.needsReview,1);
+ assert.equal(snapshot.reconciliationStatus.accounts[0].pending,1);
+ assert.equal(snapshot.reconciliationStatus.accounts[0].unmatchedBank,1);
+});
+test('no permite revertir movimientos ni pagos de deuda de un periodo cerrado',()=>{
+ let s=base();
+ s=E.postTransaction(s,{id:'closed-income-reversal',type:'income',accountId:'cash',category:'Sueldo',amount:10000,date:'2026-05-10'});
+ s=E.createDebt(s,{id:'closed-reversal-debt',name:'Deuda para reversión',currency:'DOP',principal:20000,createdAt:'2026-01-01'});
+ s=E.payDebtFromAccount(s,'closed-reversal-debt','cash',3000,0,'closed-debt-payment','2026-05-15');
+ const closed=E.closeMonth(s,'2026-05','DOP','close-reversal-month','2026-06-01');
+ assert.throws(()=>E.reverseTransaction(closed,'closed-income-reversal','closed-income-reversal-new','2026-06-02'),/periodo cerrado/);
+ assert.throws(()=>E.reverseDebtPayment(closed,'closed-debt-payment','closed-debt-reversal','2026-06-02'),/periodo cerrado/);
+ const reopened=E.reopenMonth(closed,'close-reversal-month','Revisión de cierre','audit-reopen-reversal','2026-06-03');
+ assert.doesNotThrow(()=>E.reverseTransaction(reopened,'closed-income-reversal','closed-income-reversal-new','2026-06-04'));
+});
