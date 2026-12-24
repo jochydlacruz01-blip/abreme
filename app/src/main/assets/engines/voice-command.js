@@ -42,7 +42,7 @@ function parse(text,options){
  let currency=null;
  for(const [code,aliases] of currencies){if(aliases.some(a=>s.includes(normalize(a)))){if(currency&&currency!==code)return {ok:false,reason:'currency_ambiguous'};currency=code;}}
  // También admite cualquier código ISO 4217 pronunciado o dictado en mayúsculas.
- for(const match of raw.matchAll(/\\b([A-Z]{3})\\b/g)){const code=match[1];if(C&&C.valid(code)){if(currency&&currency!==code)return {ok:false,reason:'currency_ambiguous'};currency=code;}}
+ for(const match of raw.matchAll(/\b([A-Z]{3})\b/g)){const code=match[1];if(C&&C.valid(code)){if(currency&&currency!==code)return {ok:false,reason:'currency_ambiguous'};currency=code;}}
  if(!currency)currency=options&&options.primaryCurrency&&C&&C.valid(options.primaryCurrency)?options.primaryCurrency:null;
  if(!currency)return {ok:false,reason:'currency_missing',message:'¿En qué moneda fue el movimiento?'};
  const description=raw.replace(amountMatch[0],' ').replace(/\b(registra|registrar|anota|anotar|gaste|gasto|recibi|recibí|dinero|pague|pagué|pago|compre|compré|compra|ingreso|cobre|cobro|me pagaron|hoy|ayer)\b/ig,' ').replace(/\s+/g,' ').trim();
