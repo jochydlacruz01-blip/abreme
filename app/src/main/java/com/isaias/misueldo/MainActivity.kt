@@ -5,6 +5,7 @@ import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.speech.RecognizerIntent
+import android.util.Log
 import android.net.Uri
 import android.os.Bundle
 import android.webkit.JavascriptInterface
@@ -15,6 +16,7 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import android.widget.Toast
 
 class MainActivity : Activity() {
     private var pendingFileChooser: ValueCallback<Array<Uri>>? = null
@@ -114,17 +116,25 @@ class MainActivity : Activity() {
     @Deprecated("Deprecated in Android API")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode == VOICE_REQUEST_CODE) {
-            val spoken = if (resultCode == RESULT_OK) data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull() else null
-            financeWebView?.post {
-                val message = if (resultCode == RESULT_OK && !spoken.isNullOrBlank()) {
-                    val payload = org.json.JSONObject.quote(spoken)
-                    "(function(){var ui=window.PrimordiasFinancVoiceUI;if(ui&&typeof ui.onResult==='function'){ui.onResult($payload);return;}var s=document.getElementById('finance-voice-status');if(s)s.textContent='Se recibió tu voz, pero el formulario de voz aún no está listo. Cierra y vuelve a abrir esta pantalla.';})()"
-                } else {
-                    val reason = if (resultCode == RESULT_OK) "No se reconocieron palabras. Inténtalo de nuevo." else "El reconocimiento se canceló. No se guardó ningún movimiento."
-                    val safeReason = org.json.JSONObject.quote(reason)
-                    "(function(){var ui=window.PrimordiasFinancVoiceUI;if(ui&&typeof ui.onError==='function'){ui.onError($safeReason);return;}var s=document.getElementById('finance-voice-status');if(s)s.textContent=$safeReason;})()"
+            val results = if (resultCode == RESULT_OK) data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS) else null
+            val spoken = results?.firstOrNull()?.trim()?.takeIf { it.isNotEmpty() }
+            Log.i("PrimordiasFinancVoice", "Recognizer returned resultCode=" + resultCode + ", hasData=" + (data != null) + ", resultCount=" + (results?.size ?: 0) + ", hasText=" + (spoken != null))
+            Toast.makeText(this, if (spoken != null) "Voz reconocida; preparando vista previa…" else "Android terminó el reconocimiento sin texto.", Toast.LENGTH_LONG).show()
+            val web = financeWebView
+            if (web == null) { Log.e("PrimordiasFinancVoice", "WebView unavailable when voice result returned"); return }
+            val message = if (spoken != null) {
+                val payload = org.json.JSONObject.quote(spoken)
+                "(function(){try{var ui=window.PrimordiasFinancVoiceUI;if(ui&&typeof ui.onResult==='function'){ui.onResult($payload);return 'delivered';}var s=document.getElementById('finance-voice-status');if(s)s.textContent='Android reconoció: '+$payload+'. La pantalla de registro todavía no está lista; vuelve a intentarlo.';return 'ui-not-ready';}catch(e){var s=document.getElementById('finance-voice-status');if(s)s.textContent='Error al mostrar la transcripción: '+String(e&&e.message||e);return 'ui-error';}})()"
+            } else {
+                val reason = if (resultCode == RESULT_OK) "Android no devolvió palabras reconocidas. Inténtalo de nuevo." else "Android canceló el reconocimiento (código " + resultCode + "). No se guardó ningún movimiento."
+                val safeReason = org.json.JSONObject.quote(reason)
+                "(function(){try{var ui=window.PrimordiasFinancVoiceUI;if(ui&&typeof ui.onError==='function'){ui.onError($safeReason);return 'delivered';}var s=document.getElementById('finance-voice-status');if(s)s.textContent=$safeReason;return 'ui-not-ready';}catch(e){return 'ui-error';}})()"
+            }
+            web.evaluateJavascript(message) { value ->
+                Log.i("PrimordiasFinancVoice", "WebView voice callback result=" + value)
+                if (value == null || value.contains("ui-not-ready") || value.contains("ui-error")) {
+                    runOnUiThread { Toast.makeText(this, "La voz llegó a Android, pero PrimordiasFinanc no pudo mostrar el borrador. Se registró el diagnóstico.", Toast.LENGTH_LONG).show() }
                 }
-                financeWebView?.evaluateJavascript(message, null)
             }
             return
         }
