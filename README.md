@@ -1,5 +1,7 @@
 # PrimordiasFinanc
-Controla tu dinero. Construye tu futuro.\n\nFinanzas personales sencillas para organizar ingresos, gastos, cuentas y metas. Funciona sin internet; los datos quedan en el teléfono.
+Controla tu dinero. Construye tu futuro.
+
+Finanzas personales sencillas para organizar ingresos, gastos, cuentas y metas. Funciona sin internet; los datos quedan en el teléfono.
 
 ## Funciones
 Ingresos y gastos por categoría, saldo que pasa de mes a mes, disponible por día, presupuestos con aviso, fijos mensuales, búsqueda, edición, CSV y respaldo/restauración.
