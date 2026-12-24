@@ -1,15 +1,25 @@
 # PrimordiasFinanc
-Controla tu dinero. Construye tu futuro.
 
-Finanzas personales sencillas para organizar ingresos, gastos, cuentas y metas. Funciona sin internet; los datos quedan en el teléfono.
+**Controla tu dinero. Construye tu futuro.**
 
-## Funciones
-Ingresos y gastos por categoría, saldo que pasa de mes a mes, disponible por día, presupuestos con aviso, fijos mensuales, búsqueda, edición, CSV y respaldo/restauración.
+Aplicación Android de finanzas personales para organizar ingresos, gastos, cuentas, presupuestos, deudas, metas y movimientos en distintas monedas.
 
-## Obtener el APK
-Sube todo a GitHub, abre **Actions → Android** y descarga `PrimordiasFinanc-apk`. También puedes abrir la carpeta en Android Studio.
+## Datos y privacidad
 
-**Importante:** guarda un respaldo antes de actualizar; cada APK de prueba de GitHub se firma con una clave distinta y obliga a desinstalar.
+El espacio financiero se guarda localmente en el dispositivo. El registro por voz solicita consentimiento antes de abrir el servicio de reconocimiento de Android; ese servicio puede procesar el audio fuera del teléfono según sus propias condiciones. La aplicación prepara un borrador y no registra ningún movimiento hasta que la persona lo revisa y confirma.
 
 ## Pruebas
-`node --test test/calc.test.js`
+
+Con Node.js 20:
+
+```bash
+node --test test/*.test.js
+```
+
+## Compilación de prueba
+
+El workflow **MiSueldo Android CI** ejecuta las pruebas JavaScript, genera un APK Debug y valida la compilación de un AAB Release sin firma.
+
+En GitHub, abre **Actions → MiSueldo Android CI** y descarga el artefacto **MiSueldo-debug-apk**.
+
+**Importante:** el APK Debug es únicamente para pruebas y no está listo para publicarse en Google Play. El AAB generado por CI no está firmado. Antes de actualizar una instalación de prueba, conserva un respaldo de tus datos financieros.
