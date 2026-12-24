@@ -762,5 +762,5 @@ test('la moneda principal se guarda en el estado y sobrevive al respaldo',()=>{
  assert.equal(initial.settings.primaryCurrency,null);
  const restored=E.importBackup(E.exportBackup(selected));
  assert.equal(restored.settings.primaryCurrency,'JPY');
- assert.throws(()=>E.setPrimaryCurrency(selected,'XXX'),/Moneda principal inválida/);
+ assert.throws(()=>E.setPrimaryCurrency(selected,'JP'),/Moneda principal inválida/);
 });
