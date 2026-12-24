@@ -42,7 +42,7 @@ function setupFinanceNavigation(){
  let current=null;
  const category=heading=>{
   const h=heading.trim().toLowerCase();
-  if(h==='cuentas'||h.startsWith('transferencias')||h.startsWith('ajuste y conciliación')||h.startsWith('conversión explícita')||h.startsWith('revertir movimiento'))return 'accounts';
+  if(h==='cuentas'||h.startsWith('transferencias')||h.startsWith('ajuste y conciliación')||h.startsWith('conciliación bancaria')||h.startsWith('conversión explícita')||h.startsWith('revertir movimiento'))return 'accounts';
   if(h.startsWith('historial')||h.startsWith('ingresos y gastos')||h.startsWith('movimientos recurrentes'))return 'movements';
   if(h==='deudas')return 'debts';
   if(h.startsWith('metas de ahorro'))return 'savings';
