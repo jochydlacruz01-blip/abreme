@@ -67,10 +67,10 @@ button:focus-visible{outline:3px solid #d6a94d;outline-offset:2px}
 .finance-dashboard-head p{margin:4px 0 12px;color:#64786f}
 .finance-period{min-width:145px;font-size:12px;font-weight:700;color:#526a60}
 .finance-period input,.finance-section-head input{display:block;min-width:145px;margin-top:4px}
-.finance-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:18px 0}
-.finance-kpi{min-width:0;padding:15px;border:1px solid #dce9e2;border-radius:14px;background:#fff}
-.finance-kpi span{display:block;color:#687c73;font-size:12px;font-weight:650}
-.finance-kpi strong{display:block;margin-top:5px;font-size:clamp(17px,2.8vw,25px);letter-spacing:-.5px;color:#123e31;overflow-wrap:anywhere}
+.finance-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:12px 0}
+.finance-kpi{min-width:0;padding:11px 12px;border:1px solid #dce9e2;border-radius:12px;background:#fff}
+.finance-kpi span{display:block;color:#687c73;font-size:11px;font-weight:700;line-height:1.2}
+.finance-kpi strong{display:block;margin-top:5px;font-size:clamp(15px,2.2vw,22px);line-height:1.15;letter-spacing:-.55px;color:#123e31;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .finance-kpi small{display:block;margin-top:3px;color:#83948c}
 .finance-dashboard-section{margin-top:18px;padding-top:15px;border-top:1px solid #e1ebe5}
 .finance-dashboard-section h3,.finance-section-head h3{margin:0;color:#214c3c;font-size:15px}
@@ -83,7 +83,7 @@ button:focus-visible{outline:3px solid #d6a94d;outline-offset:2px}
 .finance-account-card b{display:block;margin-top:6px;font-size:19px;color:#123e31}
 .finance-empty{padding:14px;border:1px dashed #cbdcd2;border-radius:12px;color:#73867c;background:#fbfdfb}
 .finance-dashboard .finance-section-head label{font-size:11px;font-weight:700;color:#63786d}
-@media(max-width:620px){.finance-kpis{grid-template-columns:1fr}.finance-dashboard-head{align-items:stretch}.finance-period,.finance-period input{width:100%}.finance-kpi{padding:12px}}
+@media(max-width:620px){.finance-dashboard{padding:14px!important;border-radius:16px!important}.finance-dashboard-head{align-items:stretch;gap:8px}.finance-dashboard-head p{margin:3px 0 8px;font-size:12px;line-height:1.35}.finance-period,.finance-period input{width:100%}.finance-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.finance-kpi{padding:10px}.finance-kpi:last-child{grid-column:1/-1}.finance-kpi strong{font-size:clamp(15px,4vw,19px)}}
 
 #finance-onboarding{margin:20px 0;padding:20px;border:1px solid #d7e5dc;border-radius:18px;background:linear-gradient(140deg,#f9fcfa,#eaf4ee);box-shadow:0 8px 24px #173f2b0b}
 #finance-onboarding h2{margin:5px 0 8px;border:0;padding:0;color:#123e31}
