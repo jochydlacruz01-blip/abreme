@@ -464,6 +464,13 @@ button:focus-visible,#finance-nav button:focus-visible{outline-color:#e8bd69!imp
 .finance-voice-card .finance-voice-icon-button:focus-visible{outline:3px solid #e9c16e;outline-offset:5px}
 .finance-voice-card #finance-voice-status{max-width:38rem;color:#d6f4f3;font-size:13px}
 @media(prefers-reduced-motion:reduce){.finance-voice-card .finance-voice-icon-button{transition:none}}
+
+#finance-status{background:linear-gradient(120deg,#071a2b,#102b42);color:#eefaff;border:1px solid #27506a;border-left:4px solid #35d5d0;box-shadow:0 10px 28px #06152230;transition:opacity .2s ease,transform .2s ease}
+#finance-status.ok{color:#d9fff1;border-left-color:#35d5a0}
+#finance-status.mal{color:#ffe4e4;border-left-color:#ff7373;background:linear-gradient(120deg,#321a25,#4a202b)}
+#finance-status.warn{color:#fff2cf;border-left-color:#e8bb58;background:linear-gradient(120deg,#302817,#49371d)}
+#finance-status:empty{display:none}
+@media(prefers-reduced-motion:reduce){#finance-status{transition:none}}
 </style></head><body>
 <section id="finance-onboarding" aria-labelledby="finance-onboarding-title">
  <div class="welcome-brand"><span class="welcome-mark" aria-hidden="true">P</span><span>PrimordiasFinanc</span><span class="welcome-edition">FINANZAS PERSONALES</span></div>
