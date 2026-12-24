@@ -144,6 +144,6 @@ test('workspace reemplaza solo con confirmación vigente y revierte si falla la 
  const rollback=activated(),rollbackBefore=rollback.storage.map.get(A.STORAGE_KEY);
  let first=true;
  const unstable={getItem:k=>rollback.storage.getItem(k),setItem:(k,v)=>{if(first){first=false;rollback.storage.setItem(k,v+'corrupto');}else rollback.storage.setItem(k,v);},removeItem:k=>rollback.storage.removeItem(k)};
- assert.throws(()=>W.replaceBackup(unstable,raw,rollbackBefore),/no se pudo verificar/);
+ assert.throws(()=>W.replaceBackup(unstable,raw,rollbackBefore),/no se pudo verificar/i);
  assert.equal(rollback.storage.map.get(A.STORAGE_KEY),rollbackBefore);
 });
