@@ -958,3 +958,38 @@ test('la utilización de crédito se calcula con redondeo entero exacto',()=>{
  s=E.addAccount(s,{id:'fractional-utilization-card',name:'Tarjeta',currency:'DOP',openingDebt:10000,createdAt:'2026-01-01',kind:'credit_card',creditLimit:30000,statementClosingDay:25,paymentDueDay:10});
  assert.equal(E.creditCardStatus(s,'fractional-utilization-card').utilizationBps,3333);
 });
+
+test('revertir aporte a una meta restaura saldo, ahorro y auditoría',()=>{
+ let s=base();
+ s=E.createGoal(s,{id:'goal-reversal-contribution',name:'Fondo',currency:'DOP',target:20000,createdAt:'2026-01-01'});
+ s=E.contributeFromAccount(s,'goal-reversal-contribution','cash',5000,'goal-contribution-tx','2026-05-10');
+ assert.equal(s.goals[0].saved,5000);
+ s=E.reverseTransaction(s,'goal-contribution-tx','goal-contribution-reversal','2026-05-11');
+ assert.equal(s.goals[0].saved,0);
+ assert.equal(E.accountBalances(s)['cash'],100000);
+ assert.equal(E.accountBalances(s)['goal-savings-goal-reversal-contribution'],0);
+ assert.ok(s.audit.some(a=>a.action==='goal.contribution.reversed'&&a.entityId==='goal-reversal-contribution'));
+ assert.equal(E.prepareMonthlyClose(s,'2026-05','DOP').goals[0].saved,0);
+});
+test('revertir retiro de una meta restaura el ahorro y se refleja en el cierre',()=>{
+ let s=base();
+ s=E.createGoal(s,{id:'goal-reversal-withdrawal',name:'Reserva',currency:'DOP',target:20000,createdAt:'2026-01-01'});
+ s=E.contributeFromAccount(s,'goal-reversal-withdrawal','cash',5000,'goal-contribution-for-withdrawal','2026-05-10');
+ s=E.withdrawFromGoal(s,'goal-reversal-withdrawal','bank',2000,'goal-withdrawal-tx','2026-05-20');
+ assert.equal(s.goals[0].saved,3000);
+ s=E.reverseTransaction(s,'goal-withdrawal-tx','goal-withdrawal-reversal','2026-05-21');
+ assert.equal(s.goals[0].saved,5000);
+ assert.equal(E.prepareMonthlyClose(s,'2026-05','DOP').goals[0].saved,5000);
+ s=E.reverseTransaction(s,'goal-contribution-for-withdrawal','goal-contribution-after-withdrawal-reversal','2026-05-22');
+ assert.equal(s.goals[0].saved,0);
+ assert.equal(E.prepareMonthlyClose(s,'2026-05','DOP').goals[0].saved,0);
+});
+test('la reversión de retiro no permite superar el objetivo actual de la meta',()=>{
+ let s=base();
+ s=E.createGoal(s,{id:'goal-reversal-target',name:'Reserva limitada',currency:'DOP',target:20000,createdAt:'2026-01-01'});
+ s=E.contributeFromAccount(s,'goal-reversal-target','cash',5000,'goal-target-contribution','2026-05-10');
+ s=E.withdrawFromGoal(s,'goal-reversal-target','bank',2000,'goal-target-withdrawal','2026-05-20');
+ s=E.updateGoalTarget(s,'goal-reversal-target',3500,'goal-target-reduced','2026-05-21');
+ assert.throws(()=>E.reverseTransaction(s,'goal-target-withdrawal','goal-target-withdrawal-reversal','2026-05-22'),/superaría el objetivo/);
+ assert.equal(s.goals[0].saved,3000);
+});
