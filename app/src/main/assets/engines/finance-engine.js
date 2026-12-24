@@ -76,7 +76,7 @@ function accountBalancesAsOf(s,asOf){if(!date(asOf))fail('Fecha de corte inváli
 function totalByCurrency(s){const b=accountBalances(s),r={};s.accounts.forEach(a=>r[a.currency]=safeAdd(r[a.currency]||0,b[a.id]));return r;}
 function createDebt(state,debt){
  const s=clone(state),row={id:debt.id,name:typeof debt.name==='string'?debt.name.trim():'',principal:money(debt.principal),paid:0,createdAt:debt.createdAt,currency:debt.currency||s.accounts[0]?.currency};if(debt.annualRateBps!==undefined||debt.installments!==undefined||debt.firstDueDate!==undefined){row.annualRateBps=debt.annualRateBps;row.installments=debt.installments;row.firstDueDate=debt.firstDueDate;}
- if(!row.principal||!/^[A-Z]{3}$/.test(row.currency||'')||s.debts.some(x=>x.id===row.id))fail('Deuda inválida o duplicada; selecciona su moneda');
+ if(!row.principal||!/^[A-Z]{3}$/.test(row.currency||'')||s.debts.some(x=>x.id===row.id))fail('Deuda inválida o duplicada; selecciona su moneda');if((s.monthlyClosures||[]).some(c=>c.status==='closed'&&c.month===String(row.createdAt||'').slice(0,7)&&c.currency===row.currency))fail('El periodo está cerrado; reabre el mes con auditoría antes de crear la deuda.');
  s.debts.push(row);s.audit.push({id:'audit-debt-'+row.id,action:'debt.created',entityId:row.id,date:row.createdAt,amount:row.principal});validateState(s);return s;
 }
 function addMonthsClamped(dateValue,offset){const [y,m,d]=dateValue.split('-').map(Number),index=y*12+(m-1)+offset,ny=Math.floor(index/12),nm=index%12+1,last=new Date(Date.UTC(ny,nm,0)).getUTCDate();return String(ny).padStart(4,'0')+'-'+String(nm).padStart(2,'0')+'-'+String(Math.min(d,last)).padStart(2,'0');}
@@ -84,7 +84,7 @@ function addDays(dateValue,offset){const d=new Date(dateValue+'T00:00:00Z');d.se
 function debtSchedule(debt){if(!debt||!Number.isSafeInteger(debt.principal)||debt.principal<=0||!Number.isSafeInteger(debt.paid)||debt.paid<0||debt.paid>debt.principal||!Number.isSafeInteger(debt.annualRateBps)||debt.annualRateBps<0||debt.annualRateBps>100000||!Number.isInteger(debt.installments)||debt.installments<1||debt.installments>600||!date(debt.firstDueDate))fail('Datos de calendario de deuda inválidos');let balance=debt.principal-debt.paid;const principalBase=Math.floor(debt.principal/debt.installments),rows=[];for(let i=0;i<debt.installments&&balance>0;i++){const principal=i===debt.installments-1?balance:Math.min(balance,principalBase),interest=Number((BigInt(balance)*BigInt(debt.annualRateBps)+60000n)/120000n),payment=safeAdd(principal,interest);balance-=principal;rows.push({number:i+1,dueDate:addMonthsClamped(debt.firstDueDate,i),principal,interest,payment,balanceAfter:balance});}return {debtId:debt.id||null,currency:debt.currency||null,annualRateBps:debt.annualRateBps,installments:rows.length,totalPrincipal:rows.reduce((n,r)=>safeAdd(n,r.principal),0),totalInterest:rows.reduce((n,r)=>safeAdd(n,r.interest),0),totalPayment:rows.reduce((n,r)=>safeAdd(n,r.payment),0),remainingBalance:balance,rows};}
 function createGoal(state,goal){
  const s=clone(state),row={id:goal.id,name:typeof goal.name==='string'?goal.name.trim():'',target:money(goal.target),saved:0,createdAt:goal.createdAt,currency:goal.currency||s.accounts[0]?.currency};
- if(!row.target||!/^[A-Z]{3}$/.test(row.currency||'')||s.goals.some(x=>x.id===row.id))fail('Meta inválida o duplicada; selecciona su moneda');
+ if(!row.target||!/^[A-Z]{3}$/.test(row.currency||'')||s.goals.some(x=>x.id===row.id))fail('Meta inválida o duplicada; selecciona su moneda');if((s.monthlyClosures||[]).some(c=>c.status==='closed'&&c.month===String(row.createdAt||'').slice(0,7)&&c.currency===row.currency))fail('El periodo está cerrado; reabre el mes con auditoría antes de crear la meta.');
  s.goals.push(row);s.audit.push({id:'audit-goal-'+row.id,action:'goal.created',entityId:row.id,date:row.createdAt,amount:row.target});validateState(s);return s;
 }
 function setBudget(state,budget,auditId,dateValue){
@@ -108,13 +108,13 @@ function renameAccount(state,accountId,name,auditId,dateValue){
 }
 function updateDebtPrincipal(state,debtId,principal,auditId,dateValue){
  const s=clone(state),debt=s.debts.find(d=>d.id===debtId);
- if(!debt)fail('Deuda inexistente');money(principal);
+ if(!debt)fail('Deuda inexistente');if((s.monthlyClosures||[]).some(c=>c.status==='closed'&&c.month===String(dateValue||'').slice(0,7)&&c.currency===(debt.currency||s.accounts[0]?.currency)))fail('El periodo está cerrado; reabre el mes con auditoría antes de cambiar el principal.');money(principal);
  if(!principal||principal<debt.paid||!id(auditId)||s.audit.some(a=>a.id===auditId)||!date(dateValue))fail('Principal inválido o inferior a lo ya pagado');
  const previousPrincipal=debt.principal;debt.principal=principal;s.audit.push({id:auditId,action:'debt.principal.updated',entityId:debtId,amount:principal,previousPrincipal,date:dateValue});validateState(s);return s;
 }
 function updateGoalTarget(state,goalId,target,auditId,dateValue){
  const s=clone(state),goal=s.goals.find(g=>g.id===goalId);
- if(!goal)fail('Meta inexistente');money(target);
+ if(!goal)fail('Meta inexistente');if((s.monthlyClosures||[]).some(c=>c.status==='closed'&&c.month===String(dateValue||'').slice(0,7)&&c.currency===(goal.currency||s.accounts[0]?.currency)))fail('El periodo está cerrado; reabre el mes con auditoría antes de cambiar el objetivo.');money(target);
  if(!target||target<goal.saved||!id(auditId)||s.audit.some(a=>a.id===auditId)||!date(dateValue))fail('Objetivo inválido o inferior a lo ahorrado');
  const previousTarget=goal.target;goal.target=target;s.audit.push({id:auditId,action:'goal.target.updated',entityId:goalId,amount:target,previousTarget,date:dateValue});validateState(s);return s;
 }
@@ -130,7 +130,7 @@ function removeRecurrence(state,recurrenceId,auditId,dateValue){
  if(!id(auditId)||s.audit.some(a=>a.id===auditId)||!date(dateValue))fail('Auditoría de regla recurrente inválida');
  s.recurrences.splice(index,1);s.audit.push({id:auditId,action:'recurrence.removed',entityId:recurrenceId,date:dateValue});validateState(s);return s;
 }
-function addDebtPayment(state,debtId,amount,txId,dateValue){const s=clone(state),d=s.debts.find(x=>x.id===debtId);if(!d)fail('Deuda inexistente');money(amount);if(!id(txId)||s.audit.some(a=>a.id==='audit-'+txId)||!date(dateValue)||!amount||safeAdd(d.paid,amount)>d.principal)fail('Pago inválido o supera saldo pendiente');d.paid+=amount;s.audit.push({id:'audit-'+txId,action:'debt.payment',entityId:debtId,amount,date:dateValue});validateState(s);return s;}
+function addDebtPayment(state,debtId,amount,txId,dateValue){const s=clone(state),d=s.debts.find(x=>x.id===debtId);if(!d)fail('Deuda inexistente');if((s.monthlyClosures||[]).some(c=>c.status==='closed'&&c.month===String(dateValue||'').slice(0,7)&&c.currency===(d.currency||s.accounts[0]?.currency)))fail('El periodo está cerrado; reabre el mes con auditoría antes de registrar el pago.');money(amount);if(!id(txId)||s.audit.some(a=>a.id==='audit-'+txId)||!date(dateValue)||!amount||safeAdd(d.paid,amount)>d.principal)fail('Pago inválido o supera saldo pendiente');d.paid+=amount;s.audit.push({id:'audit-'+txId,action:'debt.payment',entityId:debtId,amount,date:dateValue});validateState(s);return s;}
 function payDebtFromAccount(state,debtId,accountId,principalAmount,interestAmount,txId,dateValue){
  const current=state.debts.find(x=>x.id===debtId),payingAccount=state.accounts.find(a=>a.id===accountId);if(!current)fail('Deuda inexistente');if(!payingAccount||current.currency&&payingAccount.currency!==current.currency)fail('La cuenta de pago debe usar la misma moneda que la deuda');
  money(principalAmount);money(interestAmount);const amount=safeAdd(principalAmount,interestAmount);
@@ -163,7 +163,7 @@ function withdrawFromGoal(state,goalId,accountId,amount,txId,dateValue){
  next.audit.push({id:'audit-goal-withdrawal-'+txId,action:'goal.withdrawal.transferred',entityId:goalId,amount,date:dateValue});
  validateState(next);return next;
 }
-function contribute(state,goalId,amount,entryId,dateValue){const s=clone(state),g=s.goals.find(x=>x.id===goalId);if(!g)fail('Meta inexistente');money(amount);if(!id(entryId)||s.audit.some(a=>a.id==='audit-'+entryId)||!date(dateValue)||!amount||safeAdd(g.saved,amount)>g.target)fail('Aporte inválido o supera objetivo');g.saved+=amount;s.audit.push({id:'audit-'+entryId,action:'goal.contribution',entityId:goalId,amount,date:dateValue});validateState(s);return s;}
+function contribute(state,goalId,amount,entryId,dateValue){const s=clone(state),g=s.goals.find(x=>x.id===goalId);if(!g)fail('Meta inexistente');if((s.monthlyClosures||[]).some(c=>c.status==='closed'&&c.month===String(dateValue||'').slice(0,7)&&c.currency===(g.currency||s.accounts[0]?.currency)))fail('El periodo está cerrado; reabre el mes con auditoría antes de aportar a la meta.');money(amount);if(!id(entryId)||s.audit.some(a=>a.id==='audit-'+entryId)||!date(dateValue)||!amount||safeAdd(g.saved,amount)>g.target)fail('Aporte inválido o supera objetivo');g.saved+=amount;s.audit.push({id:'audit-'+entryId,action:'goal.contribution',entityId:goalId,amount,date:dateValue});validateState(s);return s;}
 function budgetSpent(s,month,category,currency){
  let spent=0;for(const t of s.transactions){if(t.date.slice(0,7)!==month||t.category!==category)continue;const account=s.accounts.find(a=>a.id===t.accountId);if(!account||account.currency!==currency)continue;if(t.type==='expense'&&!t.adjustment){const original=t.reversalOf&&s.transactions.find(x=>x.id===t.reversalOf);if(original&&original.type==='income')continue;spent=safeAdd(spent,t.reversalOf?-t.amount:t.amount);}else if(t.type==='income'&&t.reversalOf){const original=s.transactions.find(x=>x.id===t.reversalOf);if(original&&original.type==='expense')spent=safeAdd(spent,-t.amount);}else if(t.type==='debt_payment')spent=safeAdd(spent,t.interestAmount);else if(t.type==='debt_payment_reversal')spent=safeAdd(spent,-t.interestAmount);}return spent;
 }
