@@ -11,7 +11,8 @@ const digits=code=>ZERO.has(code)?0:THREE.has(code)?3:2;
 const supported=new Set(CODES);
 function valid(code){return typeof code==='string'&&supported.has(code.toUpperCase());}
 function name(code,locale='es'){if(!valid(code))throw new Error('Moneda ISO 4217 no admitida');try{return new Intl.DisplayNames([locale],{type:'currency'}).of(code.toUpperCase())||code.toUpperCase();}catch(_){return code.toUpperCase();}}
-function region(code,locale='es'){try{const value=new Intl.DisplayNames([locale],{type:'region'}).of(code.slice(0,2));return value&&value!==code.slice(0,2)?value:'';}catch(_){return '';}}\nfunction list(locale='es'){return CODES.map(code=>({code,name:name(code,locale),region:region(code,locale),digits:digits(code)})).sort((a,b)=>a.name.localeCompare(b.name,locale)||a.code.localeCompare(b.code));}
+function region(code,locale='es'){try{const value=new Intl.DisplayNames([locale],{type:'region'}).of(code.slice(0,2));return value&&value!==code.slice(0,2)?value:'';}catch(_){return '';}}
+function list(locale='es'){return CODES.map(code=>({code,name:name(code,locale),region:region(code,locale),digits:digits(code)})).sort((a,b)=>a.name.localeCompare(b.name,locale)||a.code.localeCompare(b.code));}
 function search(query,locale='es'){const q=String(query||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim();return list(locale).filter(x=>!q||x.code.toLowerCase().includes(q)||x.name.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().includes(q)||x.region.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().includes(q));}
 function toMinorUnits(value,code){
  if(!valid(code))throw new Error('Moneda ISO 4217 no admitida');
