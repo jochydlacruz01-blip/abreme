@@ -1,8 +1,8 @@
 /* UI del espacio financiero. El modo heredado permanece intacto hasta activación explícita. */
 (function(){
 'use strict';
-const $=id=>document.getElementById(id),W=window.MiSueldoFinanceWorkspace,KEY='misueldo.finance.v1';
-if(!W)return;
+const $=id=>document.getElementById(id),W=window.MiSueldoFinanceWorkspace,C=window.MiSueldoCurrencyCatalog,KEY='misueldo.finance.v1',PREF_KEY='misueldo.preferences.v1';
+if(!W||!C)throw new Error('No se pudo cargar el catálogo monetario internacional.');
 const today=()=>{const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');},month=()=>today().slice(0,7),newId=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
 const cents=(v,allowZero=false)=>{const n=Number(String(v).replace(/,/g,''));if(!Number.isFinite(n)||n<0||(!allowZero&&n===0)||!/^\d+(?:\.\d{1,2})?$/.test(String(v).trim()))throw Error('Importe inválido; usa hasta dos decimales.');const x=Math.round(n*100);if(!Number.isSafeInteger(x)||x<0||(!allowZero&&x===0))throw Error('Importe fuera del límite seguro.');return x;};
 const percentBps=v=>{if(!/^(?:\d+)(?:\.\d{1,2})?$/.test(String(v).trim()))throw Error('Interés anual inválido.');const n=Number(v);if(!Number.isFinite(n)||n<0||n>1000)throw Error('El interés anual debe estar entre 0% y 1000%.');return Math.round(n*100);};
@@ -10,7 +10,18 @@ const money=n=>(n<0?'-':'')+' '+(Math.abs(n)/100).toLocaleString('es-DO',{minimu
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const status=(msg,bad=false)=>{const el=$('finance-status');el.textContent=msg;el.className=bad?'mal':'ok';};
 const active=()=>localStorage.getItem(KEY)!==null;
+const preferences=()=>{try{return JSON.parse(localStorage.getItem(PREF_KEY)||'{}');}catch(_){return {};}};
+const primaryCurrency=()=>{const p=preferences();if(C.valid(p.primaryCurrency))return p.primaryCurrency;try{const s=W.getState(localStorage);return s.accounts[0]?.currency||'';}catch(_){return '';}};
+function populateCurrencySelects(){
+ const rows=C.list('es');
+ const onboarding=$('finance-onboarding-currency');
+ if(onboarding){const selected=primaryCurrency();onboarding.innerHTML='<option value="">Selecciona tu moneda principal</option>'+rows.map(x=>'<option value="'+x.code+'">'+esc(x.name)+' ('+x.code+')</option>').join('');if(selected)onboarding.value=selected;}
+ document.querySelectorAll('[data-currency-options]').forEach(el=>{const selected=el.value||primaryCurrency();el.innerHTML=rows.map(x=>'<option value="'+x.code+'">'+esc(x.name)+' ('+x.code+')</option>').join('');if(selected&&C.valid(selected))el.value=selected;});
+ const pref=$('finance-primary-currency');if(pref&&primaryCurrency())pref.value=primaryCurrency();
+}
+function savePrimaryCurrency(code){if(!C.valid(code))throw Error('Selecciona una moneda ISO 4217 válida.');const p=preferences();p.primaryCurrency=code;localStorage.setItem(PREF_KEY,JSON.stringify(p));}
 let pendingBankStatement=null;
+
 
 function setupCategorySuggestions(){
  const income=new Set(['income']),expense=new Set(['expense']);
@@ -136,10 +147,13 @@ function submit(form){
 $('finance-activate').addEventListener('click',()=>{
  try{if(!confirm('Se creará una copia versionada en una clave separada. La clave heredada "db" no se borra ni se modifica. ¿Activar el espacio financiero?'))return;
  const legacy=JSON.parse(localStorage.getItem('db')||'{"movs":[],"fijos":[],"pres":{}}');
- const preview=MiSueldoStorageAdapter.previewLegacyMigration(legacy,{currency:'DOP',migrationDate:today()});
- W.activate(localStorage,preview.envelope);status('Migración explícita completada: '+preview.summary.transactions+' movimientos. Los datos heredados permanecen intactos.');refresh();
+ const selectedCurrency=$('finance-onboarding-currency').value;if(!C.valid(selectedCurrency))throw Error('Selecciona primero tu moneda principal.');const preview=MiSueldoStorageAdapter.previewLegacyMigration(legacy,{currency:selectedCurrency,migrationDate:today()});
+ W.activate(localStorage,preview.envelope);savePrimaryCurrency(selectedCurrency);status('Migración explícita completada: '+preview.summary.transactions+' movimientos. Los datos heredados permanecen intactos.');refresh();
  }catch(e){status(e.message,true);}
 });
+$('finance-primary-currency-form').addEventListener('submit',e=>{e.preventDefault();try{const code=$('finance-primary-currency').value;savePrimaryCurrency(code);status('Moneda principal actualizada. No se convirtieron saldos ni se modificaron movimientos históricos.');}catch(err){status(err.message,true);}});
+$('finance-onboarding-currency-search').addEventListener('input',e=>{const select=$('finance-onboarding-currency'),current=select.value,rows=C.search(e.target.value,'es');select.innerHTML='<option value="">Selecciona tu moneda principal</option>'+rows.map(x=>'<option value="'+x.code+'">'+esc(x.name)+' ('+x.code+')</option>').join('');if(rows.some(x=>x.code===current))select.value=current;});
+populateCurrencySelects();
 document.addEventListener('submit',e=>{const form=e.target.closest('form[data-finance-action]');if(!form)return;e.preventDefault();try{submit(form);form.reset();refresh();}catch(err){status(err.message||'No se pudo completar la operación.',true);}});
 $('finance-backup-copy').addEventListener('click',()=>{const el=$('finance-backup-text');el.select();try{document.execCommand('copy');status('Respaldo copiado. Verifica y conserva una copia externa.');}catch(e){status('Selecciona el texto y cópialo manualmente.');}});
 $('finance-bank-import').addEventListener('submit',async e=>{e.preventDefault();try{const form=e.currentTarget,file=form.elements.namedItem('statementFile').files[0];if(!file)throw Error('Selecciona el extracto CSV.');const accountId=form.elements.namedItem('accountId').value;if(!accountId)throw Error('Selecciona la cuenta bancaria.');const textContent=await file.text();const movements=parseBankCsv(textContent,accountId);const statement={accountId,date:form.elements.namedItem('statementDate').value||today(),movements};const result=W.matchBankStatement(localStorage,statement);pendingBankStatement=statement;$('finance-bank-match-results').innerHTML='<div class="i"><b>'+esc(result.currency)+' · '+esc(result.accountId)+' · '+esc(result.statementDate)+'</b><p>Exactas: '+result.summary.exact+' · Probables: '+result.summary.probable+' · Duplicadas: '+result.summary.duplicates+' · Sin registrar: '+result.summary.unmatchedBank+' · En MiSueldo sin extracto: '+result.summary.unmatchedLedger+'</p></div>'+result.results.map(x=>'<div class="i">'+esc(x.statementId)+' · '+esc(x.status)+' · '+esc(x.reason)+(x.candidates.length?' · Posible: '+x.candidates.map(y=>esc(y.id)).join(', '):'')+'</div>').join('')+result.unmatchedLedger.map(x=>'<div class="i">En MiSueldo sin extracto · '+esc(x.transactionId)+' · '+esc(x.date)+' · '+money(x.amount)+'</div>').join('')+'<form id="finance-bank-confirm"><h3>Revisar y confirmar</h3>'+result.results.map(x=>'<label>'+esc(x.statementId)+' · '+esc(x.status)+' · '+esc(x.reason)+'</label><select data-bank-decision="'+esc(x.statementId)+'">'+(x.status==='exact'?'<option value="confirm:'+esc(x.candidates[0].id)+'">Confirmar coincidencia exacta: '+esc(x.candidates[0].id)+'</option><option value="pending">Dejar pendiente</option>':x.status==='probable'?'<option value="pending">Requiere selección manual</option>'+x.candidates.map(y=>'<option value="confirm:'+esc(y.id)+'">Confirmar con '+esc(y.id)+'</option>').join('')+'<option value="ignore">Omitir</option>':'<option value="pending">Dejar pendiente</option><option value="ignore">Omitir</option>')+'</select>').join('')+'<button type="submit">Confirmar y guardar conciliación</button></form>';renderBankHistory(accountId);status(result.requiresReview?'Conciliación analizada. Revisa y confirma las coincidencias probables y diferencias. No se modificaron movimientos ni saldos.':'Conciliación analizada: coincidencias exactas. No se modificaron movimientos ni saldos.');}catch(err){status(err.message||'No se pudo analizar el extracto.',true);}});
