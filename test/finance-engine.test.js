@@ -855,3 +855,12 @@ test('no permite revertir movimientos ni pagos de deuda de un periodo cerrado',(
  const reopened=E.reopenMonth(closed,'close-reversal-month','Revisión de cierre','audit-reopen-reversal','2026-06-03');
  assert.doesNotThrow(()=>E.reverseTransaction(reopened,'closed-income-reversal','closed-income-reversal-new','2026-06-04'));
 });
+
+test('el cierre protege ambos lados de una conversión sin bloquear otras monedas',()=>{
+ let s=base();
+ s=E.addAccount(s,{id:'usd-close',name:'Cuenta USD',currency:'USD',openingBalance:50000,createdAt:'2026-01-01'});
+ s=E.postCurrencyExchange(s,{id:'may-exchange-before-close',fromAccountId:'usd-close',toAccountId:'cash',fromAmount:10000,toAmount:10000,rateNumerator:'1',rateDenominator:'1',date:'2026-05-10'});
+ const closed=E.closeMonth(s,'2026-05','DOP','close-dop-only','2026-06-01');
+ assert.throws(()=>E.postCurrencyExchange(closed,{id:'new-usd-to-dop',fromAccountId:'usd-close',toAccountId:'cash',fromAmount:1000,toAmount:1000,rateNumerator:'1',rateDenominator:'1',date:'2026-05-20'}),/periodo está cerrado/);
+ assert.doesNotThrow(()=>E.postTransaction(closed,{id:'usd-income-open-period',type:'income',accountId:'usd-close',category:'Trabajo',amount:1000,date:'2026-05-20'}));
+});
