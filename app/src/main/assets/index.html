@@ -193,6 +193,146 @@ button{background:linear-gradient(135deg,#087f9b,#12577a)}
 .finance-voice-card #finance-voice-preview .voice-draft-actions #finance-voice-cancel{background:#eaf0f5;color:#38536a;border:1px solid #cbd9e4;box-shadow:none}
 #finance-voice-status{overflow-wrap:anywhere;line-height:1.45}
 @media(max-width:460px){.voice-draft-fields{grid-template-columns:minmax(0,1fr)}.voice-draft-fields label:first-child,.voice-draft-fields label:nth-child(4){grid-column:auto}.voice-draft-actions{flex-direction:column}.finance-voice-card #finance-voice-preview .voice-draft-actions button{flex-basis:auto;width:100%}}
+
+/* PrimordiasFinanc · sistema visual nocturno unificado */
+:root{
+ color-scheme:dark;
+ --ms-ink:#e8f2fb;--ms-muted:#9db1c5;--ms-green:#31c6c2;--ms-deep:#071827;
+ --ms-line:#254258;--ms-paper:#10263a;--ms-gold:#e4b968;
+ --ms-surface:#10263a;--ms-surface-2:#142f46;--ms-cyan:#42d6d0;
+}
+html{background:#071827}
+body{
+ max-width:1220px;min-height:100vh;margin:0 auto;padding:clamp(12px,2.5vw,28px);
+ color:#e8f2fb;background:
+ radial-gradient(ellipse at 8% 0%,#0e53634d 0,transparent 36%),
+ radial-gradient(ellipse at 96% 18%,#765a2b24 0,transparent 27%),
+ linear-gradient(145deg,#071827 0%,#0a1e30 55%,#0c2436 100%);
+ font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.55;
+}
+header{
+ position:relative;overflow:hidden;margin-bottom:20px;padding:clamp(22px,4vw,38px);
+ border:1px solid #287d86;border-radius:24px;
+ background:linear-gradient(118deg,#0b263d 0%,#10465a 62%,#087b7b 100%);
+ box-shadow:0 18px 48px #020b14a6;
+}
+header:after{content:"";position:absolute;right:-65px;top:-125px;width:280px;height:280px;border:1px solid #9be9e22e;border-radius:50%;box-shadow:0 0 0 26px #9be9e20b,0 0 0 54px #9be9e208;pointer-events:none}
+header #disp{color:#f4fbff;font-size:clamp(30px,5vw,46px);font-weight:850;letter-spacing:-1.6px}
+header #det{color:#b9e4e9}
+h1,h2,h3,h4{color:#eaf5fb;letter-spacing:-.35px}
+h2{margin:30px 0 12px;padding:0 0 9px;border:0;border-bottom:1px solid #25465a;color:#bce8e8;font-size:clamp(18px,2.2vw,22px);font-weight:780}
+h3{font-size:16px;color:#d7edf5}
+p,small{color:var(--ms-muted)}
+#finance-nav{
+ display:flex;gap:8px;overflow-x:auto;padding:10px 8px 13px;margin:14px 0 20px;
+ position:sticky;top:0;z-index:8;background:#091c2bed;border:1px solid #1e3c52;
+ border-radius:16px;backdrop-filter:blur(16px);scrollbar-width:thin;
+}
+#finance-nav button{
+ flex:0 0 auto;width:auto;min-height:42px;padding:9px 16px;
+ border:1px solid #31536a;border-radius:12px;background:#112b40;color:#bdd0df;
+ box-shadow:none;font-size:13px;font-weight:750;white-space:nowrap;
+}
+#finance-nav button[aria-selected="true"]{
+ border-color:#38c9c4;background:linear-gradient(135deg,#087c86,#145d79);
+ color:#fff;box-shadow:0 5px 18px #00aeb52c;
+}
+#finance-panel{margin-top:18px}
+.finance-pane,#finance-panel>.i:first-child,.finance-dashboard{
+ color:#e8f2fb!important;background:linear-gradient(155deg,#10283d,#0c2033)!important;
+ border:1px solid #29485d!important;border-radius:20px!important;
+ box-shadow:0 14px 36px #020b1470!important;
+}
+.finance-pane{padding:clamp(14px,2.5vw,26px)}
+.finance-pane>h2{color:#a9e5e5;border-color:#29485d}
+#finance-panel form,.finance-voice-card,#finance-onboarding{
+ color:#e8f2fb;background:linear-gradient(155deg,#132e44,#10263a);
+ border:1px solid #2b4b61;border-radius:17px;padding:clamp(13px,2vw,19px);
+ box-shadow:0 8px 24px #020b144d;
+}
+#finance-onboarding{max-width:900px;margin:22px auto;overflow:hidden;padding:0}
+#finance-onboarding .welcome-brand{color:#e9f6fb;background:#10283d;border-color:#29485d}
+#finance-onboarding .welcome-hero{background:radial-gradient(circle at 90% 5%,#28bfc033 0,transparent 30%),linear-gradient(125deg,#0b2136,#10465a 75%,#087b7b)}
+#finance-onboarding .welcome-hero h1{color:#f5fbff}
+#finance-onboarding .welcome-hero>p{color:#c3dce8}
+#finance-onboarding .welcome-features article{background:#ffffff0b;border-color:#ffffff24}
+#finance-onboarding .welcome-features b{color:#edf8fb}
+#finance-onboarding .welcome-features small{color:#b2cbd8}
+#finance-onboarding .welcome-step b{color:#e5f2f8}
+#finance-onboarding .welcome-step small{color:#9eb4c5}
+#finance-onboarding .welcome-step>span{background:#123d50;color:#61ded8}
+#finance-onboarding .welcome-setup label{color:#c7dce8}
+#finance-onboarding .welcome-privacy{background:#302b20;border-color:#e4b968;color:#d8c9a8}
+#finance-onboarding .welcome-migration{color:#9eb4c5}
+.finance-getting-started{
+ background:linear-gradient(125deg,#102f45,#123b4c)!important;border:1px solid #2e8990!important;
+ border-radius:20px!important;box-shadow:0 12px 32px #020b145c!important;
+}
+.finance-getting-started h2{color:#c4f0ed!important;border:0!important}
+.finance-getting-started p,.finance-getting-started-actions small{color:#b2c8d5}
+.finance-quick-actions button{background:#17374d;color:#c8e9ed;border-color:#315b70}
+.finance-quick-actions button:hover{background:#1c4b60;border-color:#48bfc0}
+input,select,textarea,#finance-panel input,#finance-panel select,#finance-panel textarea{
+ width:100%;min-height:44px;box-sizing:border-box;padding:11px 13px;margin:5px 0;
+ border:1px solid #36566c;border-radius:11px;background:#0a1d2e;color:#e8f2fb;
+ color-scheme:dark;font:inherit;
+}
+input::placeholder,textarea::placeholder{color:#7892a6;opacity:1}
+input:focus,select:focus,textarea:focus{
+ outline:0;border-color:#42d6d0;box-shadow:0 0 0 3px #42d6d022;
+}
+select option{background:#10263a;color:#e8f2fb}
+button{
+ min-height:44px;padding:11px 16px;border:1px solid #36bdbb;border-radius:11px;
+ background:linear-gradient(135deg,#0c8e94,#12617e);color:#fff;
+ font:inherit;font-weight:780;letter-spacing:.05px;
+ box-shadow:0 5px 14px #02121e66;cursor:pointer;
+}
+button:hover{filter:brightness(1.12);transform:translateY(-1px)}
+button:focus-visible{outline:3px solid #e4b968;outline-offset:3px}
+#finance-activate{background:linear-gradient(120deg,#bd9144,#876329);border-color:#e4b968;color:#fff}
+.i,.finance-kpi,.finance-account-card,.finance-empty,.finance-currency-chip{
+ background:linear-gradient(145deg,#15334a,#10283c)!important;color:#e4f0f7!important;
+ border:1px solid #2b4b61!important;border-radius:13px!important;
+ box-shadow:0 5px 16px #020b143d!important;
+}
+.i{padding:13px;margin:8px 0;align-items:center;flex-wrap:wrap}
+.i b,.finance-account-card strong{color:#bcecea}
+.finance-kpi{padding:14px}
+.finance-kpi span,.finance-kpi small,.finance-account-card span,.finance-account-card small{color:#9db4c5}
+.finance-kpi strong,.finance-account-card b{color:#f2fbff}
+.finance-currency-label{color:#a9c5d5!important}
+.finance-dashboard-head h2{color:#eaf7fb!important}
+.finance-dashboard-head p{color:#a7bdcc}
+.finance-dashboard-section{border-color:#29485d}
+.finance-dashboard-section h3,.finance-section-head h3{color:#c7ebed}
+.finance-pane>p,.finance-pane label{color:#b8cbd8}
+.finance-voice-card #finance-voice-preview{
+ background:linear-gradient(155deg,#0d2235,#132f45)!important;border-color:#31546a!important;
+}
+.voice-draft-summary{background:linear-gradient(125deg,#0b263d,#12657b)!important;border:1px solid #398d9a}
+.voice-draft-kind{color:#c8f1ef}
+.voice-draft-transcript{color:#bed0dc}
+.voice-draft-safety{background:#302b20;color:#e4d2a9;border-left-color:#e4b968}
+.voice-draft-fields label{color:#c8dce8}
+.voice-draft-actions button+button,.finance-voice-card #finance-voice-preview button+button{
+ background:linear-gradient(135deg,#42566a,#34485c);border-color:#5a7083;color:#edf5fa;
+}
+#finance-status{position:sticky;bottom:10px;z-index:10;margin-top:18px;padding:12px 16px;border:1px solid #2e7880;border-radius:13px;background:#0b2a3e;color:#e6f6f7;box-shadow:0 10px 28px #020b1480}
+.ok{color:#65d6a9!important}.mal{color:#ff9c9c!important}
+progress{accent-color:#42d6d0}
+a{color:#69d8d4}
+@media(max-width:600px){
+ body{padding:10px}
+ header{border-radius:18px;padding:22px 18px}
+ #finance-nav{border-radius:13px;gap:6px}
+ #finance-nav button{padding:9px 12px}
+ #finance-panel form{padding:12px}
+ .finance-pane{padding:12px}
+ .finance-dashboard{padding:14px!important}
+}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
 </style></head><body>
 <section id="finance-onboarding" aria-labelledby="finance-onboarding-title">
  <div class="welcome-brand"><span class="welcome-mark" aria-hidden="true">P</span><span>PrimordiasFinanc</span><span class="welcome-edition">FINANZAS PERSONALES</span></div>
