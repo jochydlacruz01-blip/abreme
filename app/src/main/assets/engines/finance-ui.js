@@ -61,8 +61,8 @@ function setupFinanceNavigation(){
  const groups=[
   {id:'overview',label:'Inicio'},
   {id:'movements',label:'Movimientos'},
-  {id:'manual',label:'Registro manual'},
-  {id:'management',label:'Gestión'},
+  {id:'manual',label:'Registrar'},
+  {id:'management',label:'Organizar'},
   {id:'reports',label:'Reportes'}
  ];
  const nav=document.createElement('nav');nav.id='finance-nav';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Secciones financieras');
