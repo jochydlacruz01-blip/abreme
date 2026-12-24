@@ -38,3 +38,14 @@ test('no cambia la moneda principal por códigos ISO pronunciados',()=>{
  const result=parser('EUR')('Gasté 250 jpy en transporte');
  assert.equal(result.ok,true);assert.equal(result.draft.currency,'EUR');assert.equal(result.draft.amount,'250');
 });
+
+test('interpreta un depósito hablado a la cuenta de ahorro como transferencia interna',()=>{
+ const result=parser('DOP')('Hice un depósito de 500 a mi cuenta de ahorro');
+ assert.equal(result.ok,true);assert.equal(result.draft.type,'transfer');assert.equal(result.draft.amount,'500');
+ assert.equal(result.draft.currency,'DOP');assert.equal(result.draft.transferTarget,'savings');
+});
+test('reconoce transferencias por voz sin convertirlas en ingresos ni gastos',()=>{
+ const result=parser('USD')('Transferí 125 dólares a mi cuenta de ahorro');
+ assert.equal(result.ok,true);assert.equal(result.draft.type,'transfer');assert.equal(result.draft.amount,'125');
+ assert.equal(result.draft.currency,'USD');assert.equal(result.draft.transferTarget,'savings');
+});
