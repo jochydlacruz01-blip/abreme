@@ -327,9 +327,9 @@ test('las copias de seguridad se explican con tres acciones claras y conservan r
  assert.match(ui,/W\.restore\(localStorage,raw\)/);
  assert.match(ui,/W\.replaceBackup\(localStorage,raw,localStorage\.getItem\(KEY\)\)/);
  assert.match(ui,/backupFile\.addEventListener\('change'/);
- assert.match(k,/fun guardarRespaldo\(contenido: String, nombre: String\)/);
- assert.match(k,/Intent\.ACTION_CREATE_DOCUMENT/);
- assert.match(k,/contentResolver\.openOutputStream\(uri, "w"\)/);
+ assert.match(mainActivity,/fun guardarRespaldo\(contenido: String, nombre: String\)/);
+ assert.match(mainActivity,/Intent\.ACTION_CREATE_DOCUMENT/);
+ assert.match(mainActivity,/contentResolver\.openOutputStream\(uri, "w"\)/);
 });
 
 test('las copias de seguridad se encuentran en Gestión y no se mezclan con los informes',()=>{assert.match(ui,/h\.includes\('copias de seguridad'\)\)return 'management'/);assert.match(ui,/if\(\['backup','restore','replace'\]\.includes\(action\)\)\{\s*panes\.management\.appendChild\(el\)/);});
