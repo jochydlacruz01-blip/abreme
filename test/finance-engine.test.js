@@ -952,3 +952,9 @@ test('presupuestos y snapshots mantienen límites independientes por moneda',()=
  assert.equal(dop.budgets.length,1);assert.equal(dop.budgets[0].spent,2000);assert.equal(dop.budgets[0].limit,10000);
  assert.equal(usd.budgets.length,1);assert.equal(usd.budgets[0].spent,3000);assert.equal(usd.budgets[0].limit,20000);
 });
+
+test('la utilización de crédito se calcula con redondeo entero exacto',()=>{
+ let s=E.createState();
+ s=E.addAccount(s,{id:'fractional-utilization-card',name:'Tarjeta',currency:'DOP',openingDebt:10000,createdAt:'2026-01-01',kind:'credit_card',creditLimit:30000,statementClosingDay:25,paymentDueDay:10});
+ assert.equal(E.creditCardStatus(s,'fractional-utilization-card').utilizationBps,3333);
+});
