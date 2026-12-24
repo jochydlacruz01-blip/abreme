@@ -184,7 +184,7 @@ function normalizeMatchText(value){return String(value||'').normalize('NFD').rep
 function dayDistance(a,b){return Math.abs((Date.parse(a+'T00:00:00Z')-Date.parse(b+'T00:00:00Z'))/86400000);}
 function matchBankStatement(state,statement){
  validateState(state);if(!statement||typeof statement!=='object'||!id(statement.accountId)||!date(statement.date)||!Array.isArray(statement.movements))fail('Extracto bancario inválido');
- const account=state.accounts.find(a=>a.id===statement.accountId);if(!account||account.kind!=='bank')fail('Selecciona una cuenta bancaria válida');
+ const account=state.accounts.find(a=>a.id===statement.accountId);if(!account||(account.kind!==undefined&&account.kind!=='bank'))fail('Selecciona una cuenta bancaria válida');
  const seenIds=new Set();statement.movements.forEach(m=>{if(!m||!id(m.id)||seenIds.has(m.id)||!date(m.date)||!Number.isSafeInteger(m.amount)||m.amount<=0||!['debit','credit'].includes(m.direction))fail('Movimiento del extracto inválido');if(m.currency!==undefined&&m.currency!==account.currency)fail('La moneda del extracto no coincide con la cuenta');seenIds.add(m.id);});
  const ledger=state.transactions.filter(t=>t.date<=statement.date&&(t.accountId===account.id||((t.type==='transfer'||t.type==='exchange')&&t.toAccountId===account.id))).map(t=>{let signed;if(t.accountId===account.id)signed=['income','debt_payment_reversal'].includes(t.type)?t.amount:-t.amount;else signed=t.type==='exchange'?t.toAmount:t.amount;return {transaction:t,signed};});
  const used=new Set(),statementKeys=new Set(),results=[];
