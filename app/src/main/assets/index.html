@@ -543,6 +543,8 @@ button:focus-visible,#finance-nav button:focus-visible{outline-color:#e8bd69!imp
 .finance-backup-advanced form{margin-top:10px}
 .finance-backup-advanced textarea,.finance-backup-advanced input{width:100%;min-width:0}
 @media(min-width:760px){.finance-backup-steps{grid-template-columns:repeat(3,minmax(0,1fr))}.finance-backup-steps article{grid-template-columns:32px minmax(0,1fr)}}
+/* Reapertura guiada: seleccionar un periodo por nombre, no memorizar identificadores. */
+.finance-pane form[data-finance-action="month-reopen"] label{display:block;color:var(--ms-muted);font-size:13px;font-weight:650}
 </style></head><body>
 <section id="finance-onboarding" aria-labelledby="finance-onboarding-title">
  <div class="welcome-brand"><span class="welcome-mark" aria-hidden="true">P</span><span>PrimordiasFinanc</span><span class="welcome-edition">FINANZAS PERSONALES</span></div>
@@ -677,7 +679,7 @@ button:focus-visible,#finance-nav button:focus-visible{outline-color:#e8bd69!imp
   <button>Generar reporte mensual</button>
  </form>
  <div id="finance-report-details" aria-live="polite"><div class="finance-report-empty-state"><strong>Aún no has generado un reporte.</strong><span>Selecciona el mes y la moneda, luego pulsa “Generar reporte mensual”. El resultado aparecerá aquí y podrás descargarlo en PDF.</span></div></div>
- <h2>Cierre mensual</h2><p>Revisa el informe y confirma el cierre por mes y moneda. El periodo quedará protegido; la reapertura exige un motivo y queda auditada.</p><form data-finance-action="month-close"><input name="month" type="month" required><select name="currency" data-currency-options required></select><input name="date" type="date" aria-label="Fecha del cierre"><button>Preparar y cerrar mes</button></form><div id="finance-month-close-history" aria-live="polite"></div><form data-finance-action="month-reopen"><input name="closeId" required placeholder="Identificador del cierre"><input name="reason" required minlength="5" placeholder="Motivo obligatorio de reapertura"><input name="date" type="date" required><button>Reabrir periodo con auditoría</button></form>
+ <h2>Cierre mensual</h2><p>Revisa el informe y confirma el cierre por mes y moneda. El periodo quedará protegido; la reapertura exige un motivo y queda auditada.</p><form data-finance-action="month-close"><input name="month" type="month" required><select name="currency" data-currency-options required></select><input name="date" type="date" aria-label="Fecha del cierre"><button>Preparar y cerrar mes</button></form><div id="finance-month-close-history" aria-live="polite"></div><form data-finance-action="month-reopen"><label class="finance-field">Periodo que deseas reabrir<select name="closeId" required><option value="">Selecciona un cierre mensual</option></select></label><input name="reason" required minlength="5" placeholder="Motivo obligatorio de reapertura"><input name="date" type="date" required><button>Reabrir periodo con auditoría</button></form>
 <h2>Auditoría del espacio financiero</h2><div id="finance-audit"></div>
  <h2>Copias de seguridad</h2>
   <p class="finance-backup-intro">Una copia de seguridad guarda tu información financiera en un archivo. Puedes usarla para recuperar tus datos si cambias de teléfono o necesitas reinstalar la aplicación.</p>
