@@ -42,15 +42,12 @@ function setupFinanceNavigation(){
  if(panel.querySelector('#finance-nav'))return;
  const groups=[
   {id:'overview',label:'Inicio'},
-  {id:'accounts',label:'Cuentas'},
-  {id:'cards',label:'Tarjetas'},
-  {id:'movements',label:'Ingresos y gastos'},
-  {id:'debts',label:'Préstamos'},
-  {id:'savings',label:'Metas'},
-  {id:'budgets',label:'Presupuestos'},
-  {id:'reconciliation',label:'Conciliación'},
-  {id:'reports',label:'Reportes'},
-  {id:'settings',label:'Configuración'}
+  {id:'money',label:'Mi dinero'},
+  {id:'movements',label:'Movimientos'},
+  {id:'commitments',label:'Compromisos'},
+  {id:'plans',label:'Mis planes'},
+  {id:'control',label:'Control'},
+  {id:'settings',label:'Ajustes'}
  ];
  const nav=document.createElement('nav');nav.id='finance-nav';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Secciones financieras');
  const panes={};
@@ -61,14 +58,11 @@ function setupFinanceNavigation(){
  let current=null;
  const category=heading=>{
   const h=heading.trim().toLowerCase();
-  if(h==='cuentas'||h.startsWith('transferencias')||h.startsWith('ajuste y conciliación')||h.startsWith('conversión explícita')||h.startsWith('revertir movimiento'))return 'accounts';
-  if(h.startsWith('tarjetas de crédito'))return 'cards';
-  if(h.startsWith('conciliación bancaria'))return 'reconciliation';
+  if(h==='cuentas'||h.startsWith('transferencias')||h.startsWith('ajuste y conciliación')||h.startsWith('conversión explícita')||h.startsWith('revertir movimiento')||h.startsWith('tarjetas de crédito'))return 'money';
+  if(h.startsWith('conciliación bancaria')||h==='reportes'||h.startsWith('auditoría'))return 'control';
   if(h.startsWith('historial')||h.startsWith('ingresos y gastos')||h.startsWith('movimientos recurrentes'))return 'movements';
-  if(h==='deudas')return 'debts';
-  if(h.startsWith('metas de ahorro'))return 'savings';
-  if(h==='presupuestos')return 'budgets';
-  if(h==='reportes'||h.startsWith('auditoría'))return 'reports';
+  if(h==='deudas')return 'commitments';
+  if(h.startsWith('metas de ahorro')||h==='presupuestos')return 'plans';
   if(h==='preferencias'||h.startsWith('respaldo y recuperación'))return 'settings';
   return 'overview';
  };
