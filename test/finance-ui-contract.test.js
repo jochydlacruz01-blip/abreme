@@ -70,7 +70,7 @@ test('la configuración inicial ofrece monedas ISO y precisión según unidades 
  assert.match(ui,/C\.toMinorUnits\(v,code\)/);
  assert.match(ui,/C\.format\(n,currency\|\|primaryCurrency\(\)\)/);
  assert.match(ui,/MiSueldoStorageAdapter\.previewLegacyMigration\(legacy,\{currency:selectedCurrency/);
- assert.match(ui,/savePrimaryCurrency\(selectedCurrency\)/);
+ assert.match(ui,/savePrimaryCurrency\(selectedCurrency\)/);assert.ok(api.includes('setPrimaryCurrency'),'La preferencia monetaria debe persistirse en el workspace');
 });
 
 test('los motores y la interfaz cargan con sintaxis JavaScript válida',()=>{
