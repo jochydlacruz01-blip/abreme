@@ -271,3 +271,19 @@ test('la barra de estado usa estilos distintos para éxito, error y advertencia'
  assert.match(html,/#finance-status\.warn\{/);
  assert.match(html,/#finance-status:empty\{display:none\}/);
 });
+
+test('el reporte mensual es legible, adaptable y explica sus límites con transparencia',()=>{
+ assert.match(ui,/function renderMonthlyReport\(x\)/);
+ assert.match(ui,/Ingresos registrados/);
+ assert.match(ui,/Gastos registrados/);
+ assert.match(ui,/Superávit del periodo/);
+ assert.match(ui,/Déficit del periodo/);
+ assert.match(ui,/Las transferencias entre tus propias cuentas no se consideran ingresos ni gastos/);
+ assert.match(ui,/Los ajustes de saldo no se presentan como ingresos o gastos/);
+ assert.match(ui,/no una recomendación financiera/);
+ assert.match(ui,/aria-label="Resumen del periodo"/);
+ assert.match(html,/\.finance-report-summary\{display:grid/);
+ assert.match(html,/\.finance-report-breakdown\{display:grid/);
+ assert.match(html,/overflow-wrap:anywhere/);
+ assert.match(html,/@media\(max-width:360px\)/);
+});
