@@ -119,3 +119,31 @@ test('workspace conserva presupuestos separados por moneda y entrega reportes po
  const remaining=W.budgetStatus(storage,'2026-04').filter(x=>x.category==='Pruebas');
  assert.deepEqual(remaining.map(x=>x.currency),['DOP']);
 });
+
+
+test('workspace solo restaura en un espacio vacío y rechaza archivos inválidos sin alterar datos',()=>{
+ const {storage:source}=activated(),backup=W.exportBackup(source),empty=memory();
+ const restored=W.restore(empty,backup);
+ assert.equal(restored.restored,true);
+ assert.deepEqual(W.getState(empty),W.getState(source));
+ const occupied=activated(),before=occupied.storage.map.get(A.STORAGE_KEY);
+ assert.throws(()=>W.restore(occupied.storage,backup),/no sobrescribirá información/);
+ assert.equal(occupied.storage.map.get(A.STORAGE_KEY),before);
+ assert.throws(()=>W.restore(memory(),'{"app":"MiSueldo","storageSchema":99}'),/incompatible/);
+});
+
+test('workspace reemplaza solo con confirmación vigente y revierte si falla la escritura',()=>{
+ const current=activated(),replacement=activated();
+ W.addAccount(replacement.storage,{id:'replacement-only',name:'Cuenta nueva',currency:'DOP',openingBalance:0,createdAt:'2026-04-03'});
+ const raw=W.exportBackup(replacement.storage),before=current.storage.map.get(A.STORAGE_KEY);
+ assert.throws(()=>W.replaceBackup(current.storage,raw,'contenido-obsoleto'),/estado actual cambió/);
+ assert.equal(current.storage.map.get(A.STORAGE_KEY),before);
+ const result=W.replaceBackup(current.storage,raw,before);
+ assert.equal(result.replaced,true);
+ assert.ok(W.getState(current.storage).accounts.some(a=>a.id==='replacement-only'));
+ const rollback=activated(),rollbackBefore=rollback.storage.map.get(A.STORAGE_KEY);
+ let first=true;
+ const unstable={getItem:k=>rollback.storage.getItem(k),setItem:(k,v)=>{if(first){first=false;rollback.storage.setItem(k,v+'corrupto');}else rollback.storage.setItem(k,v);},removeItem:k=>rollback.storage.removeItem(k)};
+ assert.throws(()=>W.replaceBackup(unstable,raw,rollbackBefore),/no se pudo verificar/);
+ assert.equal(rollback.storage.map.get(A.STORAGE_KEY),rollbackBefore);
+});
