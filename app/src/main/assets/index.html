@@ -471,6 +471,45 @@ button:focus-visible,#finance-nav button:focus-visible{outline-color:#e8bd69!imp
 #finance-status.warn{color:#fff2cf;border-left-color:#e8bb58;background:linear-gradient(120deg,#302817,#49371d)}
 #finance-status:empty{display:none}
 @media(prefers-reduced-motion:reduce){#finance-status{transition:none}}
+
+/* Reporte mensual: lectura clara, adaptable y sin recortes. */
+.finance-monthly-report{min-width:0;max-width:100%;margin:16px 0;padding:clamp(14px,2.5vw,24px);border:1px solid #cbded5;border-radius:18px;background:#fff;color:#17372e;box-shadow:0 10px 28px #123c3010;overflow-wrap:anywhere}
+.finance-report-header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap;padding-bottom:16px;border-bottom:1px solid #e0ebe5}
+.finance-report-eyebrow{font-size:11px;font-weight:800;letter-spacing:1.5px;color:#8a692c}
+.finance-report-header h3{margin:5px 0 7px;color:#123c30;font-size:clamp(20px,3vw,27px);line-height:1.25;overflow-wrap:anywhere}
+.finance-report-header p{margin:0;color:#526a60;font-size:14px;line-height:1.55}
+.finance-report-period{flex:0 0 auto;padding:7px 10px;border-radius:9px;background:#edf5f0;color:#315b49;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.finance-report-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:16px 0}
+.finance-report-metric{min-width:0;padding:14px;border:1px solid #dce9e2;border-radius:13px;background:#f8fbf9}
+.finance-report-metric span{display:block;margin-bottom:7px;color:#526a60;font-size:12px;font-weight:700;line-height:1.4}
+.finance-report-metric strong{display:block;color:#123c30;font-size:clamp(15px,2vw,21px);line-height:1.35;font-weight:800;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;word-break:normal}
+.finance-report-metric.income{border-top:3px solid #15956d}
+.finance-report-metric.expense{border-top:3px solid #c28a3d}
+.finance-report-metric.net.positive{border-top:3px solid #15956d}
+.finance-report-metric.net.negative{border-top:3px solid #c04d4d}
+.finance-report-metric.net.neutral{border-top:3px solid #81958b}
+.finance-report-metric.net.negative strong{color:#a83232}
+.finance-report-breakdown{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.finance-report-section{min-width:0;padding:15px;border:1px solid #e0ebe5;border-radius:13px;background:#fff}
+.finance-report-section-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:9px}
+.finance-report-section-head h3{margin:0;color:#173f32;font-size:16px;line-height:1.35}
+.finance-report-section-head>span{color:#60766b;font-size:11px;font-weight:700}
+.finance-report-list{list-style:none;padding:0;margin:0}
+.finance-report-row{display:grid;grid-template-columns:25px minmax(0,1fr) minmax(0,auto);align-items:start;gap:8px;padding:10px 0;border-bottom:1px solid #edf2ef}
+.finance-report-row:last-child{border-bottom:0}
+.finance-report-rank{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:#edf5f0;color:#456b59;font-size:11px;font-weight:800}
+.finance-report-category{min-width:0;color:#304d40;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
+.finance-report-amount{max-width:100%;color:#173f32;font-size:13px;line-height:1.45;text-align:right;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.finance-report-empty{padding:14px 2px;color:#667a70;font-size:13px;line-height:1.5}
+.finance-report-subtotal{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0 0;padding-top:10px;border-top:1px solid #dce9e2;color:#536b60;font-size:12px}
+.finance-report-subtotal strong{color:#173f32;font-variant-numeric:tabular-nums}
+.finance-report-notes{margin-top:15px;padding:14px 16px;border-radius:12px;background:#f2f7f4;border-left:3px solid #c39a4b}
+.finance-report-notes h4{margin:0 0 7px;color:#244b39;font-size:13px}
+.finance-report-notes ul{margin:0;padding-left:18px;color:#536a60;font-size:12px;line-height:1.65}
+.finance-report-notes p{margin:9px 0 0;color:#6a756e;font-size:11px;line-height:1.5}
+@media(max-width:700px){.finance-report-summary{grid-template-columns:1fr}.finance-report-breakdown{grid-template-columns:1fr}.finance-report-metric{padding:12px}.finance-report-header{gap:10px}}
+@media(max-width:360px){.finance-monthly-report{padding:11px}.finance-report-row{grid-template-columns:22px minmax(0,1fr);gap:7px}.finance-report-amount{grid-column:2;text-align:left;font-size:12px}.finance-report-subtotal{font-size:11px}}
+@media print{.finance-monthly-report{box-shadow:none;border:1px solid #9aa99f;break-inside:avoid}.finance-report-notes{background:#fff}}
 </style></head><body>
 <section id="finance-onboarding" aria-labelledby="finance-onboarding-title">
  <div class="welcome-brand"><span class="welcome-mark" aria-hidden="true">P</span><span>PrimordiasFinanc</span><span class="welcome-edition">FINANZAS PERSONALES</span></div>
