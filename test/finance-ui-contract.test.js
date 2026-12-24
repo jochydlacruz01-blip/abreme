@@ -14,7 +14,7 @@ test('cada formulario financiero tiene manejador y cada llamada existe en el wor
  assert.deepEqual(calls.filter(method=>!api.includes(method)),[]);
 });
 test('la interfaz permite cero intereses y conciliación o ajuste con saldo cero',()=>{
- assert.match(ui,/const cents=\(v,allowZero=false\)/);
+ assert.match(ui,/const cents=\(v,currency,allowZero=false\)/);assert.match(ui,/C\.toMinorUnits\(v,code\)/);
  assert.match(ui,/cents\(f\('interestAmount'\)\|\|'0',true\)/);
  assert.match(ui,/cents\(f\('target'\),true\)/);
  assert.match(ui,/cents\(f\('reported'\),true\)/);
