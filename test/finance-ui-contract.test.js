@@ -132,3 +132,10 @@ test('la interfaz heredada escapa IDs de movimientos y fijos en atributos HTML',
  assert.match(legacy,/data-ed=\"'\+esc\(m\.id\)\+'/);
  assert.match(legacy,/data-bo=\"'\+esc\(m\.id\)\+'/);
 });
+
+
+test('la interfaz heredada escapa categorías, fechas y días antes de insertarlos en HTML',()=>{
+ const legacy=fs.readFileSync(path.join(root,'app.js'),'utf8');
+ assert.match(legacy,/fila\(esc\(f\.cat\)\+' \(día '\+esc\(f\.dia\)/);
+ assert.match(legacy,/fila\(esc\(m\.fecha\.slice\(8\)\)\+' · '\+esc\(m\.cat\)/);
+});
