@@ -285,8 +285,9 @@ document.querySelector('.finance-quick-actions').addEventListener('click',e=>{co
     const type=$('finance-voice-type').value,amount=$('finance-voice-amount').value.trim(),category=$('finance-voice-category').value.trim(),note=$('finance-voice-note').value.trim(),accountId=$('finance-voice-account').value;
     if(!accountId){say('Selecciona una cuenta compatible con '+draft.currency+'.');return;}
     if(!category){say('Escribe o selecciona una categoría antes de confirmar.');return;}
-    const account=state.accounts.find(a=>a.id===accountId);
-    if(!account||account.currency!==draft.currency){say('La moneda de la cuenta no coincide. No se guardó nada.');return;}
+    const currentState=W.getState(localStorage);
+    const account=currentState.accounts.find(a=>a.id===accountId);
+    if(!account||account.currency!==draft.currency){say('La cuenta ya no existe o su moneda no coincide. No se guardó nada.');return;}
     try{cents(amount,account.currency);}catch(err){say(err.message||'Revisa el importe antes de confirmar.');return;}
     const form=document.querySelector('form[data-finance-action="transaction"]');
     if(!form){say('No está disponible el formulario de movimientos.');return;}
@@ -302,6 +303,8 @@ document.querySelector('.finance-quick-actions').addEventListener('click',e=>{co
    });
   }
  };
+ // Nombre público alineado con el puente Android; se conserva el alias técnico anterior.
+ window.PrimordiasFinancVoiceUI=window.MiSueldoVoiceUI;
  start.addEventListener('click',()=>{
   if(window.Android&&typeof Android.reconocerVoz==='function'){say('Antes de abrir el reconocimiento de Android, revisa el aviso de privacidad.');Android.reconocerVoz();}
   else if(window.SpeechRecognition||window.webkitSpeechRecognition){say('El reconocimiento web no está habilitado en esta versión. Usa la aplicación Android.');}
