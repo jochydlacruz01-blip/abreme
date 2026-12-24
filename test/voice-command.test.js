@@ -14,7 +14,10 @@ test('interpreta separadores de miles y tipo según la categoría al usar regist
  const result=parser()('Registra 3,000 pesos de sueldo');
  assert.equal(result.ok,true);assert.equal(result.draft.type,'income');assert.equal(result.draft.amount,'3000');assert.equal(result.draft.currency,'DOP');
 });
-test('reconoce códigos ISO 4217 explícitos fuera de los alias comunes',()=>{\n const result=parser()('Gasté 250 JPY en transporte');\n assert.equal(result.ok,true);assert.equal(result.draft.currency,'JPY');assert.equal(result.draft.amount,'250');\n});\ntest('pide aclaración si faltan importe, tipo o moneda principal',()=>{
+test('reconoce códigos ISO 4217 explícitos fuera de los alias comunes',()=>{
+ const result=parser()('Gasté 250 JPY en transporte');
+ assert.equal(result.ok,true);assert.equal(result.draft.currency,'JPY');assert.equal(result.draft.amount,'250');
+});\ntest('pide aclaración si faltan importe, tipo o moneda principal',()=>{
  assert.equal(parser()('Gasté en comida').reason,'amount_missing');
  assert.equal(parser()('50 pesos de pasaje').reason,'type_ambiguous');
  assert.equal(parser(null)('Gasté 50 de pasaje').reason,'currency_missing');
