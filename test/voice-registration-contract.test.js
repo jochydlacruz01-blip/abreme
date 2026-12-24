@@ -20,3 +20,13 @@ test('Android informa del procesamiento de audio y solicita consentimiento antes
  assert.match(native,/window\.PrimordiasFinancVoiceUI/);
  assert.match(ui,/window\.PrimordiasFinancVoiceUI=window\.MiSueldoVoiceUI/);
 });
+
+test('Android conserva y entrega una transcripción cuando WebView y su interfaz JavaScript están listas',()=>{
+ assert.match(native,/private var pendingVoiceResult: String\? = null/);
+ assert.match(native,/override fun onPageFinished/);
+ assert.match(native,/deliverPendingVoiceResult\(\)/);
+ assert.match(native,/web\.postDelayed\(\{ deliverPendingVoiceResult\(\) \}, 150L\)/);
+ assert.match(native,/voiceDeliveryAttempts <= 20/);
+ assert.match(native,/pendingVoiceResult = null/);
+ assert.match(native,/ui\.onResult\(\$payload\)/);
+});
