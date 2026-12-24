@@ -287,6 +287,7 @@ document.querySelector('.finance-quick-actions').addEventListener('click',e=>{co
     if(!category){say('Escribe o selecciona una categoría antes de confirmar.');return;}
     const account=state.accounts.find(a=>a.id===accountId);
     if(!account||account.currency!==draft.currency){say('La moneda de la cuenta no coincide. No se guardó nada.');return;}
+    try{cents(amount,account.currency);}catch(err){say(err.message||'Revisa el importe antes de confirmar.');return;}
     const form=document.querySelector('form[data-finance-action="transaction"]');
     if(!form){say('No está disponible el formulario de movimientos.');return;}
     form.elements.namedItem('type').value=type;
