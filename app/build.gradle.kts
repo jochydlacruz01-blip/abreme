@@ -18,6 +18,7 @@ android {
         create("release") {
             if (hasUploadSigning) {
                 storeFile = file(uploadStoreFile!!)
+                storeType = "PKCS12"
                 storePassword = uploadStorePassword
                 keyAlias = uploadKeyAlias
                 keyPassword = uploadKeyPassword
