@@ -159,7 +159,7 @@ function contribute(state,goalId,amount,entryId,dateValue){const s=clone(state),
 function budgetStatus(s,month){
  validateState(s);if(!validMonth(month))fail('Mes inválido');
  return s.budgets.filter(b=>b.month===month).map(b=>{
-  const currency=b.currency||s.accounts[0]?.currency;if(!currency)continue;
+  const currency=b.currency||s.accounts[0]?.currency;if(!currency)return null;
   let spent=0;
   for(const t of s.transactions){
    if(t.date.slice(0,7)!==month||t.category!==b.category)continue;
@@ -176,7 +176,7 @@ function budgetStatus(s,month){
    else if(t.type==='debt_payment_reversal')spent=safeAdd(spent,-t.interestAmount);
   }
   return {...b,currency,spent,remaining:safeAdd(b.limit,-spent),over:spent>b.limit};
- });
+ }).filter(Boolean);
 }
 function dueDate(month,day){const [y,m]=month.split('-').map(Number),last=new Date(y,m,0).getDate();return month+'-'+String(Math.min(day,last)).padStart(2,'0');}
 function generateRecurring(state,month){const s=clone(state);if(!validMonth(month))fail('Mes inválido');let created=0;for(const r of s.recurrences){if(month<r.startDate.slice(0,7))continue;const dateValue=dueDate(month,r.day),key=r.id+'@'+month;if(dateValue<r.startDate||s.transactions.some(t=>t.recurrenceKey===key))continue;s.transactions.push({id:'rec-'+key,type:r.type,accountId:r.accountId,category:r.category,amount:r.amount,date:dateValue,note:r.name||'',recurrenceKey:key});created++;}validateState(s);return {state:s,created};}
