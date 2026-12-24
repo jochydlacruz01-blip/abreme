@@ -197,6 +197,41 @@ function matchBankStatement(state,statement){
  const unmatchedLedger=ledger.filter(x=>!used.has(x.transaction.id)).map(x=>({transactionId:x.transaction.id,date:x.transaction.date,amount:x.signed,description:x.transaction.note||x.transaction.category||''}));
  return {accountId:account.id,currency:account.currency,statementDate:statement.date,results,unmatchedLedger,summary:{exact:results.filter(x=>x.status==='exact').length,probable:results.filter(x=>x.status==='probable').length,duplicates:results.filter(x=>x.status==='duplicate').length,unmatchedBank:results.filter(x=>x.status==='unmatched_bank').length,unmatchedLedger:unmatchedLedger.length},requiresReview:results.some(x=>x.status!=='exact')||unmatchedLedger.length>0};
 }
+
+function bankStatementFingerprint(statement){
+ const rows=statement.movements.map(m=>[m.date,m.amount,m.direction,m.currency||'',normalizeMatchText(m.reference),normalizeMatchText(m.description)].join('|')).sort();
+ return JSON.stringify([statement.accountId,statement.date,rows]);
+}
+function recordBankStatementReconciliation(state,statement,decisions,auditId){
+ const analysis=matchBankStatement(state,statement);
+ if(!Array.isArray(decisions)||!id(auditId))fail('Confirmación de conciliación inválida');
+ if(state.audit.some(a=>a.id===auditId))fail('Identificador de conciliación duplicado o inválido');
+ const fingerprint=bankStatementFingerprint(statement);
+ if(state.audit.some(a=>a.action==='bank.statement.reconciled'&&a.fingerprint===fingerprint))fail('Este extracto ya fue registrado para esta cuenta y fecha');
+ const byId=new Map(analysis.results.map(r=>[r.statementId,r]));
+ const decisionMap=new Map();
+ for(const d of decisions){if(!d||!id(d.statementId)||decisionMap.has(d.statementId)||!['confirm','ignore','pending'].includes(d.action))fail('Decisión de conciliación inválida');decisionMap.set(d.statementId,d);}
+ if(decisionMap.size!==analysis.results.length||analysis.results.some(r=>!decisionMap.has(r.statementId)))fail('Debes indicar una decisión para cada movimiento del extracto');
+ const confirmed=[];
+ for(const row of analysis.results){
+  const d=decisionMap.get(row.statementId);
+  if(d.action==='confirm'){
+   if(row.status==='duplicate'||row.status==='unmatched_bank')fail('No se puede confirmar un duplicado o movimiento sin correspondencia');
+   const candidate=row.candidates.find(x=>x.id===d.transactionId);
+   if(!candidate)fail('Selecciona una transacción candidata válida');
+   if(row.status==='exact'&&row.candidates[0].id!==candidate.id)fail('La coincidencia exacta ya no corresponde a la selección');
+   confirmed.push({statementId:row.statementId,transactionId:candidate.id,status:row.status,amount:candidate.amount,date:candidate.date});
+  }else if(d.action==='ignore'&&row.status==='exact')fail('Una coincidencia exacta requiere confirmación o dejarse pendiente');
+  if(row.status==='probable'&&d.action==='confirm'&&!d.transactionId)fail('La coincidencia probable requiere selección manual');
+ }
+ const s=clone(state);
+ const record={id:auditId,action:'bank.statement.reconciled',entityId:analysis.accountId,date:analysis.statementDate,amount:confirmed.length,fingerprint,currency:analysis.currency,statementDate:analysis.statementDate,summary:analysis.summary,confirmed,pending:analysis.results.filter(r=>decisionMap.get(r.statementId).action==='pending').map(r=>({statementId:r.statementId,status:r.status})),ignored:analysis.results.filter(r=>decisionMap.get(r.statementId).action==='ignore').map(r=>r.statementId),unmatchedLedger:analysis.unmatchedLedger.map(x=>x.transactionId)};
+ s.audit.push(record);validateState(s);return {state:s,record,analysis};
+}
+function bankStatementHistory(state,accountId){
+ validateState(state);if(accountId!==undefined&&!id(accountId))fail('Cuenta de historial inválida');
+ return state.audit.filter(a=>a.action==='bank.statement.reconciled'&&(!accountId||a.entityId===accountId)).map(a=>clone(a)).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+}
 function reconcile(s,statement){validateState(s);if(!statement||typeof statement!=='object')fail('Datos de conciliación inválidos');const account=s.accounts.find(a=>a.id===statement.accountId);if(!account)fail('Cuenta inexistente');money(statement.reportedBalance);const asOf=statement.date;if(asOf!==undefined&&!date(asOf))fail('Fecha de conciliación inválida');if(asOf&&asOf<account.createdAt)fail('La conciliación no puede preceder a la apertura de la cuenta');let ledgerBalance=account.openingBalance;const history=[...s.transactions].filter(t=>!asOf||t.date<=asOf).sort((a,b)=>a.date.localeCompare(b.date));for(const t of history){if(t.accountId===account.id){if(t.type==='income')ledgerBalance=safeAdd(ledgerBalance,t.amount);else if(t.type==='expense'||t.type==='debt_payment')ledgerBalance=safeAdd(ledgerBalance,-t.amount);else if(t.type==='debt_payment_reversal')ledgerBalance=safeAdd(ledgerBalance,t.amount);else ledgerBalance=safeAdd(ledgerBalance,-t.amount);}if((t.type==='transfer'||t.type==='exchange')&&t.toAccountId===account.id)ledgerBalance=safeAdd(ledgerBalance,t.type==='exchange'?t.toAmount:t.amount);}const calculated=account.kind==='credit_card'?-ledgerBalance:ledgerBalance,difference=statement.reportedBalance-calculated;if(!Number.isSafeInteger(difference))fail('Diferencia fuera del límite seguro');const result={calculated,reported:statement.reportedBalance,difference,matches:difference===0};if(asOf){result.accountId=account.id;result.date=asOf;}return result;}
 function recordReconciliation(state,statement,auditId){if(!statement||!date(statement.date))fail('La fecha de conciliación es obligatoria');const result=reconcile(state,statement),s=clone(state);if(!id(auditId)||s.audit.some(a=>a.id===auditId))fail('Identificador de conciliación duplicado o inválido');s.audit.push({id:auditId,action:'account.reconciled',entityId:result.accountId,amount:result.reported,date:result.date,difference:result.difference});validateState(s);return {state:s,result};}
 function adjustAccountBalance(state,accountId,targetBalance,transactionId,dateValue,reason){validateState(state);money(targetBalance);const account=state.accounts.find(a=>a.id===accountId);if(!account)fail('Cuenta inexistente');if(typeof reason!=='string'||!reason.trim()||!id(transactionId)||state.transactions.some(t=>t.id===transactionId)||!date(dateValue))fail('Motivo, identificador o fecha de ajuste inválidos');const current=accountBalances(state)[accountId],desired=account.kind==='credit_card'?-targetBalance:targetBalance,latest=state.transactions.filter(t=>t.accountId===accountId||t.toAccountId===accountId).reduce((v,t)=>t.date>v?t.date:v,account.createdAt),delta=desired-current;if(dateValue<latest)fail('La fecha del ajuste no puede preceder al último movimiento de la cuenta');if(delta===0)fail('El saldo ya coincide; no se requiere ajuste');if(targetBalance<0)fail('El saldo ajustado no puede ser negativo');return postTransaction(state,{id:transactionId,type:delta>0?'income':'expense',accountId,category:'Ajuste de saldo',amount:Math.abs(delta),date:dateValue,note:reason.trim(),adjustment:true});}
@@ -254,6 +289,6 @@ function creditCardStatement(s,accountId,closingMonth){
  const closingDay=Number(closingDate.slice(-2)),dueMonth=a.paymentDueDay>closingDay?closingMonth:addMonthsClamped(closingMonth+'-01',1).slice(0,7),paymentDueDate=dueDate(dueMonth,a.paymentDueDay);
  return {accountId,currency:a.currency,closingMonth,periodStart,closingDate,paymentDueDate,previousBalance,purchases,credits,payments,closingBalance};
 }
-const api={SCHEMA,createState,validateState,addAccount,creditCardStatus,creditCardStatement,renameAccount,postTransaction,postCurrencyExchange,adjustAccountBalance,recordReconciliation,reconcile,matchBankStatement,reverseTransaction,accountBalances,totalByCurrency,createDebt,debtSchedule,createGoal,updateDebtPrincipal,updateGoalTarget,setBudget,removeBudget,addRecurrence,removeRecurrence,addDebtPayment,payDebtFromAccount,reverseDebtPayment,contribute,contributeFromAccount,withdrawFromGoal,budgetStatus,generateRecurring,reconcile,monthlyReport,monthlyReportByCategory,exportBackup,importBackup};
+const api={SCHEMA,createState,validateState,addAccount,creditCardStatus,creditCardStatement,renameAccount,postTransaction,postCurrencyExchange,adjustAccountBalance,recordReconciliation,reconcile,matchBankStatement,recordBankStatementReconciliation,bankStatementHistory,reverseTransaction,accountBalances,totalByCurrency,createDebt,debtSchedule,createGoal,updateDebtPrincipal,updateGoalTarget,setBudget,removeBudget,addRecurrence,removeRecurrence,addDebtPayment,payDebtFromAccount,reverseDebtPayment,contribute,contributeFromAccount,withdrawFromGoal,budgetStatus,generateRecurring,reconcile,monthlyReport,monthlyReportByCategory,exportBackup,importBackup};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;root.MiSueldoFinance=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
