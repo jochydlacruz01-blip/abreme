@@ -24,7 +24,7 @@ function parse(text,options){
  else if(/[.,]\d{3}$/.test(amount))amount=amount.replace(/[.,]/g,'');
  else amount=amount.replace(',','.');
  if(!/^\d+(?:\.\d{1,3})?$/.test(amount)||Number(amount)<=0)return {ok:false,reason:'amount_invalid'};
- const transferIntent=/\b(deposito|deposite|depositar|transferencia|transferi|transferir|pase|movi|ahorre|ahorrar)\b/.test(s);
+ const transferIntent=/\b(deposito|deposite|depositar|deposita|transferencia|transferi|transferir|pase|movi|ahorre|ahorrar)\b/.test(s);
  const savingsTarget=/\b(ahorro|ahorros|ahorrar|cuenta de ahorro)\b/.test(s);
  const category=categories.find(([,words])=>words.some(w=>new RegExp('\\b'+normalize(w)+'\\b').test(s)));
  const explicitIncome=/\b(recibi|ingreso|cobre|cobro|me pagaron|gane|ganancia)\b/.test(s);
