@@ -9,7 +9,7 @@ function update(storage,operation){const {E}=deps(),loaded=read(storage),next=op
 function activate(storage,preparedEnvelope){const {A}=deps();return A.commitPreparedMigration(storage,preparedEnvelope);}
 function getState(storage){return read(storage).envelope.data;}
 function mutate(storage,method,args){const {E}=deps();if(typeof E[method]!=='function')fail('Operación financiera no disponible: '+method);return update(storage,s=>E[method](s,...args));}
-function addAccount(storage,a){return mutate(storage,'addAccount',[a]);}
+function setPrimaryCurrency(storage,currency){return mutate(storage,'setPrimaryCurrency',[currency]);}\nfunction addAccount(storage,a){return mutate(storage,'addAccount',[a]);}
 function renameAccount(storage,id,name,auditId,date){return mutate(storage,'renameAccount',[id,name,auditId,date]);}
 function postTransaction(storage,t){return mutate(storage,'postTransaction',[t]);}
 function adjustBalance(storage,id,target,txId,date,reason){return mutate(storage,'adjustAccountBalance',[id,target,txId,date,reason]);}
@@ -43,7 +43,7 @@ function creditCardStatement(storage,accountId,closingMonth){const {E}=deps();re
 function exportBackup(storage){const {A}=deps();return A.exportStorageBackup(read(storage).envelope);}
 function restore(storage,raw){const {A}=deps();return A.restoreStorageBackup(storage,raw);}
 function replaceBackup(storage,raw,expectedCurrentRaw){const {A}=deps();return A.replaceStorageBackup(storage,raw,expectedCurrentRaw);}
-const api={activate,getState,addAccount,renameAccount,postTransaction,adjustBalance,reconcile,matchBankStatement,recordReconciliation,recordBankStatementReconciliation,bankStatementHistory,exchange,reverse,reverseDebtPayment,createDebt,debtSchedule,payDebt,updateDebt,createGoal,contribute,withdrawGoal,updateGoal,setBudget,removeBudget,addRecurrence,removeRecurrence,generateRecurring,report,budgetStatus,balances,creditCardStatus,creditCardStatement,reportByCategory,exportBackup,restore,replaceBackup};
+const api={activate,getState,setPrimaryCurrency,addAccount,renameAccount,postTransaction,adjustBalance,reconcile,matchBankStatement,recordReconciliation,recordBankStatementReconciliation,bankStatementHistory,exchange,reverse,reverseDebtPayment,createDebt,debtSchedule,payDebt,updateDebt,createGoal,contribute,withdrawGoal,updateGoal,setBudget,removeBudget,addRecurrence,removeRecurrence,generateRecurring,report,budgetStatus,balances,creditCardStatus,creditCardStatement,reportByCategory,exportBackup,restore,replaceBackup};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.MiSueldoFinanceWorkspace=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
