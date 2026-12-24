@@ -218,7 +218,7 @@ function monthlyReportByCategory(s,month,currency){
   }else if(t.type==='debt_payment')add(expense,t.category,t.interestAmount);
   else if(t.type==='debt_payment_reversal')add(expense,t.category,-t.interestAmount);
  }
- const rows=map=>Object.entries(map).map(([category,amount])=>({category,amount})).sort((a,b)=>Math.abs(b.amount)-Math.abs(a.amount)||a.category.localeCompare(b.category));
+ const rows=map=>Object.entries(map).filter(([,amount])=>amount!==0).map(([category,amount])=>({category,amount})).sort((a,b)=>Math.abs(b.amount)-Math.abs(a.amount)||a.category.localeCompare(b.category));
  return {...totals,incomeCategories:rows(income),expenseCategories:rows(expense)};
 }
 function exportBackup(s){validateState(s);return JSON.stringify({app:'MiSueldo',schema:SCHEMA,data:s});}
