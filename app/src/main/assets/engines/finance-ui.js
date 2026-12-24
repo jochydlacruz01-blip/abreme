@@ -214,6 +214,31 @@ function openFirstStep(target){
  });
 })();
 
+
+function renderDashboardInsights(state,selectedMonth){
+ const host=$('finance-dashboard-insights');if(!host)return;
+ const accountCurrencies=new Map(state.accounts.map(a=>[a.id,a.currency]));
+ const currencies=[...new Set(state.accounts.map(a=>a.currency))].sort();
+ const palette=['#36cbbd','#e8bd69','#62a9e8','#bd91e8','#e58c9a','#86c78a','#e69d61','#7bc8df'];
+ const [year,monthNumber]=selectedMonth.split('-').map(Number);
+ const monthDate=new Date(year,monthNumber-1,1);
+ const months=Array.from({length:6},(_,i)=>{const d=new Date(year,monthNumber-5+i,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');});
+ host.innerHTML=currencies.map(currency=>{
+  const rows=state.transactions.filter(t=>accountCurrencies.get(t.accountId)===currency);
+  const trend=months.map(key=>{const entries=rows.filter(t=>String(t.date||'').startsWith(key));return {key,income:entries.filter(t=>t.type==='income').reduce((n,t)=>n+t.amount,0),expense:entries.filter(t=>t.type==='expense').reduce((n,t)=>n+t.amount,0)};});
+  const peak=Math.max(1,...trend.flatMap(x=>[x.income,x.expense]));
+  const trendHtml=trend.map(x=>{const label=new Date(Number(x.key.slice(0,4)),Number(x.key.slice(5,7))-1,1).toLocaleDateString('es',{month:'short'});return '<div class="finance-trend-month"><div class="finance-trend-values"><span class="finance-trend-bar income" title="Ingresos: '+esc(money(x.income,currency))+'" style="height:'+Math.max(x.income?3:0,x.income/peak*100)+'%"></span><span class="finance-trend-bar expense" title="Gastos: '+esc(money(x.expense,currency))+'" style="height:'+Math.max(x.expense?3:0,x.expense/peak*100)+'%"></span></div><small>'+esc(label)+'</small></div>';}).join('');
+  const current=rows.filter(t=>String(t.date||'').startsWith(selectedMonth)&&t.type==='expense');
+  const categories=new Map();current.forEach(t=>{const name=String(t.category||'Otros');categories.set(name,(categories.get(name)||0)+t.amount);});
+  const ranked=[...categories].sort((a,b)=>b[1]-a[1]),total=ranked.reduce((n,x)=>n+x[1],0),top=ranked.slice(0,6);
+  let cursor=0;const stops=top.map(([name,value],i)=>{const start=cursor;cursor+=total?value/total*100:0;return palette[i%palette.length]+' '+start.toFixed(2)+'% '+cursor.toFixed(2)+'%';});
+  const donut=total?'conic-gradient('+stops.join(',')+')':'#29485c';
+  const legend=top.map(([name,value],i)=>'<div class="finance-category-row"><span class="finance-category-dot" style="background:'+palette[i%palette.length]+'"></span><span>'+esc(name)+'</span><strong>'+esc(money(value,currency))+'</strong></div>').join('');
+  return '<section class="finance-insight-card"><div class="finance-insight-head"><h3>Evolución de ingresos y gastos</h3><span>'+esc(currency)+'</span></div><div class="finance-trend">'+trendHtml+'</div><div class="finance-chart-legend"><span>Ingresos</span><span class="expense-key">Gastos</span></div></section><section class="finance-insight-card"><div class="finance-insight-head"><h3>Gastos por categoría</h3><span>'+esc(selectedMonth)+'</span></div>'+(total?'<div class="finance-category-chart"><div class="finance-donut" style="background:'+donut+'"><div class="finance-donut-total">'+esc(money(total,currency))+'<small>Total gastado</small></div></div><div class="finance-category-legend">'+legend+(ranked.length>6?'<small>+'+(ranked.length-6)+' categorías más</small>':'')+'</div></div>':'<div class="finance-insight-empty">Todavía no hay gastos registrados en '+esc(currency)+' para este periodo.</div>')+'</section>';
+ }).join('');
+ if(!currencies.length)host.innerHTML='<div class="finance-insight-card finance-insight-empty">Crea una cuenta para comenzar a visualizar tu evolución financiera.</div>';
+}
+
 function refresh(){
  const panel=$('finance-panel'),enabled=active();$('legacy-panel').hidden=enabled;if(!enabled){panel.hidden=true;$('finance-onboarding').hidden=false;$('finance-activate').hidden=false;return;}
  panel.hidden=false;$('finance-onboarding').hidden=true;$('finance-activate').hidden=true;
@@ -221,6 +246,7 @@ function refresh(){
   const s=W.getState(localStorage),v=W.balances(localStorage);renderGettingStarted(s);const dashboardMonth=$('finance-dashboard-month').value||month();if(!$('finance-dashboard-month').value)$('finance-dashboard-month').value=dashboardMonth;const budgetMonth=$('finance-budget-month').value||month();if(!$('finance-budget-month').value)$('finance-budget-month').value=budgetMonth;const statementMonth=$('finance-card-month').value||month();if(!$('finance-card-month').value)$('finance-card-month').value=statementMonth;
   const currencies=[...new Set(s.accounts.map(a=>a.currency))].sort();const dashboardCurrencies=currencies;
   $('finance-dashboard-kpis').innerHTML=dashboardCurrencies.map(currency=>{const report=W.reportByCategory(localStorage,dashboardMonth,currency);return '<div class="finance-currency-group"><div class="finance-currency-label">'+esc(currency)+' · '+esc(dashboardMonth)+'</div><div class="finance-kpis"><div class="finance-kpi"><span>Ingresos</span><strong>'+money(report.income,currency)+'</strong></div><div class="finance-kpi"><span>Gastos</span><strong>'+money(report.expense,currency)+'</strong></div><div class="finance-kpi"><span>Balance neto</span><strong>'+money(report.net,currency)+'</strong></div></div></div>';}).join('');
+  renderDashboardInsights(s,dashboardMonth);
   $('finance-totals').innerHTML=Object.entries(v.totals).sort(([a],[b])=>a.localeCompare(b)).map(([currency,total])=>'<span class="finance-currency-chip">'+esc(currency)+' · '+money(total,currency)+'</span>').join('')||'<span class="finance-empty">Aún no hay saldos registrados.</span>';
   const query=$('finance-tx-search').value.trim().toLowerCase(),selectedMonth=$('finance-tx-month').value||month();
   $('finance-transactions').innerHTML=s.transactions.filter(t=>t.date.startsWith(selectedMonth)&&[t.category,t.note,t.type].join(' ').toLowerCase().includes(query)).sort((a,b)=>b.date.localeCompare(a.date)).map(t=>{const a=s.accounts.find(x=>x.id===t.accountId);return '<div class=\"i\">'+esc(t.date)+' · '+esc(t.type)+' · '+esc(t.category||t.type)+' · '+money(t.amount,a?.currency||primaryCurrency())+' '+esc(a?.currency||primaryCurrency())+' · '+esc(t.note||'')+'</div>';}).join('')||'Sin movimientos en este periodo.';
