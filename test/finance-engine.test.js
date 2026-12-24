@@ -876,3 +876,15 @@ test('el snapshot no incluye cuentas, deudas ni metas creadas después del corte
  assert.equal(snapshot.goals.some(g=>g.id==='future-goal'),false);
  assert.equal(snapshot.reconciliationStatus.accounts.some(a=>a.id==='future-bank-account'),false);
 });
+
+test('el cierre reconstruye principal y objetivo anteriores a cambios posteriores auditados',()=>{
+ let s=base();
+ s=E.createDebt(s,{id:'updated-debt',name:'Deuda ajustada',currency:'DOP',principal:30000,createdAt:'2026-01-01'});
+ s=E.createGoal(s,{id:'updated-goal',name:'Meta ajustada',currency:'DOP',target:20000,createdAt:'2026-01-01'});
+ s=E.updateDebtPrincipal(s,'updated-debt',40000,'audit-debt-principal-june','2026-06-02');
+ s=E.updateGoalTarget(s,'updated-goal',30000,'audit-goal-target-june','2026-06-03');
+ const snapshot=E.prepareMonthlyClose(s,'2026-05','DOP');
+ assert.equal(snapshot.debts.find(d=>d.id==='updated-debt').principal,30000);
+ assert.equal(snapshot.goals.find(g=>g.id==='updated-goal').target,20000);
+ assert.deepEqual(snapshot.historicalWarnings,[]);
+});
