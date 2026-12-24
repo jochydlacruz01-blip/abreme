@@ -55,8 +55,10 @@ function setupFinanceNavigation(){
   {id:'overview',label:'Inicio'},
   {id:'movements',label:'Movimientos'},
   {id:'accounts',label:'Cuentas'},
-  {id:'plans',label:'Planes'},
-  {id:'more',label:'Más'}
+  {id:'budgets',label:'Presupuestos'},
+  {id:'goals',label:'Ahorro y deudas'},
+  {id:'reports',label:'Reportes'},
+  {id:'settings',label:'Ajustes'}
  ];
  const nav=document.createElement('nav');nav.id='finance-nav';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Secciones financieras');
  const panes={};
@@ -70,8 +72,10 @@ function setupFinanceNavigation(){
   const h=heading.trim().toLowerCase();
   if(h==='cuentas'||h.startsWith('transferencias')||h.startsWith('ajuste y conciliación')||h.startsWith('conversión explícita')||h.startsWith('revertir movimiento')||h.startsWith('tarjetas de crédito'))return 'accounts';
   if(h.startsWith('historial')||h.startsWith('ingresos y gastos')||h.startsWith('movimientos recurrentes'))return 'movements';
-  if(h==='deudas'||h.startsWith('metas de ahorro')||h==='presupuestos')return 'plans';
-  if(h==='preferencias'||h.startsWith('conciliación bancaria')||h==='reportes'||h.startsWith('auditoría')||h.startsWith('cierre mensual')||h.startsWith('respaldo y recuperación'))return 'more';
+  if(h==='presupuestos')return 'budgets';
+  if(h==='deudas'||h.startsWith('metas de ahorro'))return 'goals';
+  if(h.startsWith('conciliación bancaria')||h==='reportes'||h.startsWith('auditoría')||h.startsWith('cierre mensual'))return 'reports';
+  if(h==='preferencias'||h.startsWith('respaldo y recuperación'))return 'settings';
   return 'overview';
  };
  children.forEach(el=>{
