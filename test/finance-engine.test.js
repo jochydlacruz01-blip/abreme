@@ -811,3 +811,12 @@ test('el snapshot mensual conserva saldos por cuenta, deudas, metas y tarjetas',
  assert.ok(snapshot.debts.some(d=>d.id==='close-debt'&&d.remaining===20000));
  assert.ok(snapshot.goals.some(g=>g.id==='close-goal'&&g.saved===0));
 });
+
+test('snapshot de cierre calcula saldos de cuenta a fin de mes y excluye movimientos futuros',()=>{
+ let s=base();
+ s=E.postTransaction(s,{id:'may-income-snapshot',type:'income',accountId:'cash',category:'Sueldo',amount:10000,date:'2026-05-10'});
+ s=E.postTransaction(s,{id:'june-income-snapshot',type:'income',accountId:'cash',category:'Sueldo',amount:5000,date:'2026-06-10'});
+ const snapshot=E.prepareMonthlyClose(s,'2026-05','DOP');
+ assert.equal(snapshot.accounts.find(a=>a.id==='cash').currentBalance,110000);
+ assert.equal(E.accountBalances(s).cash,115000);
+});
