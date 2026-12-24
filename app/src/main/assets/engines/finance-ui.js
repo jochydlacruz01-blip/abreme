@@ -11,6 +11,15 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const status=(msg,bad=false)=>{const el=$('finance-status');el.textContent=msg;el.className=bad?'mal':'ok';};
 const active=()=>localStorage.getItem(KEY)!==null;
 
+function setupCategorySuggestions(){
+ const income=new Set(['income']),expense=new Set(['expense']);
+ document.querySelectorAll('form[data-finance-action="transaction"],form[data-finance-action="recurrence"]').forEach(form=>{
+  const type=form.elements.namedItem('type'),category=form.elements.namedItem('category');
+  if(!type||!category)return;
+  const sync=()=>{category.setAttribute('list',type.value==='income'?'finance-income-categories':'finance-expense-categories');category.placeholder=type.value==='income'?'Categoría de ingreso':'Categoría de gasto';};
+  type.addEventListener('change',sync);sync();
+ });
+}
 function setupFinanceNavigation(){
  const panel=$('finance-panel');
  if(panel.querySelector('#finance-nav'))return;
