@@ -318,6 +318,8 @@ function renderDashboardInsights(state,selectedMonth){
 function refresh(){
  const panel=$('finance-panel'),enabled=active();$('legacy-panel').hidden=enabled;if(!enabled){panel.hidden=true;$('finance-onboarding').hidden=false;$('finance-activate').hidden=false;return;}
  panel.hidden=false;$('finance-onboarding').hidden=true;$('finance-activate').hidden=true;
+ const reportMonth=panel.querySelector('form[data-finance-action="report"] input[name="month"]');
+ if(reportMonth&&!reportMonth.value)reportMonth.value=month();
  try{
   const s=W.getState(localStorage),v=W.balances(localStorage);renderGettingStarted(s);const dashboardMonth=$('finance-dashboard-month').value||month();if(!$('finance-dashboard-month').value)$('finance-dashboard-month').value=dashboardMonth;const budgetMonth=$('finance-budget-month').value||month();if(!$('finance-budget-month').value)$('finance-budget-month').value=budgetMonth;const statementMonth=$('finance-card-month').value||month();if(!$('finance-card-month').value)$('finance-card-month').value=statementMonth;
   const currencies=[...new Set(s.accounts.map(a=>a.currency))].sort();const dashboardCurrencies=currencies;
