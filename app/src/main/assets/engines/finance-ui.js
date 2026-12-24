@@ -160,5 +160,5 @@ document.addEventListener('submit',e=>{
 });
 setupFinanceNavigation();
 refresh();
-$('finance-tx-search').addEventListener('input',refresh);$('finance-tx-month').addEventListener('change',refresh);$('finance-card-month').addEventListener('change',refresh);$('finance-dashboard-month').addEventListener('change',refresh);
+$('finance-tx-search').addEventListener('input',refresh);$('finance-tx-month').addEventListener('change',refresh);$('finance-card-month').addEventListener('change',refresh);$('finance-dashboard-month').addEventListener('change',refresh);document.querySelectorAll('[data-bank-account-options]').forEach(el=>el.addEventListener('change',()=>renderBankHistory(el.value)));const initialBank=$('finance-bank-import').elements.namedItem('accountId');if(initialBank&&initialBank.value)renderBankHistory(initialBank.value);
 })();
