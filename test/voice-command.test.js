@@ -14,9 +14,9 @@ test('interpreta separadores de miles y tipo según la categoría al usar regist
  const result=parser()('Registra 3,000 pesos dominicanos de sueldo');
  assert.equal(result.ok,true);assert.equal(result.draft.type,'income');assert.equal(result.draft.amount,'3000');assert.equal(result.draft.currency,'DOP');
 });
-test('reconoce códigos ISO 4217 explícitos fuera de los alias comunes',()=>{
- const result=parser()('Gasté 250 JPY en transporte');
- assert.equal(result.ok,true);assert.equal(result.draft.currency,'JPY');assert.equal(result.draft.amount,'250');assert.equal(result.draft.description,'en transporte');
+test('la voz usa la moneda principal del onboarding aunque se pronuncie otra moneda',()=>{
+ const result=parser('DOP')('Gasté 250 JPY en transporte');
+ assert.equal(result.ok,true);assert.equal(result.draft.currency,'DOP');assert.equal(result.draft.amount,'250');assert.equal(result.draft.category,'Transporte');
 });
 test('pide aclaración si faltan importe, tipo o moneda principal',()=>{
  assert.equal(parser()('Gasté en comida').reason,'amount_missing');
@@ -29,14 +29,12 @@ test('no inventa categorías ni cuentas y reconoce cancelación',()=>{
  assert.equal(parser()('cancela el registro').cancel,true);
 });
 
-test('solicita aclaración cuando solo se mencionan pesos sin país ni código',()=>{
+test('usa la moneda elegida al inicio sin pedir país aunque se diga pesos',()=>{
  const result=parser('USD')('Gasté 250 pesos en transporte');
- assert.equal(result.ok,false);
- assert.equal(result.reason,'currency_ambiguous');
- assert.match(result.message,/país son los pesos/);
+ assert.equal(result.ok,true);assert.equal(result.draft.currency,'USD');assert.equal(result.draft.amount,'250');
 });
 
-test('reconoce códigos ISO pronunciados en minúsculas sin usar la moneda principal',()=>{
- const result=parser('DOP')('Gasté 250 jpy en transporte');
- assert.equal(result.ok,true);assert.equal(result.draft.currency,'JPY');assert.equal(result.draft.amount,'250');
+test('no cambia la moneda principal por códigos ISO pronunciados',()=>{
+ const result=parser('EUR')('Gasté 250 jpy en transporte');
+ assert.equal(result.ok,true);assert.equal(result.draft.currency,'EUR');assert.equal(result.draft.amount,'250');
 });
