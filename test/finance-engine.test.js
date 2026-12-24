@@ -714,6 +714,20 @@ test('registro auditado de extracto exige confirmación y selección manual de c
   {statementId:'row-probable',action:'confirm',transactionId:'stmt-probable-tx'}
  ],'audit-statement-2'),/ya fue registrado/);
 });
+test('los registros de conciliación respetan los periodos cerrados',()=>{
+ let s=base();
+ s=E.postTransaction(s,{id:'closed-reconcile-income',type:'income',accountId:'bank',category:'Ingreso',amount:15000,date:'2026-05-10'});
+ const closed=E.closeMonth(s,'2026-05','DOP','close-reconcile-period','2026-06-01');
+ assert.throws(()=>E.recordReconciliation(closed,{accountId:'bank',reportedBalance:15000,date:'2026-05-31'},'audit-closed-account-reconcile'),/periodo está cerrado/);
+ const statement={accountId:'bank',date:'2026-05-31',movements:[
+  {id:'closed-statement-row',date:'2026-05-10',amount:15000,direction:'credit',description:'INGRESO',currency:'DOP'}
+ ]};
+ assert.throws(()=>E.recordBankStatementReconciliation(closed,statement,[{statementId:'closed-statement-row',action:'pending'}],'audit-closed-statement-reconcile'),/periodo está cerrado/);
+ const reopened=E.reopenMonth(closed,'close-reconcile-period','Conciliación posterior autorizada','audit-reopen-reconcile-period','2026-06-02');
+ assert.doesNotThrow(()=>E.recordReconciliation(reopened,{accountId:'bank',reportedBalance:15000,date:'2026-05-31'},'audit-reopened-account-reconcile'));
+ assert.doesNotThrow(()=>E.recordBankStatementReconciliation(reopened,statement,[{statementId:'closed-statement-row',action:'pending'}],'audit-reopened-statement-reconcile'));
+});
+
 test('registro de extracto no permite confirmar movimientos sin correspondencia ni duplicados',()=>{
  let s=base();
  const statement={accountId:'bank',date:'2026-05-05',movements:[
