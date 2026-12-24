@@ -15,7 +15,7 @@ function list(locale='es'){return CODES.map(code=>({code,name:name(code,locale),
 function search(query,locale='es'){const q=String(query||'').normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().trim();return list(locale).filter(x=>!q||x.code.toLowerCase().includes(q)||x.name.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase().includes(q));}
 function toMinorUnits(value,code){
  if(!valid(code))throw new Error('Moneda ISO 4217 no admitida');
- const scale=digits(code),raw=String(value).trim(),match=raw.match(/^(\\d+)(?:\\.(\\d+))?$/);
+ const scale=digits(code),raw=String(value).trim(),match=raw.match(/^(\d+)(?:\.(\d+))?$/);
  if(!match||(scale===0&&match[2])||(match[2]&&match[2].length>scale))throw new Error('Importe inválido para '+code+'; admite '+scale+' decimales');
  const whole=BigInt(match[1]),fraction=BigInt((match[2]||'').padEnd(scale,'0')||'0'),factor=10n**BigInt(scale),minor=whole*factor+fraction;
  if(minor>BigInt(Number.MAX_SAFE_INTEGER))throw new Error('Importe fuera del límite seguro');
