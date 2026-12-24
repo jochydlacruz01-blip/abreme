@@ -141,18 +141,6 @@ test('la interfaz heredada escapa categorías, fechas y días antes de insertarl
 });
 
 
-test('la navegación principal separa los módulos financieros con nombres cotidianos',()=>{
- const groups=[...ui.matchAll(/\{id:'([^']+)',label:'([^']+)'\}/g)].map(m=>m[2]);
- assert.deepEqual(groups,['Inicio','Movimientos','Cuentas','Presupuestos','Ahorro y deudas','Reportes','Ajustes']);
- assert.match(ui,/h==='cuentas'.*return 'accounts'/);
- assert.match(ui,/h==='presupuestos'\)return 'budgets'/);
- assert.match(ui,/h==='deudas'\|\|h\.startsWith\('metas de ahorro'\)\)return 'goals'/);
- assert.match(ui,/h\.startsWith\('conciliación bancaria'\).*return 'reports'/);
- assert.match(html,/<h2>Tarjetas de crédito<\/h2>/);
- assert.match(html,/id="finance-card-accounts"/);
- assert.match(ui,/\$\('finance-card-accounts'\)\.innerHTML=v\.accounts\.filter\(a=>a\.kind==='credit_card'\)/);
-});
-
 test('las pestañas vinculan paneles accesibles y mantienen navegación móvil',()=>{
  assert.match(ui,/pane\.setAttribute\('aria-labelledby','finance-tab-'\+g\.id\)/);
  assert.match(ui,/pane\.setAttribute\('role','tabpanel'\)/);
@@ -174,17 +162,6 @@ test('resumen financiero usa etiquetas compactas y tarjetas adaptadas a móvil',
  assert.match(ui,/Balance neto/);
  assert.match(ui,/<span>Ingresos<\/span>/);
  assert.match(ui,/<span>Gastos<\/span>/);
-});
-
-test('la navegación simplificada conserva acceso a módulos avanzados',()=>{
- const groups=[...ui.matchAll(/\{id:'([^']+)',label:'([^']+)'\}/g)].map(m=>m[2]);
- assert.deepEqual(groups,['Inicio','Movimientos','Cuentas','Presupuestos','Ahorro y deudas','Reportes','Ajustes']);
- assert.match(ui,/h\.startsWith\('tarjetas de crédito'\)\)return 'accounts'/);
- assert.match(ui,/h==='presupuestos'\)return 'budgets'/);
- assert.match(ui,/h==='deudas'\|\|h\.startsWith\('metas de ahorro'\)\)return 'goals'/);
-
- assert.match(ui,/h\.startsWith\('conciliación bancaria'\)\|\|h==='reportes'/);
- assert.match(ui,/h==='preferencias'\|\|h\.startsWith\('respaldo y recuperación'\)\)return 'settings'/);
 });
 
 test('después de comenzar, la pantalla guía al usuario a crear una cuenta y luego su primer movimiento',()=>{
@@ -251,10 +228,18 @@ test('el dashboard incluye evolución mensual y distribución de gastos por mone
  assert.match(ui,/accountCurrencies\.get\(t\.accountId\)===currency/);
 });
 
-test('la navegación separa presupuestos, ahorro, reportes y ajustes en módulos propios',()=>{
- for(const id of ['overview','movements','accounts','budgets','goals','reports','settings'])assert.ok(ui.includes("id:'"+id+"'"),'Falta pestaña '+id);
- assert.match(ui,/if\(h==='presupuestos'\)return 'budgets'/);
- assert.match(ui,/h==='deudas'\|\|h\.startsWith\('metas de ahorro'\)\)return 'goals'/);
- assert.match(ui,/h==='reportes'\|\|h\.startsWith\('auditoría'\)\|\|h\.startsWith\('cierre mensual'\)\)return 'reports'/);
- assert.match(ui,/h==='preferencias'\|\|h\.startsWith\('respaldo y recuperación'\)\)return 'settings'/);
+
+test('la navegación separa movimientos de solo lectura, registro manual y reportes',()=>{
+ const groups=[...ui.matchAll(/\{id:'([^']+)',label:'([^']+)'\}/g)].map(m=>m[2]);
+ assert.deepEqual(groups,['Inicio','Movimientos','Registro manual','Reportes']);
+ assert.match(ui,/h.startsWith\('historial de movimientos'\)\)return 'movements'/);
+ assert.match(ui,/return 'manual'/);
+ assert.match(ui,/\['report','month-close','month-reopen','backup','restore','replace','csv'\]/);
+ assert.match(ui,/panes\.manual\.appendChild\(el\)/);
+ assert.match(ui,/panes\.reports\.appendChild\(el\)/);
+});
+test('los accesos de ingreso y gasto abren el módulo Registro manual',()=>{
+ assert.match(ui,/\{tab:'manual',selector:'form\[data-finance-action="transaction"\]'/);
+ assert.match(ui,/data-finance-tab="manual"/);
+ assert.match(ui,/finance-transactions/);
 });
