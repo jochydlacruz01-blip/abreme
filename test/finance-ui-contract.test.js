@@ -147,7 +147,7 @@ test('la navegación separa tarjetas, conciliación y configuración en seccione
  assert.match(ui,/\{id:'settings',label:'Configuración'\}/);
  assert.match(ui,/h\.startsWith\('tarjetas de crédito'\)\)return 'cards'/);
  assert.match(ui,/h\.startsWith\('conciliación bancaria'\)\)return 'reconciliation'/);
- assert.match(html,/<h2>Tarjetas de crédito<\\/h2>/);
+ assert.match(html,/<h2>Tarjetas de crédito<\/h2>/);
  assert.match(html,/id="finance-card-accounts"/);
  assert.match(ui,/\$\('finance-card-accounts'\)\.innerHTML=v\.accounts\.filter\(a=>a\.kind==='credit_card'\)/);
 });
