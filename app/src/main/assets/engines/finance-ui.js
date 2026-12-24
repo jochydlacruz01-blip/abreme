@@ -344,6 +344,24 @@ function csvCell(value){let s=String(value??'');const first=s.trimStart().charAt
 function field(form,name){const el=form.elements.namedItem(name);return el?el.value.trim():'';}
 function account(form,name='accountId'){return field(form,name);}
 function date(form){return field(form,'date')||today();}
+function renderMonthlyReport(x){
+ const period=(()=>{const [y,m]=x.month.split('-').map(Number);return new Date(y,m-1,1).toLocaleDateString('es',{month:'long',year:'numeric'});})();
+ const categorySection=(title,items,kind,emptyText)=>{
+  const total=items.reduce((sum,row)=>sum+BigInt(row.amount),0n);
+  const rows=items.length?items.map((row,index)=>'<li class="finance-report-row"><span class="finance-report-rank">'+(index+1)+'</span><span class="finance-report-category">'+esc(row.category)+'</span><strong class="finance-report-amount">'+esc(money(row.amount,x.currency))+'</strong></li>').join(''):'<li class="finance-report-empty">'+emptyText+'</li>';
+  return '<section class="finance-report-section"><div class="finance-report-section-head"><h3>'+title+'</h3><span>'+items.length+' '+(items.length===1?'categoría':'categorías')+'</span></div><ul class="finance-report-list">'+rows+'</ul>'+(items.length?'<p class="finance-report-subtotal">Total por categoría <strong>'+esc(money(total.toString(),x.currency))+'</strong></p>':'')+'</section>';
+ };
+ const net=BigInt(x.net),netLabel=net>0n?'Superávit del periodo':net<0n?'Déficit del periodo':'Balance neto del periodo';
+ const netClass=net>0n?'positive':net<0n?'negative':'neutral';
+ return '<article class="finance-monthly-report" aria-label="Reporte financiero mensual">'+
+ '<header class="finance-report-header"><div><span class="finance-report-eyebrow">REPORTE FINANCIERO</span><h3>Resumen de '+esc(period)+'</h3><p>Moneda del informe: <strong>'+esc(x.currency)+'</strong>. Los importes se muestran en esta moneda y no se combinan con otras.</p></div><span class="finance-report-period">'+esc(x.month)+'</span></header>'+
+ '<section class="finance-report-summary" aria-label="Resumen del periodo">'+
+ '<div class="finance-report-metric income"><span>Ingresos registrados</span><strong>'+esc(money(x.income,x.currency))+'</strong></div>'+
+ '<div class="finance-report-metric expense"><span>Gastos registrados</span><strong>'+esc(money(x.expense,x.currency))+'</strong></div>'+
+ '<div class="finance-report-metric net '+netClass+'"><span>'+netLabel+'</span><strong>'+esc(money(x.net,x.currency))+'</strong></div></section>'+
+ '<div class="finance-report-breakdown">'+categorySection('Ingresos por categoría',x.incomeCategories,'income','No hay ingresos por categoría registrados en este periodo.')+categorySection('Gastos por categoría',x.expenseCategories,'expense','No hay gastos por categoría registrados en este periodo.')+'</div>'+
+ '<footer class="finance-report-notes"><h4>Cómo interpretar este reporte</h4><ul><li>El neto corresponde a ingresos registrados menos gastos registrados.</li><li>Las transferencias entre tus propias cuentas no se consideran ingresos ni gastos.</li><li>Los ajustes de saldo no se presentan como ingresos o gastos.</li><li>Este informe refleja los datos guardados en la aplicación; revisa que estén completos antes de tomar decisiones.</li></ul><p>Información descriptiva, no una recomendación financiera.</p></footer></article>';
+}
 function submit(form){
  const action=form.dataset.financeAction, f=n=>field(form,n), id=newId();let result;
  switch(action){
@@ -381,7 +399,7 @@ function submit(form){
  result=W.closeMonth(localStorage,m,currency,'month-close-'+m+'-'+currency+'-'+id,date(form));status('Cierre mensual guardado con snapshot auditado.');break;
  }
  case 'month-reopen':{result=W.reopenMonth(localStorage,f('closeId'),f('reason'),'audit-'+id,date(form));status('Periodo reabierto con motivo y auditoría.');break;}
- case 'report':{const m=f('month')||month(),currency=f('currency').toUpperCase(),x=W.reportByCategory(localStorage,m,currency);const rows=(title,items)=>'<h3>'+title+'</h3>'+(items.length?items.map(v=>'<div class="i">'+esc(v.category)+' · '+money(v.amount,currency)+'</div>').join(''):'<p>Sin movimientos.</p>');$('finance-report-details').innerHTML='<div class="i"><b>'+esc(x.month)+' · '+esc(x.currency)+'</b><p>Ingresos: '+money(x.income,currency)+' · Gastos: '+money(x.expense,currency)+' · Neto: '+money(x.net,currency)+'</p></div>'+rows('Ingresos por categoría',x.incomeCategories)+rows('Gastos por categoría',x.expenseCategories);status('Reporte calculado y desglosado por categoría.');break;}
+ case 'report':{const m=f('month')||month(),currency=f('currency').toUpperCase(),x=W.reportByCategory(localStorage,m,currency);$('finance-report-details').innerHTML=renderMonthlyReport(x);status('Reporte mensual generado con importes separados por moneda y categorías.');break;}
  case 'csv':{const s=W.getState(localStorage),m=f('month')||month(),rows=[['Fecha','Tipo','Cuenta','Categoría','Importe_unidades_menores','Moneda_ISO_4217','Nota']];for(const t of s.transactions.filter(x=>x.date.startsWith(m))){const a=s.accounts.find(x=>x.id===t.accountId);rows.push([t.date,t.type,a?a.name:t.accountId,t.category||t.type,String(t.amount),a?a.currency:'',t.note||'']);}const csv='\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n');if(window.Android&&Android.compartir)Android.compartir(csv);else{const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='misueldo-'+m+'.csv';a.click();URL.revokeObjectURL(url);}status('CSV del mes generado.');break;}
  case 'backup':{const raw=W.exportBackup(localStorage);$('finance-backup-text').value=raw;status('Respaldo financiero generado y validado. Cópialo y guárdalo fuera del dispositivo.');break;}
  case 'restore':{const raw=f('backup');if(!confirm('Restaurar solo si el almacenamiento financiero está vacío. Los datos heredados no se borran. ¿Continuar?'))return;W.restore(localStorage,raw);status('Respaldo restaurado y verificado.');break;}
