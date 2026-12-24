@@ -115,8 +115,17 @@ class MainActivity : Activity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode == VOICE_REQUEST_CODE) {
             val spoken = if (resultCode == RESULT_OK) data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull() else null
-            val payload = org.json.JSONObject.quote(spoken ?: "")
-            financeWebView?.post { financeWebView?.evaluateJavascript("window.PrimordiasFinancVoiceUI && window.PrimordiasFinancVoiceUI.onResult($payload)", null) }
+            financeWebView?.post {
+                val message = if (resultCode == RESULT_OK && !spoken.isNullOrBlank()) {
+                    val payload = org.json.JSONObject.quote(spoken)
+                    "(function(){var ui=window.PrimordiasFinancVoiceUI;if(ui&&typeof ui.onResult==='function'){ui.onResult($payload);return;}var s=document.getElementById('finance-voice-status');if(s)s.textContent='Se recibió tu voz, pero el formulario de voz aún no está listo. Cierra y vuelve a abrir esta pantalla.';})()"
+                } else {
+                    val reason = if (resultCode == RESULT_OK) "No se reconocieron palabras. Inténtalo de nuevo." else "El reconocimiento se canceló. No se guardó ningún movimiento."
+                    val safeReason = org.json.JSONObject.quote(reason)
+                    "(function(){var ui=window.PrimordiasFinancVoiceUI;if(ui&&typeof ui.onError==='function'){ui.onError($safeReason);return;}var s=document.getElementById('finance-voice-status');if(s)s.textContent=$safeReason;})()"
+                }
+                financeWebView?.evaluateJavascript(message, null)
+            }
             return
         }
         if (requestCode == FILE_CHOOSER_REQUEST_CODE) {
