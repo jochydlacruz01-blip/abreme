@@ -14,7 +14,7 @@ function migrateLegacyDatabase(legacy,options={}){
  for(const [category,limit] of Object.entries(legacy.pres)){
   if(typeof category!=='string'||!category.trim()||!Number.isSafeInteger(limit)||limit<=0)fail('Presupuesto heredado inválido');
  }
- const s=E.createState();
+ const s=E.createState();s.settings.primaryCurrency=currency;
  const historicalDates=[...legacy.movs.filter(m=>m&&validDate(m.fecha)).map(m=>m.fecha),...legacy.fijos.filter(f=>f&&validMonth(f.desde)).map(f=>f.desde+'-01')].sort();
  const createdAt=historicalDates[0]||options.migrationDate||'1970-01-01';
  if(!validDate(createdAt))fail('Fecha de migración inválida');
