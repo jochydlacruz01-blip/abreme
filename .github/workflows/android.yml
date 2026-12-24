@@ -49,7 +49,14 @@ jobs:
         run: |
           set -euo pipefail
           aab="app/build/outputs/bundle/release/app-release.aab"
-          native_libs="$(unzip -Z1 "$aab" | grep -E '(^|/)lib/[^/]+/[^/]+\\.so
+          native_libs=$(unzip -Z1 "$aab" | grep -E '[.]so$' || true)
+          if [[ -z "$native_libs" ]]; then
+            echo "No native shared libraries are bundled; no packaged ELF libraries require 16 KB alignment checks."
+          else
+            echo "::warning::Native libraries are present. Verify each ELF library's 16 KB page-size compatibility before release."
+            printf '%s\n' "$native_libs"
+          fi
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
