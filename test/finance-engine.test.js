@@ -993,3 +993,15 @@ test('la reversión de retiro no permite superar el objetivo actual de la meta',
  assert.throws(()=>E.reverseTransaction(s,'goal-target-withdrawal','goal-target-withdrawal-reversal','2026-05-22'),/superaría el objetivo/);
  assert.equal(s.goals[0].saved,3000);
 });
+
+test('el historial de presupuestos admite categorías largas y no genera alertas falsas',()=>{
+ let s=base();
+ const category='Servicios profesionales y mantenimiento especializado de equipos del negocio';
+ s=E.setBudget(s,{id:'long-category-budget',category,month:'2026-05',currency:'DOP',limit:15000},'audit-long-budget','2026-05-01');
+ let snapshot=E.prepareMonthlyClose(s,'2026-05','DOP');
+ assert.equal(snapshot.budgets[0].category,category);
+ assert.deepEqual(snapshot.historicalWarnings,[]);
+ s=E.removeBudget(s,category,'2026-05','audit-long-budget-remove','2026-06-03','DOP');
+ snapshot=E.prepareMonthlyClose(s,'2026-05','DOP');
+ assert.equal(snapshot.budgets[0].limit,15000);
+});
