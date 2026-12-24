@@ -629,5 +629,5 @@ test('el reporte mensual desglosa categorías y refleja reversión en la categor
  assert.equal(report.income,90000);
  assert.equal(report.expense,3000);
  assert.deepEqual(report.incomeCategories,[{category:'Sueldo',amount:90000}]);
- assert.deepEqual(report.expenseCategories,[{category:'Transporte',amount:3000},{category:'Alimentación',amount:-12000}]);
+ assert.deepEqual(report.expenseCategories,[{category:'Alimentación',amount:-12000},{category:'Transporte',amount:3000}]);
 });
