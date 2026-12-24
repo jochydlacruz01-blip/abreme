@@ -1005,3 +1005,18 @@ test('el historial de presupuestos admite categorías largas y no genera alertas
  snapshot=E.prepareMonthlyClose(s,'2026-05','DOP');
  assert.equal(snapshot.budgets[0].limit,15000);
 });
+
+test('el periodo cerrado también bloquea cambios de deudas y metas sin movimiento bancario',()=>{
+ let s=base();
+ s=E.createDebt(s,{id:'locked-debt',name:'Deuda protegida',currency:'DOP',principal:20000,createdAt:'2026-01-01'});
+ s=E.createGoal(s,{id:'locked-goal',name:'Meta protegida',currency:'DOP',target:15000,createdAt:'2026-01-01'});
+ const closed=E.closeMonth(s,'2026-05','DOP','close-nonledger-entities','2026-06-01');
+ assert.throws(()=>E.createDebt(closed,{id:'debt-created-in-closed-month',name:'No permitido',currency:'DOP',principal:1000,createdAt:'2026-05-15'}),/periodo está cerrado/);
+ assert.throws(()=>E.createGoal(closed,{id:'goal-created-in-closed-month',name:'No permitido',currency:'DOP',target:1000,createdAt:'2026-05-15'}),/periodo está cerrado/);
+ assert.throws(()=>E.addDebtPayment(closed,'locked-debt',1000,'legacy-payment-in-closed-month','2026-05-20'),/periodo está cerrado/);
+ assert.throws(()=>E.updateDebtPrincipal(closed,'locked-debt',25000,'audit-locked-debt-update','2026-05-21'),/periodo está cerrado/);
+ assert.throws(()=>E.updateGoalTarget(closed,'locked-goal',18000,'audit-locked-goal-update','2026-05-22'),/periodo está cerrado/);
+ assert.throws(()=>E.contribute(closed,'locked-goal',1000,'legacy-goal-contribution','2026-05-23'),/periodo está cerrado/);
+ assert.equal(closed.debts[0].principal,20000);
+ assert.equal(closed.goals[0].target,15000);
+});
