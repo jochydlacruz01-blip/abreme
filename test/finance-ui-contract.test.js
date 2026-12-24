@@ -24,3 +24,13 @@ test('la interfaz conserva los flujos de respaldo, recuperación y conciliación
  assert.match(ui,/W\.recordReconciliation\(/);
  assert.match(ui,/W\.replaceBackup\(/);
 });
+
+test('el registro financiero ofrece categorías de gastos predefinidas y permite categorías personalizadas',()=>{
+ const catalog=html.match(/<datalist id="finance-expense-categories">([\\s\\S]*?)<\\/datalist>/);
+ assert.ok(catalog,'Debe existir el catálogo de categorías');
+ for(const group of ['Alimentación','Vivienda','Educación','Salud','Personal','Familia','Vehículo','Finanzas','Impuestos y trámites','Trabajo','Extraordinarios'])assert.ok(catalog[1].includes(group),'Falta grupo '+group);
+ const categoryFields=[...html.matchAll(/<input name="category"([^>]*)>/g)].map(m=>m[1]);
+ assert.ok(categoryFields.length>=3,'Los movimientos, presupuestos y recurrencias deben aceptar categoría');
+ assert.ok(categoryFields.every(attrs=>attrs.includes('list="finance-expense-categories"')),'Todos los campos deben mostrar sugerencias sin bloquear categorías propias');
+ assert.match(html,/categoría personalizada/i);
+});
