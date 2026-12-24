@@ -379,3 +379,15 @@ test('la conciliación acepta encabezados CSV habituales en español sin adivina
  assert.match(ui,/La moneda del archivo no coincide con la cuenta bancaria seleccionada/);
  assert.match(ui,/matches.length>1/);
 });
+
+
+test('los presupuestos explican su propósito y mantienen la eliminación como acción avanzada',()=>{
+ assert.match(html,/Define cuánto quieres gastar al mes en cada categoría/);
+ assert.match(html,/¿En qué quieres controlar tus gastos\?/);
+ assert.match(html,/¿Cuánto quieres gastar como máximo\?/);
+ assert.match(html,/Si no eliges un mes, se utilizará el mes actual/);
+ assert.match(html,/<details><summary>Quitar un presupuesto<\/summary>/);
+ assert.match(html,/no borra tus movimientos ni gastos anteriores/);
+ assert.match(ui,/W\.setBudget\(localStorage/);
+ assert.match(ui,/W\.removeBudget\(localStorage/);
+});
