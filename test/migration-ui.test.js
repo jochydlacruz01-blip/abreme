@@ -20,3 +20,12 @@ test('la interfaz ofrece una vista previa de migración claramente no destructiv
   assert.doesNotMatch(app,/commitPreparedMigration\s*\(/);
   assert.doesNotMatch(app,/loadOrMigrate\s*\(/);
 });
+
+test('el primer inicio muestra bienvenida y configuración, no la pantalla heredada larga',()=>{
+  assert.match(html,/<section id="finance-onboarding"[\\s\\S]*?Toma el control de tu dinero/);
+  assert.match(html,/<div id="legacy-panel" hidden>/);
+  assert.ok(html.indexOf('id="finance-onboarding"')<html.indexOf('id="legacy-panel"'),'La bienvenida debe aparecer antes del panel heredado');
+  assert.match(html,/welcome-features/);
+  assert.match(html,/welcome-setup/);
+  assert.match(html,/Tus datos anteriores se revisarán y copiarán solo después de tu confirmación/);
+});
