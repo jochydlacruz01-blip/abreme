@@ -59,7 +59,7 @@ function setupFinanceNavigation(){
  const category=heading=>{
   const h=heading.trim().toLowerCase();
   if(h==='cuentas'||h.startsWith('transferencias')||h.startsWith('ajuste y conciliación')||h.startsWith('conversión explícita')||h.startsWith('revertir movimiento')||h.startsWith('tarjetas de crédito'))return 'money';
-  if(h.startsWith('conciliación bancaria')||h==='reportes'||h.startsWith('auditoría'))return 'control';
+  if(h.startsWith('conciliación bancaria')||h==='reportes'||h.startsWith('auditoría')||h.startsWith('cierre mensual'))return 'control';
   if(h.startsWith('historial')||h.startsWith('ingresos y gastos')||h.startsWith('movimientos recurrentes'))return 'movements';
   if(h==='deudas')return 'commitments';
   if(h.startsWith('metas de ahorro')||h==='presupuestos')return 'plans';
