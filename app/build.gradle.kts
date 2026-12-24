@@ -1,3 +1,4 @@
+plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 val uploadStoreFile = providers.environmentVariable("MISUELDO_UPLOAD_STORE_FILE").orNull
 val uploadStorePassword = providers.environmentVariable("MISUELDO_UPLOAD_STORE_PASSWORD").orNull
 val uploadKeyAlias = providers.environmentVariable("MISUELDO_UPLOAD_KEY_ALIAS").orNull
@@ -9,7 +10,6 @@ if (providers.gradleProperty("requireUploadSigning").orNull == "true" && !hasUpl
     throw GradleException("Signed release requested, but upload-key environment variables are incomplete.")
 }
 
-plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 android {
     namespace = "com.isaias.misueldo"
     compileSdk = 36
