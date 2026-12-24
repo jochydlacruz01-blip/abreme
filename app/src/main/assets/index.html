@@ -333,6 +333,97 @@ a{color:#69d8d4}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
+
+/* Sistema visual unificado: noche azul, superficies profundas, cian y oro. */
+:root{
+ color-scheme:dark;
+ --ms-bg:#071522;--ms-bg-soft:#0b1e2e;--ms-surface:#10283b;--ms-surface-2:#15344a;
+ --ms-surface-3:#1a3d53;--ms-ink:#edf6fb;--ms-muted:#a8bdca;--ms-line:#29485c;
+ --ms-green:#20b8c7;--ms-deep:#0b263b;--ms-gold:#e8bd69;
+ --ms-cyan:#38c6d4;--ms-shadow:0 16px 40px #020b1280;
+}
+html{background:var(--ms-bg);min-height:100%}
+body{
+ background:radial-gradient(ellipse at 8% -5%,#12465b88 0,transparent 36%),
+ radial-gradient(ellipse at 95% 8%,#6a512522 0,transparent 26%),
+ linear-gradient(155deg,#071522 0%,#0a1c2b 55%,#0d2232 100%)!important;
+ color:var(--ms-ink)!important;
+}
+header{
+ background:linear-gradient(118deg,#091e31 0%,#103b55 62%,#087f91 100%)!important;
+ border:1px solid #28758a!important;box-shadow:0 18px 48px #020b1266!important;
+}
+header #det{color:#c2e7ef!important}
+h2{color:#d9f3f8!important;border-color:#29485c!important}
+#legacy-panel,.finance-pane,.finance-dashboard,#finance-panel form,
+#finance-panel>.i:first-child,.finance-voice-card,#finance-onboarding,
+.finance-getting-started,.finance-account-card,.finance-kpi,
+.finance-card-fields,.i,#finance-voice-card{
+ color:var(--ms-ink)!important;background:linear-gradient(150deg,#153247,#10283b)!important;
+ border-color:#294b60!important;box-shadow:0 10px 28px #020b1240!important;
+}
+#finance-onboarding{background:#10283b!important}
+.finance-pane{border-radius:20px!important}
+.finance-pane>h2{color:#d9f3f8!important;border-color:#29485c!important}
+.finance-dashboard-head h2,.finance-dashboard-section h3,
+.finance-section-head h3,.finance-account-card strong,.finance-account-card b,
+.finance-kpi strong{color:#f0f8fc!important}
+.finance-dashboard-head p,.finance-pane>p,#finance-panel small,
+#finance-panel p,.finance-kpi span,.finance-kpi small,
+.finance-account-card span,.finance-account-card small,
+.finance-dashboard .finance-section-head label{color:#a8bdca!important}
+.finance-dashboard-section{border-color:#29485c!important}
+.finance-empty{background:#0d2334!important;border-color:#456176!important;color:#b4c7d2!important}
+.finance-currency-chip{background:#123b4b!important;border-color:#267183!important;color:#d8f7fa!important}
+.finance-currency-group .finance-kpi:first-child{border-top-color:#29c6a3!important}
+.finance-currency-group .finance-kpi:nth-child(2){border-top-color:#e8bd69!important}
+.finance-currency-group .finance-kpi:nth-child(3){border-top-color:#42b7e2!important}
+#finance-nav{background:#091b2a!important;border:1px solid #203d50;border-radius:16px;padding:9px!important;box-shadow:0 8px 24px #020b1240}
+#finance-nav button{background:#132d40!important;border-color:#294b60!important;color:#c4d8e3!important}
+#finance-nav button[aria-selected="true"]{background:linear-gradient(130deg,#087f91,#145c7b)!important;border-color:#35b8c8!important;color:#fff!important;box-shadow:0 6px 18px #087f9140!important}
+.finance-quick-actions button{background:#12364a!important;border-color:#286078!important;color:#d9f5f8!important}
+.finance-quick-actions button:hover{background:#19485d!important}
+input,select,textarea{
+ color:#edf6fb!important;background:#0a1d2c!important;border:1px solid #35566b!important;
+ color-scheme:dark;box-shadow:inset 0 1px 2px #020b1230;
+}
+input::placeholder,textarea::placeholder{color:#8099a9!important;opacity:1}
+input:focus,select:focus,textarea:focus{border-color:#38c6d4!important;box-shadow:0 0 0 3px #38c6d426!important}
+.finance-field,.welcome-setup label{color:#c8dce6!important}
+.finance-card-fields legend{color:#a9dbe2!important}
+button{
+ color:#fff!important;background:linear-gradient(125deg,#0b91a5,#145d7c)!important;
+ border:1px solid #2b9bad!important;box-shadow:0 5px 14px #020b124d!important;
+}
+button:hover{filter:brightness(1.13)}
+button:focus-visible,#finance-nav button:focus-visible{outline-color:#e8bd69!important}
+#finance-status{background:#09283b!important;border:1px solid #24748a!important;color:#e8f7fb!important}
+#finance-activate{background:linear-gradient(120deg,#b8893c,#846022)!important;border-color:#d4aa5a!important}
+.welcome-brand{background:#0c2233!important;color:#eff9fc!important;border-color:#29485c!important}
+.welcome-hero{background:radial-gradient(circle at 90% 5%,#1d759044 0,transparent 30%),linear-gradient(125deg,#091e31,#164d70 72%,#087f91)!important}
+.welcome-setup{background:#10283b!important}
+.welcome-step b,.welcome-setup label{color:#e2f1f6!important}
+.welcome-step small,.welcome-migration{color:#a8bdca!important}
+.welcome-privacy{background:#342d20!important;border-color:#e8bd69!important;color:#e9d8b6!important}
+.finance-getting-started{background:linear-gradient(135deg,#15364a,#10283b)!important;border-color:#286078!important}
+.finance-getting-started h2{color:#e4f5fa!important}
+.finance-getting-started p,.finance-getting-started-actions small{color:#b2c8d4!important}
+.finance-voice-card #finance-voice-preview{background:#0b2030!important;border-color:#31556a!important}
+.finance-voice-card #finance-voice-preview button+button{background:#465d6c!important}
+.finance-currency-group>.finance-currency-label{color:#b5cbd7!important}
+#finance-report-details,#finance-bank-match-results,#finance-bank-history,
+#finance-month-close-history,#finance-audit,#finance-transactions,
+#finance-totals,#finance-accounts,#finance-debts,#finance-goals,#finance-budgets,#finance-rules{
+ color:var(--ms-ink)!important;
+}
+#finance-panel .ok{color:#69dfbd!important}
+#finance-panel .mal{color:#ff9b91!important}
+@media(max-width:620px){
+ body{padding:10px!important}
+ .finance-pane,.finance-dashboard{background:#10283b!important}
+ #finance-nav{border-radius:13px}
+}
+
 </style></head><body>
 <section id="finance-onboarding" aria-labelledby="finance-onboarding-title">
  <div class="welcome-brand"><span class="welcome-mark" aria-hidden="true">P</span><span>PrimordiasFinanc</span><span class="welcome-edition">FINANZAS PERSONALES</span></div>
