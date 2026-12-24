@@ -594,3 +594,27 @@ test('valida que el capital pagado coincida con el historial y que ningún pago 
  assert.equal(reversed.debts[0].paid,0);
  assert.equal(E.importBackup(E.exportBackup(reversed)).debts[0].paid,0);
 });
+
+test('los reportes netean reversiones según el tipo de movimiento original',()=>{
+ let s=base();
+ s=E.postTransaction(s,{id:'expense-to-reverse',type:'expense',accountId:'cash',category:'Comida',amount:5000,date:'2026-04-02'});
+ s=E.reverseTransaction(s,'expense-to-reverse','expense-reversed','2026-04-03');
+ s=E.postTransaction(s,{id:'income-to-reverse',type:'income',accountId:'cash',category:'Sueldo',amount:8000,date:'2026-04-04'});
+ s=E.reverseTransaction(s,'income-to-reverse','income-reversed','2026-04-05');
+ assert.deepEqual(E.monthlyReport(s,'2026-04','DOP'),{month:'2026-04',currency:'DOP',income:0,expense:0,net:0});
+});
+test('los presupuestos separan monedas y descuentan reversiones de gastos',()=>{
+ let s=base();
+ s=E.addAccount(s,{id:'usd',name:'Cuenta USD',currency:'USD',openingBalance:50000,createdAt:'2026-01-01'});
+ s=E.postTransaction(s,{id:'food-dop',type:'expense',accountId:'cash',category:'Comida',amount:5000,date:'2026-04-02'});
+ s=E.reverseTransaction(s,'food-dop','food-dop-reversed','2026-04-03');
+ s=E.postTransaction(s,{id:'food-usd',type:'expense',accountId:'usd',category:'Comida',amount:3000,date:'2026-04-04'});
+ s=E.setBudget(s,{id:'budget-dop',category:'Comida',month:'2026-04',currency:'DOP',limit:10000});
+ s=E.setBudget(s,{id:'budget-usd',category:'Comida',month:'2026-04',currency:'USD',limit:5000});
+ const status=E.budgetStatus(s,'2026-04').sort((a,b)=>a.currency.localeCompare(b.currency));
+ assert.deepEqual(status.map(x=>[x.currency,x.spent,x.remaining]),[['DOP',0,10000],['USD',3000,2000]]);
+ assert.equal(s.budgets.length,2);
+ const updated=E.setBudget(s,{id:'new-id',category:'Comida',month:'2026-04',currency:'USD',limit:7000});
+ assert.equal(updated.budgets.length,2);
+ assert.equal(updated.budgets.find(x=>x.currency==='USD').limit,7000);
+});
