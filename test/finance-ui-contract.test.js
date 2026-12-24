@@ -178,7 +178,7 @@ test('resumen financiero usa etiquetas compactas y tarjetas adaptadas a móvil',
 
 test('la navegación simplificada conserva acceso a módulos avanzados',()=>{
  const groups=[...ui.matchAll(/\{id:'([^']+)',label:'([^']+)'\}/g)].map(m=>m[2]);
- assert.deepEqual(groups,['Inicio','Movimientos','Cuentas','Planes','Más']);
+ assert.deepEqual(groups,['Inicio','Movimientos','Cuentas','Presupuestos','Ahorro y deudas','Reportes','Ajustes']);
  assert.match(ui,/h\.startsWith\('tarjetas de crédito'\)\)return 'accounts'/);
  assert.match(ui,/h==='deudas'\|\|h\.startsWith\('metas de ahorro'\)\|\|h==='presupuestos'\)return 'plans'/);
 
