@@ -71,8 +71,8 @@ function setupFinanceNavigation(){
 }
 
 function refresh(){
- const panel=$('finance-panel'),enabled=active();$('legacy-panel').hidden=enabled;if(!enabled){panel.hidden=true;$('finance-activate').hidden=false;return;}
- panel.hidden=false;$('finance-activate').hidden=true;
+ const panel=$('finance-panel'),enabled=active();$('legacy-panel').hidden=enabled;if(!enabled){panel.hidden=true;$('finance-onboarding').hidden=false;$('finance-activate').hidden=false;return;}
+ panel.hidden=false;$('finance-onboarding').hidden=true;$('finance-activate').hidden=true;
  try{
   const s=W.getState(localStorage),v=W.balances(localStorage);const dashboardMonth=$('finance-dashboard-month').value||month();if(!$('finance-dashboard-month').value)$('finance-dashboard-month').value=dashboardMonth;const statementMonth=$('finance-card-month').value||month();if(!$('finance-card-month').value)$('finance-card-month').value=statementMonth;
   const currencies=[...new Set(s.accounts.map(a=>a.currency))].sort();const dashboardCurrencies=currencies.length?currencies:['DOP'];
