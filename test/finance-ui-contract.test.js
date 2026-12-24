@@ -111,3 +111,16 @@ test('la interfaz audita cambios de presupuesto y permite consultar meses anteri
  assert.match(html,/Fecha del cambio de presupuesto/);
  assert.match(ui,/Cuentas: '\+\(snap\.accounts\|\|\[\]\)\.length/);
 });
+
+
+test('los valores dinámicos insertados en HTML se escapan antes de renderizarse',()=>{
+ assert.match(ui,/esc\(a\.currency\)/);
+ assert.match(ui,/esc\(r\.type\)/);
+ assert.match(ui,/esc\(r\.day\)/);
+ assert.match(ui,/esc\(d\.installments\)/);
+ assert.match(ui,/esc\(b\.currency\|\|primaryCurrency\(\)\)/);
+ assert.match(ui,/esc\(a\.name\)/);
+ assert.match(ui,/esc\(d\.name\)/);
+ assert.match(ui,/esc\(g\.name\)/);
+ assert.match(ui,/const esc=s=>String\(s\?\?''\)\.replace/);
+});
