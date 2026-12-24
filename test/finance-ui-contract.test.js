@@ -313,3 +313,19 @@ test('la navegación separa Gestión y el centro de reportes muestra instruccion
 test('el mes actual se propone automáticamente al abrir el centro de reportes',()=>{
  assert.match(ui,/reportMonth\.value=month\(\)/);
 });
+
+test('las copias de seguridad se explican con tres acciones claras y conservan recuperación avanzada',()=>{
+ assert.match(html,/Copias de seguridad/);
+ assert.match(html,/Guardar copia de seguridad/);
+ assert.match(html,/Elegir copia para recuperar/);
+ assert.match(html,/Reemplazar con una copia/);
+ assert.match(html,/finance-backup-file/);
+ assert.match(html,/Opciones avanzadas/);
+ assert.match(ui,/W\.exportBackup\(localStorage\)/);
+ assert.match(ui,/W\.restore\(localStorage,raw\)/);
+ assert.match(ui,/W\.replaceBackup\(localStorage,raw,localStorage\.getItem\(KEY\)\)/);
+ assert.match(ui,/backupFile\.addEventListener\('change'/);
+ assert.match(k,/fun guardarRespaldo\(contenido: String, nombre: String\)/);
+ assert.match(k,/Intent\.ACTION_CREATE_DOCUMENT/);
+ assert.match(k,/contentResolver\.openOutputStream\(uri, "w"\)/);
+});
