@@ -424,6 +424,36 @@ button:focus-visible,#finance-nav button:focus-visible{outline-color:#e8bd69!imp
  #finance-nav{border-radius:13px}
 }
 
+
+/* Paneles analíticos del dashboard: comparaciones y categorías sin mezclar divisas. */
+.finance-dashboard-insights{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.finance-insight-card{min-width:0;padding:16px;border:1px solid #294b60;border-radius:16px;background:linear-gradient(145deg,#15364b,#10283b);box-shadow:0 9px 24px #020b1238}
+.finance-insight-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.finance-insight-head h3{margin:0;color:#e8f5fa;font-size:14px}
+.finance-insight-head span{color:#83cbd2;font-size:11px;font-weight:800;letter-spacing:.7px}
+.finance-trend{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;min-height:154px}
+.finance-trend-month{display:flex;min-width:0;height:146px;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}
+.finance-trend-values{display:flex;align-items:flex-end;justify-content:center;gap:3px;width:100%;height:112px;border-bottom:1px solid #345469}
+.finance-trend-bar{display:block;width:min(13px,36%);min-height:2px;border-radius:5px 5px 1px 1px}
+.finance-trend-bar.income{background:linear-gradient(180deg,#39d9bd,#148f91)}
+.finance-trend-bar.expense{background:linear-gradient(180deg,#f1c875,#b77e3a)}
+.finance-trend-month small{color:#a9bfcc;font-size:10px}
+.finance-chart-legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;color:#b6cbd6;font-size:11px}
+.finance-chart-legend span:before{content:"";display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:3px;background:#39d9bd}
+.finance-chart-legend .expense-key:before{background:#e8bd69}
+.finance-category-chart{display:flex;align-items:center;gap:18px;min-height:148px}
+.finance-donut{flex:0 0 126px;width:126px;height:126px;border-radius:50%;position:relative;display:grid;place-items:center}
+.finance-donut:after{content:"";position:absolute;inset:17px;border-radius:50%;background:#10283b;border:1px solid #294b60}
+.finance-donut-total{position:relative;z-index:1;text-align:center;color:#edf6fb;font-size:11px;font-weight:800}
+.finance-donut-total small{display:block;color:#9fb7c5;font-size:9px;font-weight:600}
+.finance-category-legend{display:grid;gap:8px;min-width:0;flex:1}
+.finance-category-row{display:grid;grid-template-columns:9px minmax(0,1fr) auto;align-items:center;gap:7px;color:#c6d8e2;font-size:11px}
+.finance-category-dot{width:8px;height:8px;border-radius:50%}
+.finance-category-row strong{color:#f0f7fa;font-size:10px;font-variant-numeric:tabular-nums}
+.finance-insight-empty{display:grid;place-items:center;min-height:145px;padding:18px;text-align:center;color:#9fb7c5;font-size:12px}
+@media(max-width:700px){.finance-dashboard-insights{grid-template-columns:1fr}.finance-insight-card{padding:13px}.finance-category-chart{gap:12px}.finance-donut{flex-basis:112px;width:112px;height:112px}}
+@media(max-width:360px){.finance-category-chart{align-items:flex-start;flex-direction:column}.finance-category-legend{width:100%}}
+
 </style></head><body>
 <section id="finance-onboarding" aria-labelledby="finance-onboarding-title">
  <div class="welcome-brand"><span class="welcome-mark" aria-hidden="true">P</span><span>PrimordiasFinanc</span><span class="welcome-edition">FINANZAS PERSONALES</span></div>
@@ -493,7 +523,7 @@ button:focus-visible,#finance-nav button:focus-visible{outline-color:#e8bd69!imp
  <button type="button" data-quick-action="expense">－ Registrar gasto</button>
  <button type="button" data-quick-action="account">＋ Añadir cuenta</button>
  </div>
- <div id="finance-dashboard-kpis" class="finance-kpis" aria-live="polite"></div><div class="finance-dashboard-section"><h3>Saldo neto de cuentas por moneda</h3><div id="finance-totals" class="finance-currency-totals"></div></div><div class="finance-dashboard-section"><div class="finance-section-head"><h3>Cuentas y tarjetas</h3><label>Estado de tarjeta<input id="finance-card-month" type="month"></label></div><div id="finance-accounts" class="finance-account-grid"></div></div></section>
+ <div id="finance-dashboard-kpis" class="finance-kpis" aria-live="polite"></div><div id="finance-dashboard-insights" class="finance-dashboard-insights" aria-live="polite"></div><div class="finance-dashboard-section"><h3>Saldo neto de cuentas por moneda</h3><div id="finance-totals" class="finance-currency-totals"></div></div><div class="finance-dashboard-section"><div class="finance-section-head"><h3>Cuentas y tarjetas</h3><label>Estado de tarjeta<input id="finance-card-month" type="month"></label></div><div id="finance-accounts" class="finance-account-grid"></div></div></section>
  <h2>Preferencias</h2><form id="finance-primary-currency-form"><label>Moneda principal<select id="finance-primary-currency" data-currency-options required></select></label><button type="submit">Guardar moneda principal</button><small>Cambiar esta preferencia no convierte saldos ni altera movimientos históricos.</small></form>
  <h2>Cuentas</h2>
  <p>Empieza con una cuenta de efectivo, banco o ahorro. Solo completa los datos que correspondan.</p>
