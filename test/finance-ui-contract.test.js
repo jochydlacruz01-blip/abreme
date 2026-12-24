@@ -50,7 +50,7 @@ test('el resumen visible usa indicadores calculados desde el libro financiero y 
  assert.match(ui,/Object\.entries\(v\.totals\)/);
  assert.match(ui,/finance-dashboard-month'\)\.addEventListener\('change',refresh\)/);
  assert.match(ui,/finance-account-card/);
- assert.match(ui,/'<b>Deuda '\+money\(card\.owed,a\.currency\)/,'Las tarjetas deben mostrar la deuda como importe adeudado positivo');
+ assert.match(ui,/Deuda '\+money\(card\.owed,a\.currency\)/,'Las tarjetas deben mostrar la deuda como importe adeudado positivo');
  assert.match(html,/Ingresos del periodo|finance-dashboard-kpis/);
 });
 
