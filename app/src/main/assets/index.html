@@ -142,6 +142,15 @@ button{background:linear-gradient(135deg,#087f9b,#12577a)}
 .finance-getting-started-actions button{width:auto;min-width:min(100%,250px);padding:12px 18px}
 .finance-getting-started-actions small{color:#60778a}
 @media(max-width:520px){.finance-getting-started{padding:16px;border-radius:16px}.finance-getting-started-actions{align-items:stretch}.finance-getting-started-actions button{width:100%}}
+
+/* Formularios iniciales: pocos campos, etiquetas claras y opciones avanzadas bajo demanda. */
+.finance-simple-form{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+.finance-field{display:flex;flex-direction:column;gap:5px;min-width:0;color:#29465f;font-size:13px;font-weight:750}
+.finance-field input,.finance-field select{width:100%;margin:0}
+.finance-card-fields{display:grid;grid-template-columns:1fr;gap:10px;min-width:0;margin:0;padding:12px;border:1px solid #d9e6ef;border-radius:12px;background:#f7fafc}
+.finance-card-fields[hidden]{display:none}
+.finance-card-fields legend{padding:0 6px;color:#42627b;font-size:12px;font-weight:800}
+@media(min-width:760px){.finance-simple-form{grid-template-columns:repeat(2,minmax(0,1fr))!important}.finance-simple-form>button,.finance-simple-form>small,.finance-simple-form>fieldset{grid-column:1/-1}.finance-card-fields{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style></head><body>
 <section id="finance-onboarding" aria-labelledby="finance-onboarding-title">
  <div class="welcome-brand"><span class="welcome-mark" aria-hidden="true">M</span><span>MiSueldo</span><span class="welcome-edition">FINANZAS PERSONALES</span></div>
@@ -201,12 +210,35 @@ button{background:linear-gradient(135deg,#087f9b,#12577a)}
  <section class="finance-dashboard i" aria-labelledby="finance-dashboard-title"><div class="finance-dashboard-head"><div><span class="finance-eyebrow">MI SUELDO / CONTROL FINANCIERO</span><h2 id="finance-dashboard-title">Resumen financiero</h2><p>Una lectura de tus movimientos y saldos registrados, sin mezclar monedas.</p></div><label class="finance-period">Periodo<input id="finance-dashboard-month" type="month"></label></div><div id="finance-dashboard-kpis" class="finance-kpis" aria-live="polite"></div><div class="finance-dashboard-section"><h3>Saldo neto de cuentas por moneda</h3><div id="finance-totals" class="finance-currency-totals"></div></div><div class="finance-dashboard-section"><div class="finance-section-head"><h3>Cuentas y tarjetas</h3><label>Estado de tarjeta<input id="finance-card-month" type="month"></label></div><div id="finance-accounts" class="finance-account-grid"></div></div></section>
  <h2>Preferencias</h2><form id="finance-primary-currency-form"><label>Moneda principal<select id="finance-primary-currency" data-currency-options required></select></label><button type="submit">Guardar moneda principal</button><small>Cambiar esta preferencia no convierte saldos ni altera movimientos históricos.</small></form>
  <h2>Cuentas</h2>
- <form data-finance-action="account"><input name="name" required placeholder="Nombre de cuenta"><select name="currency" data-currency-options required></select><select name="kind"><option value="cash">Efectivo</option><option value="bank">Banco</option><option value="savings">Ahorro</option><option value="credit_card">Tarjeta de crédito</option></select><input name="opening" inputmode="decimal" placeholder="Saldo inicial / deuda inicial de tarjeta (opcional)"><input name="creditLimit" inputmode="decimal" placeholder="Límite de crédito (tarjetas)"><input name="statementClosingDay" type="number" min="1" max="31" placeholder="Día de corte (tarjetas)"><input name="paymentDueDay" type="number" min="1" max="31" placeholder="Día de pago (tarjetas)"><input name="date" type="date"><button>Crear cuenta</button><small>En tarjetas, este importe es la deuda inicial; las compras aumentan la deuda y los pagos se registran como transferencias desde otra cuenta.</small></form>
+ <p>Empieza con una cuenta de efectivo, banco o ahorro. Solo completa los datos que correspondan.</p>
+ <form data-finance-action="account" class="finance-simple-form">
+  <label class="finance-field">¿Cómo quieres llamar a esta cuenta?<input name="name" required placeholder="Ej. Efectivo, Banco principal"></label>
+  <label class="finance-field">Moneda<select name="currency" data-currency-options required></select></label>
+  <label class="finance-field">¿Dónde está tu dinero?<select name="kind"><option value="cash">Efectivo</option><option value="bank">Cuenta bancaria</option><option value="savings">Ahorros</option><option value="credit_card">Tarjeta de crédito</option></select></label>
+  <label class="finance-field" data-opening-label>¿Cuánto dinero tienes ahora? (opcional)<input name="opening" inputmode="decimal" placeholder="Saldo actual"></label>
+  <fieldset class="finance-card-fields" data-credit-card-fields hidden><legend>Datos de tu tarjeta</legend>
+   <label class="finance-field">Límite de crédito<input name="creditLimit" inputmode="decimal" placeholder="Ej. 50000"></label>
+   <label class="finance-field">Día de corte<input name="statementClosingDay" type="number" min="1" max="31" placeholder="1 a 31"></label>
+   <label class="finance-field">Día límite de pago<input name="paymentDueDay" type="number" min="1" max="31" placeholder="1 a 31"></label>
+  </fieldset>
+  <label class="finance-field">Fecha de inicio (opcional)<input name="date" type="date"></label>
+  <button>Guardar mi cuenta</button>
+  <small>Podrás añadir otras cuentas después. No necesitas configurar todo ahora.</small>
+ </form>
  <form data-finance-action="rename-account"><select name="accountId" data-account-options required></select><input name="name" required placeholder="Nuevo nombre de cuenta"><input name="date" type="date"><button>Renombrar cuenta conservando historial</button></form>
  <h2>Tarjetas de crédito</h2><p>Consulta deuda, crédito disponible, utilización y fecha de pago por tarjeta.</p><div id="finance-card-accounts" class="finance-account-grid"></div>
  <h2>Historial de movimientos</h2><input id="finance-tx-search" placeholder="Buscar en el historial"><input id="finance-tx-month" type="month"><div id="finance-transactions"></div><form data-finance-action="csv"><input name="month" type="month"><button>Exportar CSV del mes</button></form>
- <h2>Ingresos y gastos del espacio financiero</h2>
- <form data-finance-action="transaction"><select name="type"><option value="income">Ingreso</option><option value="expense">Gasto</option></select><select name="accountId" data-account-options required></select><input name="category" data-category-field list="finance-income-categories" required placeholder="Categoría de ingreso o gasto"><input name="amount" required inputmode="decimal" placeholder="Importe"><input name="date" type="date"><input name="note" placeholder="Nota"><button>Registrar movimiento</button></form>
+ <h2>Ingresos y gastos</h2>
+ <p>Anota el dinero que recibiste o gastaste. Puedes dejar la nota en blanco.</p>
+ <form data-finance-action="transaction" class="finance-simple-form">
+  <label class="finance-field">¿Qué quieres registrar?<select name="type"><option value="income">Recibí dinero</option><option value="expense">Gasté dinero</option></select></label>
+  <label class="finance-field">¿En qué cuenta?<select name="accountId" data-account-options required></select></label>
+  <label class="finance-field">¿En qué fue?<input name="category" data-category-field list="finance-income-categories" required placeholder="Ej. Sueldo, comida, transporte"></label>
+  <label class="finance-field">¿Cuánto dinero?<input name="amount" required inputmode="decimal" placeholder="Importe"></label>
+  <label class="finance-field">Fecha<input name="date" type="date"></label>
+  <label class="finance-field">Nota (opcional)<input name="note" placeholder="Añade un detalle si lo necesitas"></label>
+  <button>Guardar movimiento</button>
+ </form>
  <h2>Transferencias entre cuentas de la misma moneda</h2><form data-finance-action="transfer"><select name="fromAccountId" data-account-options required></select><select name="toAccountId" data-account-options required></select><input name="amount" required inputmode="decimal" placeholder="Importe"><input name="date" type="date"><input name="note" placeholder="Nota"><button>Transferir</button></form>
  <h2>Ajuste y conciliación de cuentas</h2>
  <form data-finance-action="adjust"><select name="accountId" data-account-options required></select><input name="target" required inputmode="decimal" placeholder="Saldo real contado"><input name="date" type="date"><input name="reason" required placeholder="Motivo del ajuste"><button>Ajustar saldo con auditoría</button></form>
