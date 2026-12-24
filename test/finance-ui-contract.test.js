@@ -53,3 +53,11 @@ test('el resumen visible usa indicadores calculados desde el libro financiero y 
  assert.match(ui,/card\?'Deuda '\+money\(card\.owed\)/,'Las tarjetas deben mostrar la deuda como importe adeudado positivo');
  assert.match(html,/Ingresos del periodo|finance-dashboard-kpis/);
 });
+
+test('la entrada de migración se oculta cuando el espacio financiero ya está activado',()=>{
+ assert.match(html,/id="finance-onboarding"/);
+ assert.match(html,/Revisar y activar MiSueldo/);
+ assert.match(ui,/finance-onboarding'\)\.hidden=false/);
+ assert.match(ui,/finance-onboarding'\)\.hidden=true/);
+ assert.match(html,/placeholder="Categoría de gasto"/);
+});
