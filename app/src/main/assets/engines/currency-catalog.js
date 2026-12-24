@@ -10,8 +10,8 @@ const THREE=new Set('BHD IQD JOD KWD LYD OMR TND'.split(' '));
 const digits=code=>ZERO.has(code)?0:THREE.has(code)?3:2;
 const supported=new Set(CODES);
 function valid(code){return typeof code==='string'&&supported.has(code.toUpperCase());}
-function symbol(code,locale='es-DO'){if(!valid(code))throw new Error('Moneda ISO 4217 no admitida');if(code.toUpperCase()==='DOP')return 'RDif(!valid(code))throw new Error('Moneda ISO 4217 no admitida');try{return new Intl.DisplayNames([locale],{type:'currency'}).of(code.toUpperCase())||code.toUpperCase();}catch(_){return code.toUpperCase();}}
-function region(code,locale='es'){try{const value=new Intl.DisplayNames([locale],{type:'region'}).of(code.slice(0,2));return value&&value!==code.slice(0,2)?value:'';}catch(_){return '';}}
+function name(code,locale='es'){if(!valid(code))throw new Error('Moneda ISO 4217 no admitida');try{return new Intl.DisplayNames([locale],{type:'currency'}).of(code.toUpperCase())||code.toUpperCase();}catch(_){return code.toUpperCase();}}
+function symbol(code,locale='es-DO'){if(!valid(code))throw new Error('Moneda ISO 4217 no admitida');if(code.toUpperCase()==='DOP')return 'RDtry{const value=new Intl.DisplayNames([locale],{type:'region'}).of(code.slice(0,2));return value&&value!==code.slice(0,2)?value:'';}catch(_){return '';}}
 function list(locale='es'){return CODES.map(code=>({code,name:name(code,locale),region:region(code,locale),digits:digits(code)})).sort((a,b)=>a.name.localeCompare(b.name,locale)||a.code.localeCompare(b.code));}
 function search(query,locale='es'){const normalize=value=>String(value||'').normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase(locale),q=normalize(query);return list(locale).filter(x=>!q||normalize(x.code).includes(q)||normalize(x.name).includes(q)||normalize(x.region).includes(q));}
 function toMinorUnits(value,code){
@@ -29,7 +29,6 @@ if(typeof module!=='undefined'&&module.exports)module.exports=api;
 root.MiSueldoCurrencyCatalog=api;
 })(typeof window!=='undefined'?window:globalThis);
 ;try{return new Intl.NumberFormat(locale,{style:'currency',currency:code.toUpperCase()}).formatToParts(0).find(x=>x.type==='currency')?.value||code.toUpperCase();}catch(_){return code.toUpperCase();}}
-function name(code,locale='es'){if(!valid(code))throw new Error('Moneda ISO 4217 no admitida');try{return new Intl.DisplayNames([locale],{type:'currency'}).of(code.toUpperCase())||code.toUpperCase();}catch(_){return code.toUpperCase();}}
 function region(code,locale='es'){try{const value=new Intl.DisplayNames([locale],{type:'region'}).of(code.slice(0,2));return value&&value!==code.slice(0,2)?value:'';}catch(_){return '';}}
 function list(locale='es'){return CODES.map(code=>({code,name:name(code,locale),region:region(code,locale),digits:digits(code)})).sort((a,b)=>a.name.localeCompare(b.name,locale)||a.code.localeCompare(b.code));}
 function search(query,locale='es'){const normalize=value=>String(value||'').normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase(locale),q=normalize(query);return list(locale).filter(x=>!q||normalize(x.code).includes(q)||normalize(x.name).includes(q)||normalize(x.region).includes(q));}
