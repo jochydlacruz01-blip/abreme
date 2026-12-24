@@ -89,34 +89,55 @@ button:focus-visible{outline:3px solid #d6a94d;outline-offset:2px}
 #finance-onboarding h2{margin:5px 0 8px;border:0;padding:0;color:#123e31}
 #finance-onboarding p{max-width:680px;color:#60766e}
 #finance-onboarding button{max-width:320px}
-</style></head><body>
-<div id="legacy-panel">
-<header><input type="month" id="mes"><div>Disponible</div><div id="disp"></div><div id="det"></div></header>
-<h2 id="tit">Nuevo movimiento</h2>
-<select id="tipo"><option value="g">Gasto</option><option value="i">Ingreso</option></select>
-<select id="cat"></select>
-<input id="monto" inputmode="decimal" placeholder="Monto en RD$">
-<input type="date" id="fecha">
-<input id="nota" placeholder="Nota (opcional)">
-<button id="guardar">Guardar</button>
-<label class="f"><input type="checkbox" id="fijo" style="width:auto"> Repetir cada mes (gasto o ingreso fijo)</label>
-<h2>Gastos por categoría y presupuesto</h2><div id="cats"></div>
-<div class="f"><select id="pcat"></select><input id="pmonto" inputmode="decimal" placeholder="Límite mensual"></div>
-<button id="pbtn">Guardar límite (vacío = quitar)</button>
-<h2>Fijos mensuales</h2><div id="fijos"></div><button id="aplicar">Registrar los fijos de este mes</button>
-<h2>Movimientos</h2><input id="buscar" placeholder="Buscar"><div id="lista"></div>
-<h2>Preparación de migración</h2>
-<p>Comprueba qué datos se podrían migrar al nuevo motor. Esta vista previa no modifica ni copia tus datos.</p>
-<button id="previsualizar">Previsualizar migración (solo lectura)</button>
-<div id="migracion" role="status" aria-live="polite"></div>
-<h2>Reportes y respaldo</h2>
-<button id="csv">Compartir mes (CSV para Excel)</button>
-<button id="resp">Compartir respaldo completo</button>
-<textarea id="txt" rows="3" placeholder="Pega aquí un respaldo para restaurarlo"></textarea>
-<button id="rest">Restaurar respaldo</button>
 
-</div>
-<section id="finance-onboarding" aria-labelledby="finance-onboarding-title"><span class="finance-eyebrow">CONFIGURACIÓN INICIAL</span><h2 id="finance-onboarding-title">Configura tu espacio financiero</h2><p>Elige tu moneda principal. Podrás usar cuentas en otras monedas y cambiar esta preferencia después sin convertir tus registros históricos.</p><label for="finance-onboarding-currency-search">Buscar por moneda, código o país/región</label><input id="finance-onboarding-currency-search" type="search" placeholder="Ej. yen, euro, Japón, JPY, KWD"><label for="finance-onboarding-currency">Moneda principal</label><select id="finance-onboarding-currency" required><option value="">Selecciona tu moneda principal</option></select><p>Después revisaremos y migraremos tus datos actuales conservando intacto el registro original.</p><button id="finance-activate" type="button">Revisar y activar MiSueldo</button></section>
+/* Identidad visual de MiSueldo: azul profundo, cian y acentos dorados. */
+:root{--ms-ink:#172b42;--ms-muted:#63778c;--ms-green:#087f9b;--ms-deep:#102d4b;--ms-line:#d9e6ef;--ms-gold:#d9ad58}
+body{background:radial-gradient(ellipse at 8% 0%,#dff5fa 0,transparent 40%),radial-gradient(ellipse at 95% 12%,#f8efd9 0,transparent 28%),linear-gradient(145deg,#f5f8fc,#eaf1f8);color:#172b42}
+header{background:linear-gradient(120deg,#102d4b,#12577a 68%,#0789a7);border-color:#318da5}
+button{background:linear-gradient(135deg,#087f9b,#12577a)}
+#finance-nav{background:#eef4f9}
+#finance-nav button[aria-selected="true"]{background:linear-gradient(135deg,#087f9b,#12577a);border-color:#087f9b}
+#finance-status{background:#102d4b}
+#finance-onboarding{max-width:900px;margin:clamp(18px,5vh,54px) auto;padding:0;overflow:hidden;border:1px solid #d5e4ed;border-radius:26px;background:#fff;box-shadow:0 24px 70px #183b5720}
+.welcome-brand{display:flex;align-items:center;gap:10px;padding:20px clamp(20px,4vw,38px);font-size:19px;font-weight:850;letter-spacing:-.5px;color:#102d4b;border-bottom:1px solid #e5edf3}
+.welcome-mark{display:grid;place-items:center;width:34px;height:34px;border-radius:11px;background:linear-gradient(145deg,#0aa4bd,#12618a);color:#fff;font-weight:900;box-shadow:0 5px 14px #087f9b35}
+.welcome-edition{margin-left:auto;font-size:10px;letter-spacing:1.4px;color:#8294a5}
+.welcome-hero{padding:clamp(24px,5vw,46px);background:radial-gradient(circle at 90% 5%,#1d759044 0,transparent 30%),linear-gradient(125deg,#102d4b,#164d70 72%,#087f9b);color:#fff}
+.welcome-hero .finance-eyebrow{color:#f1c976}
+.welcome-hero h1{max-width:620px;margin:10px 0;font-size:clamp(32px,6vw,52px);line-height:1.08;letter-spacing:-1.8px;color:#fff}
+.welcome-hero>p{max-width:620px;margin:12px 0 0;color:#d6eaf3;font-size:clamp(15px,2vw,18px)}
+.welcome-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:28px}
+.welcome-features article{min-width:0;padding:14px;border:1px solid #ffffff2c;border-radius:15px;background:#ffffff12;backdrop-filter:blur(8px)}
+.welcome-icon{display:grid;place-items:center;width:32px;height:32px;margin-bottom:9px;border-radius:10px;background:#ffffff1c;color:#f4d18a;font-size:19px}
+.welcome-features b,.welcome-features small{display:block}.welcome-features b{font-size:14px;color:#fff}.welcome-features small{margin-top:3px;color:#d4e6ef;font-size:12px;line-height:1.4}
+.welcome-setup{max-width:650px;margin:0 auto;padding:clamp(22px,4vw,38px)}
+.welcome-step{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.welcome-step>span{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#e5f6fa;color:#087f9b;font-weight:850}
+.welcome-step b,.welcome-step small{display:block}.welcome-step b{color:#173d59}.welcome-step small{color:#73879a;font-size:12px}
+.welcome-setup label{display:block;margin-top:12px;font-size:13px;font-weight:750;color:#29465f}
+.welcome-setup input,.welcome-setup select{margin-top:5px;border-color:#cbdce8}
+.welcome-privacy{padding:12px 14px;border-left:3px solid #d9ad58;border-radius:0 9px 9px 0;background:#fbf7ed;color:#63778c;font-size:12px}
+.welcome-setup #finance-activate{width:100%;margin-top:10px;padding:13px 18px;background:linear-gradient(110deg,#087f9b,#12577a);font-size:15px}
+.welcome-setup #finance-activate span{float:right;font-size:20px;line-height:1}
+.welcome-migration{display:block;margin-top:12px;color:#7c8d9b;line-height:1.5}
+@media(max-width:560px){#finance-onboarding{margin:8px auto;border-radius:18px}.welcome-brand{padding:15px 18px}.welcome-edition{font-size:8px;letter-spacing:.8px}.welcome-features{grid-template-columns:1fr;gap:7px;margin-top:20px}.welcome-features article{display:grid;grid-template-columns:36px 1fr;column-gap:10px;align-items:center;padding:10px}.welcome-icon{grid-row:span 2;margin:0}.welcome-features small{margin:0}.welcome-hero{padding:24px 20px}.welcome-setup{padding:22px 18px}}
+</style></head><body>
+<section id="finance-onboarding" aria-labelledby="finance-onboarding-title">
+ <div class="welcome-brand"><span class="welcome-mark" aria-hidden="true">M</span><span>MiSueldo</span><span class="welcome-edition">FINANZAS PERSONALES</span></div>
+ <div class="welcome-hero"><span class="finance-eyebrow">TU DINERO, MÁS CLARO</span><h1 id="finance-onboarding-title">Toma el control de tu dinero.</h1><p>Organiza tus ingresos, gastos, cuentas y metas desde un solo lugar. Sin complicaciones y con tus monedas siempre separadas.</p>
+ <div class="welcome-features">
+  <article><span class="welcome-icon">↗</span><b>Tu panorama</b><small>Entiende cómo se mueve tu dinero.</small></article>
+  <article><span class="welcome-icon">▤</span><b>Tus cuentas</b><small>Controla efectivo, bancos y tarjetas.</small></article>
+  <article><span class="welcome-icon">◎</span><b>Tus objetivos</b><small>Presupuesta, ahorra y planifica.</small></article>
+ </div></div>
+ <div class="welcome-setup"><div class="welcome-step"><span>01</span><div><b>Configura tu espacio</b><small>Solo necesitamos tu moneda principal para comenzar.</small></div></div>
+ <label for="finance-onboarding-currency-search">Busca tu moneda por nombre, código o país</label><input id="finance-onboarding-currency-search" type="search" placeholder="Ej. euro, yen, Japón, EUR, JPY">
+ <label for="finance-onboarding-currency">Moneda principal</label><select id="finance-onboarding-currency" required><option value="">Selecciona tu moneda principal</option></select>
+ <p class="welcome-privacy">Podrás añadir cuentas en otras monedas. Cambiar la moneda principal no convierte tus registros ni altera tus saldos.</p>
+ <button id="finance-activate" type="button">Comenzar con MiSueldo <span aria-hidden="true">→</span></button>
+ <small class="welcome-migration">Si ya usabas MiSueldo, tus datos anteriores se revisarán y copiarán solo después de tu confirmación. El registro original se conserva.</small></div>
+ </section>
+<div id="legacy-panel" hidden>
 <div id="finance-panel" hidden>
  <datalist id="finance-income-categories"><option value="Sueldo"></option><option value="Bonificaciones"></option><option value="Comisiones"></option><option value="Trabajo independiente"></option><option value="Ventas"></option><option value="Alquileres cobrados"></option><option value="Intereses ganados"></option><option value="Dividendos"></option><option value="Pensión"></option><option value="Reembolsos recibidos"></option><option value="Regalos recibidos"></option><option value="Otros ingresos"></option></datalist>
  <datalist id="finance-expense-categories"><option value="Alimentación · Supermercado"></option><option value="Alimentación · Comida fuera de casa"></option><option value="Alimentación · Cafetería y meriendas"></option><option value="Alimentación · Delivery"></option><option value="Transporte · Combustible"></option><option value="Transporte · Pasajes y transporte público"></option><option value="Transporte · Taxi y aplicaciones"></option><option value="Transporte · Peajes y parqueos"></option><option value="Vivienda · Alquiler"></option><option value="Vivienda · Hipoteca"></option><option value="Vivienda · Electricidad"></option><option value="Vivienda · Agua"></option><option value="Vivienda · Internet"></option><option value="Vivienda · Teléfono"></option><option value="Vivienda · Gas"></option><option value="Vivienda · Mantenimiento y reparaciones"></option><option value="Vivienda · Limpieza"></option><option value="Vivienda · Muebles y electrodomésticos"></option><option value="Vivienda · Seguridad"></option><option value="Educación · Colegiatura y universidad"></option><option value="Educación · Matrícula e inscripción"></option><option value="Educación · Libros y materiales"></option><option value="Educación · Cursos y capacitación"></option><option value="Educación · Uniformes y útiles"></option><option value="Educación · Transporte educativo"></option><option value="Salud · Consultas médicas"></option><option value="Salud · Medicamentos"></option><option value="Salud · Laboratorios y estudios"></option><option value="Salud · Seguro médico"></option><option value="Salud · Dental"></option><option value="Salud · Óptica"></option><option value="Personal · Ropa y calzado"></option><option value="Personal · Cuidado personal"></option><option value="Personal · Barbería y peluquería"></option><option value="Personal · Higiene"></option><option value="Personal · Entretenimiento"></option><option value="Personal · Suscripciones y aplicaciones"></option><option value="Personal · Viajes y vacaciones"></option><option value="Personal · Compras personales"></option><option value="Familia · Hijos y dependientes"></option><option value="Familia · Manutención y apoyo familiar"></option><option value="Familia · Cuidado de familiares"></option><option value="Familia · Mascotas"></option><option value="Familia · Celebraciones y regalos"></option><option value="Vehículo · Mantenimiento y reparaciones"></option><option value="Vehículo · Aceite y lubricantes"></option><option value="Vehículo · Neumáticos y batería"></option><option value="Vehículo · Seguro"></option><option value="Vehículo · Impuestos y matrícula"></option><option value="Vehículo · Lavado"></option><option value="Finanzas · Intereses de préstamos"></option><option value="Finanzas · Intereses de tarjetas"></option><option value="Finanzas · Comisiones bancarias"></option><option value="Finanzas · Seguros de préstamos"></option><option value="Finanzas · Penalidades y recargos"></option><option value="Impuestos y trámites · Impuestos personales"></option><option value="Impuestos y trámites · Impuestos de propiedad"></option><option value="Impuestos y trámites · Tasas y documentos"></option><option value="Impuestos y trámites · Multas"></option><option value="Trabajo · Materiales y herramientas"></option><option value="Trabajo · Equipos y mantenimiento"></option><option value="Trabajo · Transporte laboral"></option><option value="Trabajo · Alimentación laboral"></option><option value="Trabajo · Software y servicios profesionales"></option><option value="Extraordinarios · Emergencias"></option><option value="Extraordinarios · Reparaciones imprevistas"></option><option value="Extraordinarios · Accidentes"></option><option value="Extraordinarios · Mudanza"></option><option value="Otros · Gastos varios"></option></datalist>
@@ -162,3 +183,30 @@ button:focus-visible{outline:3px solid #d6a94d;outline-offset:2px}
 <script src="engines/finance-workspace.js"></script>
 <script src="calc.js"></script><script src="app.js"></script><script src="engines/finance-ui.js"></script>
 </body></html>
+
+<div id="legacy-panel" hidden>
+<header><input type="month" id="mes"><div>Disponible</div><div id="disp"></div><div id="det"></div></header>
+<h2 id="tit">Nuevo movimiento</h2>
+<select id="tipo"><option value="g">Gasto</option><option value="i">Ingreso</option></select>
+<select id="cat"></select>
+<input id="monto" inputmode="decimal" placeholder="Monto en RD$">
+<input type="date" id="fecha">
+<input id="nota" placeholder="Nota (opcional)">
+<button id="guardar">Guardar</button>
+<label class="f"><input type="checkbox" id="fijo" style="width:auto"> Repetir cada mes (gasto o ingreso fijo)</label>
+<h2>Gastos por categoría y presupuesto</h2><div id="cats"></div>
+<div class="f"><select id="pcat"></select><input id="pmonto" inputmode="decimal" placeholder="Límite mensual"></div>
+<button id="pbtn">Guardar límite (vacío = quitar)</button>
+<h2>Fijos mensuales</h2><div id="fijos"></div><button id="aplicar">Registrar los fijos de este mes</button>
+<h2>Movimientos</h2><input id="buscar" placeholder="Buscar"><div id="lista"></div>
+<h2>Preparación de migración</h2>
+<p>Comprueba qué datos se podrían migrar al nuevo motor. Esta vista previa no modifica ni copia tus datos.</p>
+<button id="previsualizar">Previsualizar migración (solo lectura)</button>
+<div id="migracion" role="status" aria-live="polite"></div>
+<h2>Reportes y respaldo</h2>
+<button id="csv">Compartir mes (CSV para Excel)</button>
+<button id="resp">Compartir respaldo completo</button>
+<textarea id="txt" rows="3" placeholder="Pega aquí un respaldo para restaurarlo"></textarea>
+<button id="rest">Restaurar respaldo</button>
+
+</div>
