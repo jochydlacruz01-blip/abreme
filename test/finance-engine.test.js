@@ -918,3 +918,37 @@ test('cierre mensual incluye deuda inicial de tarjeta en saldo y estado de cuent
  assert.equal(snapshot.accounts.find(a=>a.id==='snapshot-opening-debt-card').openingDebt,7500);
  assert.equal(snapshot.cardStatements.find(a=>a.accountId==='snapshot-opening-debt-card').closingBalance,7500);
 });
+
+test('snapshot mensual conserva el límite presupuestario previo a una actualización posterior',()=>{
+ let s=base();
+ s=E.setBudget(s,{id:'budget-history',category:'Comida',month:'2026-05',currency:'DOP',limit:10000},'audit-budget-create','2026-05-01');
+ s=E.postTransaction(s,{id:'budget-history-expense',type:'expense',accountId:'cash',category:'Comida',amount:3000,date:'2026-05-10'});
+ s=E.setBudget(s,{id:'budget-history',category:'Comida',month:'2026-05',currency:'DOP',limit:12000},'audit-budget-update','2026-06-02');
+ const snapshot=E.prepareMonthlyClose(s,'2026-05','DOP');
+ assert.equal(snapshot.budgets.length,1);
+ assert.equal(snapshot.budgets[0].limit,10000);
+ assert.equal(snapshot.budgets[0].spent,3000);
+ assert.equal(snapshot.budgets[0].remaining,7000);
+ assert.deepEqual(snapshot.historicalWarnings,[]);
+});
+test('snapshot mensual recupera presupuesto eliminado después del periodo y excluye el creado después',()=>{
+ let s=base();
+ s=E.setBudget(s,{id:'budget-removed',category:'Transporte',month:'2026-05',currency:'DOP',limit:5000},'audit-budget-removed-create','2026-05-01');
+ s=E.removeBudget(s,'Transporte','2026-05','audit-budget-remove','2026-06-03','DOP');
+ s=E.setBudget(s,{id:'budget-created-late',category:'Compras',month:'2026-05',currency:'DOP',limit:9000},'audit-budget-late-create','2026-06-04');
+ const snapshot=E.prepareMonthlyClose(s,'2026-05','DOP');
+ assert.equal(snapshot.budgets.length,1);
+ assert.equal(snapshot.budgets[0].category,'Transporte');
+ assert.equal(snapshot.budgets[0].limit,5000);
+});
+test('presupuestos y snapshots mantienen límites independientes por moneda',()=>{
+ let s=base();
+ s=E.addAccount(s,{id:'budget-usd-account',name:'Cuenta USD',currency:'USD',openingBalance:10000,createdAt:'2026-01-01'});
+ s=E.setBudget(s,{id:'budget-dop',category:'Comida',month:'2026-05',currency:'DOP',limit:10000},'audit-budget-dop','2026-05-01');
+ s=E.setBudget(s,{id:'budget-usd',category:'Comida',month:'2026-05',currency:'USD',limit:20000},'audit-budget-usd','2026-05-01');
+ s=E.postTransaction(s,{id:'budget-dop-expense',type:'expense',accountId:'cash',category:'Comida',amount:2000,date:'2026-05-10'});
+ s=E.postTransaction(s,{id:'budget-usd-expense',type:'expense',accountId:'budget-usd-account',category:'Comida',amount:3000,date:'2026-05-11'});
+ const dop=E.prepareMonthlyClose(s,'2026-05','DOP'),usd=E.prepareMonthlyClose(s,'2026-05','USD');
+ assert.equal(dop.budgets.length,1);assert.equal(dop.budgets[0].spent,2000);assert.equal(dop.budgets[0].limit,10000);
+ assert.equal(usd.budgets.length,1);assert.equal(usd.budgets[0].spent,3000);assert.equal(usd.budgets[0].limit,20000);
+});
