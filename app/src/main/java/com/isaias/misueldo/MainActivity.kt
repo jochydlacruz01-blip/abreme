@@ -25,6 +25,8 @@ class MainActivity : Activity() {
     private var pendingFileChooser: ValueCallback<Array<Uri>>? = null
     private var financeWebView: WebView? = null
     private var reportPrintWebView: WebView? = null
+    private var pendingBackupContent: String? = null
+    private var pendingBackupFilename: String = "PrimordiasFinanc-respaldo.json"
     private var pendingVoiceResult: String? = null
     private var pendingVoiceError: String? = null
     private var voiceDeliveryAttempts = 0
@@ -33,6 +35,7 @@ class MainActivity : Activity() {
     companion object {
         private const val FILE_CHOOSER_REQUEST_CODE = 4102
         private const val VOICE_REQUEST_CODE = 4103
+        private const val BACKUP_CREATE_REQUEST_CODE = 4104
     }
 
     @Suppress("DEPRECATION")
@@ -146,6 +149,26 @@ class MainActivity : Activity() {
             deliverPendingVoiceResult()
             return
         }
+        if (requestCode == BACKUP_CREATE_REQUEST_CODE) {
+            val content = pendingBackupContent
+            pendingBackupContent = null
+            val uri = if (resultCode == RESULT_OK) data?.data else null
+            if (uri == null || content == null) {
+                Toast.makeText(this, "No se guardó la copia. Puedes intentarlo de nuevo.", Toast.LENGTH_LONG).show()
+                return
+            }
+            try {
+                contentResolver.openOutputStream(uri, "w")?.use { output ->
+                    output.write(content.toByteArray(Charsets.UTF_8))
+                    output.flush()
+                } ?: throw IllegalStateException("No se pudo abrir el archivo seleccionado.")
+                Toast.makeText(this, "Copia de seguridad guardada correctamente.", Toast.LENGTH_LONG).show()
+            } catch (error: Exception) {
+                Log.e("PrimordiasFinancBackup", "No se pudo guardar la copia", error)
+                Toast.makeText(this, "No se pudo guardar la copia. Elige otra ubicación.", Toast.LENGTH_LONG).show()
+            }
+            return
+        }
         if (requestCode == FILE_CHOOSER_REQUEST_CODE) {
             val callback = pendingFileChooser
             pendingFileChooser = null
@@ -188,7 +211,8 @@ class MainActivity : Activity() {
                 if (value == "\"delivered\"") {
                     // Limpiar solo el mismo resultado que se acaba de entregar.
                     if (pendingVoiceResult == spoken && pendingVoiceError == error) {
-                        pendingVoiceResult = null
+                        pendingBackupContent = null
+        pendingVoiceResult = null
                         pendingVoiceError = null
                         voiceDeliveryAttempts = 0
                     }
@@ -284,6 +308,30 @@ class MainActivity : Activity() {
                 } catch (error: Exception) {
                     Log.e("PrimordiasFinancPDF", "Error al preparar el reporte PDF", error)
                     Toast.makeText(this@MainActivity, "No se pudo preparar el reporte PDF.", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun guardarRespaldo(contenido: String, nombre: String) {
+            if (contenido.isBlank() || contenido.length > 10 * 1024 * 1024) {
+                runOnUiThread { Toast.makeText(this@MainActivity, "La copia está vacía o supera el tamaño permitido.", Toast.LENGTH_LONG).show() }
+                return
+            }
+            runOnUiThread {
+                try {
+                    pendingBackupContent = contenido
+                    pendingBackupFilename = nombre.take(80).replace(Regex("[^A-Za-z0-9._-]"), "-")
+                    val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "application/json"
+                        putExtra(Intent.EXTRA_TITLE, pendingBackupFilename)
+                    }
+                    startActivityForResult(intent, BACKUP_CREATE_REQUEST_CODE)
+                } catch (error: Exception) {
+                    pendingBackupContent = null
+                    Log.e("PrimordiasFinancBackup", "No se pudo abrir el selector de ubicación", error)
+                    Toast.makeText(this@MainActivity, "No se pudo abrir el selector para guardar la copia.", Toast.LENGTH_LONG).show()
                 }
             }
         }
