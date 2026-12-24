@@ -1056,3 +1056,11 @@ test('no permite cerrar un mes antes de su último día calendario',()=>{
  const closed=E.closeMonth(s,'2026-05','DOP','valid-may-close','2026-05-31');
  assert.equal(E.monthlyCloseHistory(closed,'2026-05')[0].status,'closed');
 });
+
+
+test('el cierre mensual rechaza una fecha de confirmación futura',()=>{
+ const now=new Date(),tomorrow=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1),previousMonth=new Date(now.getFullYear(),now.getMonth(),0);
+ const iso=d=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
+ const month=iso(previousMonth).slice(0,7);
+ assert.throws(()=>E.closeMonth(base(),month,'DOP','future-close-date',iso(tomorrow)),/no puede ser futura/);
+});
