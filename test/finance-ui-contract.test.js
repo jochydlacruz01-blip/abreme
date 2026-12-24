@@ -49,6 +49,7 @@ test('el resumen visible usa indicadores calculados desde el libro financiero y 
  assert.match(ui,/W\.reportByCategory\(localStorage,dashboardMonth,currency\)/);
  assert.match(ui,/Object\.entries\(v\.totals\)/);
  assert.match(ui,/finance-dashboard-month'\)\.addEventListener\('change',refresh\)/);
- assert.match(ui,/finance-account-card/);\n assert.match(ui,/card\?'Deuda '\+money\(card\.owed\)/,'Las tarjetas deben mostrar la deuda como importe adeudado positivo');
+ assert.match(ui,/finance-account-card/);
+ assert.match(ui,/card\?'Deuda '\+money\(card\.owed\)/,'Las tarjetas deben mostrar la deuda como importe adeudado positivo');
  assert.match(html,/Ingresos del periodo|finance-dashboard-kpis/);
 });
