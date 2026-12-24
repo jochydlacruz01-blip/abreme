@@ -1101,6 +1101,14 @@ test('revertir un pago de tarjeta restaura la deuda inicial y respeta el límite
  assert.equal(E.validateState(s),true);
 });
 
+test('validateState rechaza respaldos con dos cierres activos para el mismo mes y moneda',()=>{
+ const s=base();
+ const first=E.closeMonth(s,'2026-05','DOP','backup-active-close-one','2026-05-31');
+ const tampered=JSON.parse(JSON.stringify(first));
+ tampered.monthlyClosures.push({...tampered.monthlyClosures[0],id:'backup-active-close-two'});
+ assert.throws(()=>E.validateState(tampered),/cierres activos duplicados/);
+});
+
 test('impide cierres mensuales activos duplicados y permite cerrar de nuevo tras reapertura auditada',()=>{
  const s=base();
  const first=E.closeMonth(s,'2026-05','DOP','close-may-once','2026-05-31');
