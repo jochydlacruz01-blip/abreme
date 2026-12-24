@@ -117,6 +117,14 @@ function renderGettingStarted(state){
   hint.textContent='Elige si recibiste dinero o si realizaste un gasto. Puedes añadir una nota si lo necesitas.';
  }
 }
+function openQuickAction(target){
+ if(target==='account'){openFirstStep('account');return;}
+ const nav=$('finance-nav'),tab=nav?.querySelector('[data-finance-tab="movements"]');if(tab)tab.click();
+ const form=$('finance-panel').querySelector('form[data-finance-action="transaction"]');if(!form)return;
+ const type=form.elements.namedItem('type');if(type){type.value=target;type.dispatchEvent(new Event('change',{bubbles:true}));}
+ form.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
+ const field=form.querySelector('select[name="accountId"]');if(field)setTimeout(()=>field.focus({preventScroll:true}),180);
+}
 function openFirstStep(target){
  const config=target==='account'?{tab:'accounts',selector:'form[data-finance-action="account"]',field:'input[name="name"]'}:{tab:'movements',selector:'form[data-finance-action="transaction"]',field:'select[name="type"]'};
  const tab=$('finance-nav')?.querySelector('[data-finance-tab="'+config.tab+'"]');if(tab)tab.click();
@@ -236,6 +244,7 @@ document.addEventListener('submit',e=>{
 });
 
 $('finance-getting-started').addEventListener('click',e=>{const button=e.target.closest('[data-start-target]');if(button)openFirstStep(button.dataset.startTarget);});
+document.querySelector('.finance-quick-actions').addEventListener('click',e=>{const button=e.target.closest('[data-quick-action]');if(button)openQuickAction(button.dataset.quickAction);});
 
 setupAccountForm();
 setupFinanceNavigation();
