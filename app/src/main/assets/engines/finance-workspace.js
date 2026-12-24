@@ -9,7 +9,8 @@ function update(storage,operation){const {E}=deps(),loaded=read(storage),next=op
 function activate(storage,preparedEnvelope){const {A}=deps();return A.commitPreparedMigration(storage,preparedEnvelope);}
 function getState(storage){return read(storage).envelope.data;}
 function mutate(storage,method,args){const {E}=deps();if(typeof E[method]!=='function')fail('Operación financiera no disponible: '+method);return update(storage,s=>E[method](s,...args));}
-function setPrimaryCurrency(storage,currency){return mutate(storage,'setPrimaryCurrency',[currency]);}\nfunction addAccount(storage,a){return mutate(storage,'addAccount',[a]);}
+function setPrimaryCurrency(storage,currency){return mutate(storage,'setPrimaryCurrency',[currency]);}
+function addAccount(storage,a){return mutate(storage,'addAccount',[a]);}
 function renameAccount(storage,id,name,auditId,date){return mutate(storage,'renameAccount',[id,name,auditId,date]);}
 function postTransaction(storage,t){return mutate(storage,'postTransaction',[t]);}
 function adjustBalance(storage,id,target,txId,date,reason){return mutate(storage,'adjustAccountBalance',[id,target,txId,date,reason]);}
