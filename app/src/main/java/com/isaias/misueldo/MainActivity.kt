@@ -211,8 +211,7 @@ class MainActivity : Activity() {
                 if (value == "\"delivered\"") {
                     // Limpiar solo el mismo resultado que se acaba de entregar.
                     if (pendingVoiceResult == spoken && pendingVoiceError == error) {
-                        pendingBackupContent = null
-        pendingVoiceResult = null
+                        pendingVoiceResult = null
                         pendingVoiceError = null
                         voiceDeliveryAttempts = 0
                     }
@@ -240,6 +239,7 @@ class MainActivity : Activity() {
             destroy()
         }
         financeWebView = null
+        pendingBackupContent = null
         pendingVoiceResult = null
         pendingVoiceError = null
         voiceDeliveryInFlight = false
