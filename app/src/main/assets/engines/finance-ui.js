@@ -145,10 +145,18 @@ function openFirstStep(target){
   onError:message=>say(message),
   onResult:spoken=>{
    try{
-   if(!spoken){say('No se reconoció ninguna frase. Puedes intentarlo de nuevo.');return;}
+   if(!spoken){say('Android terminó la escucha, pero no devolvió una transcripción. Inténtalo de nuevo.');return 'accepted';}
+   say('Texto reconocido: «'+spoken+'». Estoy preparando el movimiento; todavía no se ha guardado.');
+   if(!window.MiSueldoVoiceCommand||typeof window.MiSueldoVoiceCommand.parse!=='function'){
+    host.innerHTML='<p>Se reconoció: «'+esc(spoken)+'»</p><p>No se cargó el intérprete de comandos. No se guardó ningún movimiento.</p>';host.hidden=false;
+    say('Se recibió tu voz, pero falta el intérprete financiero.');return 'accepted';
+   }
    const parsed=window.MiSueldoVoiceCommand.parse(spoken,{primaryCurrency:primaryCurrency()});
-   if(parsed.cancel){cancel();return;}
-   if(!parsed.ok){say(parsed.message||'No pude interpretar la frase con seguridad. Prueba indicando si fue un ingreso o gasto, el importe y la moneda.');return;}
+   if(parsed.cancel){cancel();return 'accepted';}
+   if(!parsed.ok){
+    host.innerHTML='<h3>Escuché lo siguiente</h3><p>«'+esc(spoken)+'»</p><p>'+esc(parsed.message||'Necesito que aclares si fue ingreso o gasto, importe y moneda.')+'</p><p>No se guardó ningún movimiento.</p>';
+    host.hidden=false;say(parsed.message||'La frase necesita una aclaración. No se guardó nada.');return 'accepted';
+   }
    draft=parsed.draft;
    const state=W.getState(localStorage),accounts=state.accounts.filter(a=>a.currency===draft.currency);
    const chosen=accounts.length===1?accounts[0].id:'';
@@ -189,7 +197,8 @@ function openFirstStep(target){
     say('Confirmación recibida. Guardando mediante el registro financiero habitual…');
     form.requestSubmit();
    });
-   }catch(error){say('No pude preparar el movimiento: '+(error&&error.message?error.message:'error inesperado')+'. No se guardó ningún gasto. Inténtalo otra vez o regístralo manualmente.');}
+   return 'accepted';
+   }catch(error){host.innerHTML='<p>Se recibió la frase, pero ocurrió un error al preparar el borrador.</p><p>'+esc(error&&error.message?error.message:'Error inesperado')+'</p>';host.hidden=false;say('Error al preparar el borrador. No se guardó ningún gasto.');return 'failed';}
   }
  };
  // Nombre público alineado con el puente Android; se conserva el alias técnico anterior.
