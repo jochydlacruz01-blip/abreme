@@ -29,7 +29,7 @@ function validateState(s){
  s.recurrences.forEach(r=>{if(!['income','expense'].includes(r.type)||!date(r.startDate)||!Number.isInteger(r.day)||r.day<1||r.day>31||!accounts.has(r.accountId)||typeof r.category!=='string'||!r.category)fail('Regla recurrente inválida');money(r.amount);if(r.amount===0)fail('Importe recurrente inválido');});
  (s.monthlyClosures||[]).forEach(c=>{if(!validMonth(c.month)||typeof c.currency!=='string'||!/^[A-Z]{3}$/.test(c.currency)||!['closed','reopened'].includes(c.status)||!date(c.date)||!c.snapshot||typeof c.snapshot!=='object'||!id(c.id))fail('Cierre mensual inválido');if(c.status==='reopened'&&(!c.reopenReason||!c.reopenedAt||!date(c.reopenedAt)))fail('Reapertura mensual sin auditoría');});
  (s.monthlyClosures||[]).filter(c=>c.status==='closed').forEach(c=>{const ids=new Set(s.accounts.filter(a=>a.currency===c.currency).map(a=>a.id));const snapshotIds=new Set(c.snapshot.transactionIds||[]);if(s.transactions.some(t=>(ids.has(t.accountId)||ids.has(t.toAccountId))&&t.date.slice(0,7)===c.month&&!snapshotIds.has(t.id)))fail('El periodo está cerrado; requiere reapertura auditada');});
- s.audit.forEach(a=>{if(typeof a.action!=='string'||!a.action||!id(a.entityId)||!date(a.date))fail('Registro de auditoría inválido');if(a.amount!==undefined)money(a.amount);if(a.action==='debt.payment'){const debt=s.debts.find(d=>d.id===a.entityId);if(!debt||a.date<debt.createdAt)fail('El pago de deuda precede a su creación o referencia una deuda inexistente');}});
+ s.audit.forEach(a=>{if(typeof a.action!=='string'||!a.action||!id(a.entityId)||!date(a.date))fail('Registro de auditoría inválido');if(a.amount!==undefined)money(a.amount);if(a.previousLimit!==undefined&&a.previousLimit!==null)money(a.previousLimit);if(a.action==='debt.payment'){const debt=s.debts.find(d=>d.id===a.entityId);if(!debt||a.date<debt.createdAt)fail('El pago de deuda precede a su creación o referencia una deuda inexistente');}});
  return true;
 }
 function setPrimaryCurrency(state,currency){if(typeof currency!=='string'||!/^[A-Z]{3}$/.test(currency))fail('Moneda principal inválida');const s=clone(state);s.settings=s.settings||{};s.settings.primaryCurrency=currency;validateState(s);return s;}
@@ -84,12 +84,12 @@ function createGoal(state,goal){
  if(!row.target||!/^[A-Z]{3}$/.test(row.currency||'')||s.goals.some(x=>x.id===row.id))fail('Meta inválida o duplicada; selecciona su moneda');
  s.goals.push(row);s.audit.push({id:'audit-goal-'+row.id,action:'goal.created',entityId:row.id,date:row.createdAt,amount:row.target});validateState(s);return s;
 }
-function setBudget(state,budget){
+function setBudget(state,budget,auditId,dateValue){
  const s=clone(state);if((s.monthlyClosures||[]).some(c=>c.month===budget.month&&c.currency===String(budget.currency||s.accounts[0]?.currency||'').toUpperCase()&&c.status==='closed'))fail('El periodo está cerrado; requiere reapertura auditada');const row={id:budget.id,category:typeof budget.category==='string'?budget.category.trim():'',month:budget.month,currency:typeof budget.currency==='string'?budget.currency.toUpperCase():(s.accounts[0]?.currency||''),limit:money(budget.limit)};
  if(!row.category||!validMonth(row.month)||!row.limit||!/^[A-Z]{3}$/.test(row.currency))fail('Presupuesto inválido');
- const index=s.budgets.findIndex(x=>x.category===row.category&&x.month===row.month&&(x.currency||s.accounts[0]?.currency)===row.currency);
- if(index>=0){row.id=s.budgets[index].id;s.budgets[index]=row;}
- else{s.budgets.push(row);}
+ const index=s.budgets.findIndex(x=>x.category===row.category&&x.month===row.month&&(x.currency||s.accounts[0]?.currency)===row.currency),previousLimit=index>=0?s.budgets[index].limit:null;
+ if(index>=0){row.id=s.budgets[index].id;s.budgets[index]=row;}else{s.budgets.push(row);}
+ if(auditId!==undefined||dateValue!==undefined){if(!id(auditId)||s.audit.some(a=>a.id===auditId)||!date(dateValue))fail('Auditoría de presupuesto inválida');s.audit.push({id:auditId,action:'budget.updated',entityId:JSON.stringify([row.currency,row.month,row.category]),amount:row.limit,previousLimit,date:dateValue});}
  validateState(s);return s;
 }
 function addRecurrence(state,recurrence){
@@ -119,7 +119,7 @@ function removeBudget(state,category,month,auditId,dateValue,currency){
  const s=clone(state);if((s.monthlyClosures||[]).some(c=>c.month===month&&c.currency===String(currency||s.accounts[0]?.currency||'').toUpperCase()&&c.status==='closed'))fail('El periodo está cerrado; requiere reapertura auditada');const index=s.budgets.findIndex(b=>b.category===category&&b.month===month&&(b.currency||s.accounts[0]?.currency)===String(currency||s.accounts[0]?.currency||'').toUpperCase());
  if(index<0)fail('Presupuesto inexistente');
  if(!id(auditId)||s.audit.some(a=>a.id===auditId)||!date(dateValue))fail('Auditoría de presupuesto inválida');
- s.budgets.splice(index,1);s.audit.push({id:auditId,action:'budget.removed',entityId:category+'@'+month,date:dateValue});validateState(s);return s;
+ const removed=s.budgets[index];s.budgets.splice(index,1);s.audit.push({id:auditId,action:'budget.removed',entityId:JSON.stringify([removed.currency||s.accounts[0]?.currency,removed.month,removed.category]),amount:removed.limit,previousLimit:removed.limit,date:dateValue});validateState(s);return s;
 }
 function removeRecurrence(state,recurrenceId,auditId,dateValue){
  const s=clone(state),index=s.recurrences.findIndex(r=>r.id===recurrenceId);
@@ -161,27 +161,12 @@ function withdrawFromGoal(state,goalId,accountId,amount,txId,dateValue){
  validateState(next);return next;
 }
 function contribute(state,goalId,amount,entryId,dateValue){const s=clone(state),g=s.goals.find(x=>x.id===goalId);if(!g)fail('Meta inexistente');money(amount);if(!id(entryId)||s.audit.some(a=>a.id==='audit-'+entryId)||!date(dateValue)||!amount||safeAdd(g.saved,amount)>g.target)fail('Aporte inválido o supera objetivo');g.saved+=amount;s.audit.push({id:'audit-'+entryId,action:'goal.contribution',entityId:goalId,amount,date:dateValue});validateState(s);return s;}
+function budgetSpent(s,month,category,currency){
+ let spent=0;for(const t of s.transactions){if(t.date.slice(0,7)!==month||t.category!==category)continue;const account=s.accounts.find(a=>a.id===t.accountId);if(!account||account.currency!==currency)continue;if(t.type==='expense'&&!t.adjustment){const original=t.reversalOf&&s.transactions.find(x=>x.id===t.reversalOf);if(original&&original.type==='income')continue;spent=safeAdd(spent,t.reversalOf?-t.amount:t.amount);}else if(t.type==='income'&&t.reversalOf){const original=s.transactions.find(x=>x.id===t.reversalOf);if(original&&original.type==='expense')spent=safeAdd(spent,-t.amount);}else if(t.type==='debt_payment')spent=safeAdd(spent,t.interestAmount);else if(t.type==='debt_payment_reversal')spent=safeAdd(spent,-t.interestAmount);}return spent;
+}
 function budgetStatus(s,month){
  validateState(s);if(!validMonth(month))fail('Mes inválido');
- return s.budgets.filter(b=>b.month===month).map(b=>{
-  const currency=b.currency||s.accounts[0]?.currency;if(!currency)return null;
-  let spent=0;
-  for(const t of s.transactions){
-   if(t.date.slice(0,7)!==month||t.category!==b.category)continue;
-   const account=s.accounts.find(a=>a.id===t.accountId);
-   if(!account||account.currency!==currency)continue;
-   if(t.type==='expense'&&!t.adjustment){
-    const original=t.reversalOf&&s.transactions.find(x=>x.id===t.reversalOf);
-    if(original&&original.type==='income')continue;
-    spent=safeAdd(spent,t.reversalOf?-t.amount:t.amount);
-   }else if(t.type==='income'&&t.reversalOf){
-    const original=s.transactions.find(x=>x.id===t.reversalOf);
-    if(original&&original.type==='expense')spent=safeAdd(spent,-t.amount);
-   }else if(t.type==='debt_payment')spent=safeAdd(spent,t.interestAmount);
-   else if(t.type==='debt_payment_reversal')spent=safeAdd(spent,-t.interestAmount);
-  }
-  return {...b,currency,spent,remaining:safeAdd(b.limit,-spent),over:spent>b.limit};
- }).filter(Boolean);
+ return s.budgets.filter(b=>b.month===month).map(b=>{const currency=b.currency||s.accounts[0]?.currency;if(!currency)return null;const spent=budgetSpent(s,month,b.category,currency);return {...b,currency,spent,remaining:safeAdd(b.limit,-spent),over:spent>b.limit};}).filter(Boolean);
 }
 function dueDate(month,day){const [y,m]=month.split('-').map(Number),last=new Date(y,m,0).getDate();return month+'-'+String(Math.min(day,last)).padStart(2,'0');}
 function generateRecurring(state,month){const s=clone(state);if(!validMonth(month))fail('Mes inválido');let created=0;for(const r of s.recurrences){if(month<r.startDate.slice(0,7))continue;const dateValue=dueDate(month,r.day),key=r.id+'@'+month;if(dateValue<r.startDate||s.transactions.some(t=>t.recurrenceKey===key))continue;s.transactions.push({id:'rec-'+key,type:r.type,accountId:r.accountId,category:r.category,amount:r.amount,date:dateValue,note:r.name||'',recurrenceKey:key});created++;}validateState(s);return {state:s,created};}
