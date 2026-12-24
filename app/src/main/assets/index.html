@@ -655,9 +655,16 @@ button:focus-visible,#finance-nav button:focus-visible{outline-color:#e8bd69!imp
  <h2>Ajuste y conciliación de cuentas</h2>
  <form data-finance-action="adjust"><select name="accountId" data-account-options required></select><input name="target" required inputmode="decimal" placeholder="Saldo real contado"><input name="date" type="date"><input name="reason" required placeholder="Motivo del ajuste"><button>Ajustar saldo con auditoría</button></form>
  <form data-finance-action="reconcile"><select name="accountId" data-account-options required></select><input name="reported" required inputmode="decimal" placeholder="Saldo según banco / estado"><input name="date" type="date"><button>Conciliar y registrar resultado</button></form>
- <h2>Conciliación bancaria automática por cuenta</h2>
- <p>Importa un extracto CSV por cuenta. PrimordiasFinanc compara movimientos por importe, fecha, referencia y descripción; el análisis no modifica saldos ni registra movimientos automáticamente.</p>
- <form id="finance-bank-import"><select name="accountId" data-bank-account-options required></select><input name="statementDate" type="date" required><input name="statementFile" type="file" accept=".csv,text/csv" required><button type="submit">Analizar extracto CSV</button><small>Columnas requeridas: date, amount, direction (debit o credit). Opcionales: reference, description, currency. Importes en formato decimal.</small></form>
+ <h2>Revisar movimientos del banco</h2>
+ <p>Compara el extracto de una cuenta bancaria con los movimientos que ya registraste. Primero solo revisaremos la información: <strong>no cambiaremos tu saldo ni agregaremos movimientos por nuestra cuenta.</strong></p>
+ <div class="finance-guide-card"><b>¿Qué necesitas?</b><p>1. Elige la cuenta bancaria que aparece en el extracto.</p><p>2. Selecciona la fecha hasta la que llega el extracto.</p><p>3. Elige el archivo CSV que descargaste de tu banco.</p><p>4. Revisa las coincidencias y confirma únicamente las que reconozcas.</p><small>Los casos dudosos quedan pendientes para que tú decidas. Puedes revisar los resultados antes de guardar.</small></div>
+ <form id="finance-bank-import">
+  <label class="finance-field">¿Qué cuenta quieres revisar?<select name="accountId" data-bank-account-options required></select></label>
+  <label class="finance-field">Fecha final del extracto<input name="statementDate" type="date" required></label>
+  <label class="finance-field">Archivo del banco (CSV)<input name="statementFile" type="file" accept=".csv,text/csv" required></label>
+  <button type="submit">Revisar extracto</button>
+  <small>El archivo debe incluir fecha, importe y tipo (débito o crédito). Si tu banco permite descargar CSV, elige ese formato.</small>
+ </form>
  <div id="finance-bank-match-results" aria-live="polite"></div>
  <div id="finance-bank-history" aria-live="polite"></div>
  <h2>Conversión explícita entre monedas</h2>
