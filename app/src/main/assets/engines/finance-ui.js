@@ -54,11 +54,8 @@ function setupFinanceNavigation(){
  const groups=[
   {id:'overview',label:'Inicio'},
   {id:'movements',label:'Movimientos'},
-  {id:'accounts',label:'Cuentas'},
-  {id:'budgets',label:'Presupuestos'},
-  {id:'goals',label:'Ahorro y deudas'},
-  {id:'reports',label:'Reportes'},
-  {id:'settings',label:'Ajustes'}
+  {id:'manual',label:'Registro manual'},
+  {id:'reports',label:'Reportes'}
  ];
  const nav=document.createElement('nav');nav.id='finance-nav';nav.setAttribute('role','tablist');nav.setAttribute('aria-label','Secciones financieras');
  const panes={};
@@ -70,18 +67,21 @@ function setupFinanceNavigation(){
  let current=null;
  const category=heading=>{
   const h=heading.trim().toLowerCase();
-  if(h==='cuentas'||h.startsWith('transferencias')||h.startsWith('ajuste y conciliación')||h.startsWith('conversión explícita')||h.startsWith('revertir movimiento')||h.startsWith('tarjetas de crédito'))return 'accounts';
-  if(h.startsWith('historial')||h.startsWith('ingresos y gastos')||h.startsWith('movimientos recurrentes'))return 'movements';
-  if(h==='presupuestos')return 'budgets';
-  if(h==='deudas'||h.startsWith('metas de ahorro'))return 'goals';
-  if(h.startsWith('conciliación bancaria')||h==='reportes'||h.startsWith('auditoría')||h.startsWith('cierre mensual'))return 'reports';
-  if(h==='preferencias'||h.startsWith('respaldo y recuperación'))return 'settings';
-  return 'overview';
+  if(h.includes('reporte')||h.includes('auditoría')||h.includes('cierre mensual')||
+     h.includes('conciliación bancaria')||h.includes('gastos por categoría')||
+     h.includes('respaldo y recuperación'))return 'reports';
+  if(h.startsWith('historial de movimientos'))return 'movements';
+  return 'manual';
  };
  children.forEach(el=>{
   if(el===summary||el===guide)return;
+  if(el.id==='finance-voice-card'){panes.manual.appendChild(el);return;}
   if(el.tagName==='H2')current=category(el.textContent||'');
-  (panes[current||'overview']).appendChild(el);
+  const action=el.matches?.('form[data-finance-action]')?el.dataset.financeAction:'';
+  if(['report','month-close','month-reopen','backup','restore','replace','csv'].includes(action)){
+   panes.reports.appendChild(el);return;
+  }
+  (panes[current||'manual']).appendChild(el);
  });
  if(guide)panel.insertBefore(nav,guide.nextSibling);else panel.insertBefore(nav,panel.firstChild);
  groups.forEach(g=>panel.appendChild(panes[g.id]));
@@ -123,14 +123,14 @@ function renderGettingStarted(state){
 }
 function openQuickAction(target){
  if(target==='account'){openFirstStep('account');return;}
- const nav=$('finance-nav'),tab=nav?.querySelector('[data-finance-tab="movements"]');if(tab)tab.click();
+ const nav=$('finance-nav'),tab=nav?.querySelector('[data-finance-tab="manual"]');if(tab)tab.click();
  const form=$('finance-panel').querySelector('form[data-finance-action="transaction"]');if(!form)return;
  const type=form.elements.namedItem('type');if(type){type.value=target;type.dispatchEvent(new Event('change',{bubbles:true}));}
  form.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'center'});
  const field=form.querySelector('select[name="accountId"]');if(field)setTimeout(()=>field.focus({preventScroll:true}),180);
 }
 function openFirstStep(target){
- const config=target==='account'?{tab:'accounts',selector:'form[data-finance-action="account"]',field:'input[name="name"]'}:{tab:'movements',selector:'form[data-finance-action="transaction"]',field:'select[name="type"]'};
+ const config=target==='account'?{tab:'accounts',selector:'form[data-finance-action="account"]',field:'input[name="name"]'}:{tab:'manual',selector:'form[data-finance-action="transaction"]',field:'select[name="type"]'};
  const tab=$('finance-nav')?.querySelector('[data-finance-tab="'+config.tab+'"]');if(tab)tab.click();
  const form=$( 'finance-panel').querySelector(config.selector);if(!form)return;
  const behavior=window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
