@@ -1,8 +1,35 @@
+val uploadStoreFile = providers.environmentVariable("MISUELDO_UPLOAD_STORE_FILE").orNull
+val uploadStorePassword = providers.environmentVariable("MISUELDO_UPLOAD_STORE_PASSWORD").orNull
+val uploadKeyAlias = providers.environmentVariable("MISUELDO_UPLOAD_KEY_ALIAS").orNull
+val uploadKeyPassword = providers.environmentVariable("MISUELDO_UPLOAD_KEY_PASSWORD").orNull
+val hasUploadSigning = listOf(uploadStoreFile, uploadStorePassword, uploadKeyAlias, uploadKeyPassword)
+    .all { !it.isNullOrBlank() }
+
+if (providers.gradleProperty("requireUploadSigning").orNull == "true" && !hasUploadSigning) {
+    throw GradleException("Signed release requested, but upload-key environment variables are incomplete.")
+}
+
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 android {
     namespace = "com.isaias.misueldo"
     compileSdk = 36
     defaultConfig { applicationId = "com.isaias.misueldo"; minSdk = 26; targetSdk = 36; versionCode = 1; versionName = "1.0" }
+    signingConfigs {
+        create("release") {
+            if (hasUploadSigning) {
+                storeFile = file(uploadStoreFile!!)
+                storePassword = uploadStorePassword
+                keyAlias = uploadKeyAlias
+                keyPassword = uploadKeyPassword
+            }
+        }
+    }
+    buildTypes {
+        getByName("release") {
+            isMinifyEnabled = false
+            if (hasUploadSigning) signingConfig = signingConfigs.getByName("release")
+        }
+    }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     kotlinOptions { jvmTarget = "17" }
 }
