@@ -16,7 +16,7 @@ test('interpreta separadores de miles y tipo según la categoría al usar regist
 });
 test('reconoce códigos ISO 4217 explícitos fuera de los alias comunes',()=>{
  const result=parser()('Gasté 250 JPY en transporte');
- assert.equal(result.ok,true);assert.equal(result.draft.currency,'JPY');assert.equal(result.draft.amount,'250');
+ assert.equal(result.ok,true);assert.equal(result.draft.currency,'JPY');assert.equal(result.draft.amount,'250');assert.equal(result.draft.description,'en transporte');
 });
 test('pide aclaración si faltan importe, tipo o moneda principal',()=>{
  assert.equal(parser()('Gasté en comida').reason,'amount_missing');
