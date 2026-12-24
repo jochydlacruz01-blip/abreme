@@ -22,12 +22,14 @@ test('la interfaz permite cero intereses y conciliación o ajuste con saldo cero
 test('la interfaz conserva los flujos de respaldo, recuperación y conciliación histórica',()=>{
  for(const action of ['reconcile','backup','restore','replace','exchange','reverse'])assert.ok(actions.includes(action),action);
  assert.match(ui,/W\.recordReconciliation\(/);
- assert.match(ui,/W\.replaceBackup\(/);\n assert.ok(api.includes('reportByCategory'),'El workspace debe exponer el desglose del reporte');\n assert.match(ui,/W\.reportByCategory\(/);
+ assert.match(ui,/W\.replaceBackup\(/);
+ assert.ok(api.includes('reportByCategory'),'El workspace debe exponer el desglose del reporte');
+ assert.match(ui,/W\.reportByCategory\(/);
 });
 
 test('los ingresos y gastos ofrecen catálogos separados y admiten categorías personalizadas',()=>{
  const expense=html.match(/<datalist id="finance-expense-categories">([\s\S]*?)<\/datalist>/);
- const income=html.match(/<datalist id="finance-income-categories">([\\s\\S]*?)<\\/datalist>/);
+ const income=html.match(/<datalist id="finance-income-categories">([\s\S]*?)<\/datalist>/);
  assert.ok(expense,'Debe existir el catálogo de gastos');
  assert.ok(income,'Debe existir el catálogo de ingresos');
  for(const group of ['Alimentación','Vivienda','Educación','Salud','Personal','Familia','Vehículo','Finanzas','Impuestos y trámites','Trabajo','Extraordinarios'])assert.ok(expense[1].includes(group),'Falta grupo '+group);
