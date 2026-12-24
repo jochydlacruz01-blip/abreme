@@ -864,3 +864,15 @@ test('el cierre protege ambos lados de una conversión sin bloquear otras moneda
  assert.throws(()=>E.postCurrencyExchange(closed,{id:'new-usd-to-dop',fromAccountId:'usd-close',toAccountId:'cash',fromAmount:1000,toAmount:1000,rateNumerator:'1',rateDenominator:'1',date:'2026-05-20'}),/periodo está cerrado/);
  assert.doesNotThrow(()=>E.postTransaction(closed,{id:'usd-income-open-period',type:'income',accountId:'usd-close',category:'Trabajo',amount:1000,date:'2026-05-20'}));
 });
+
+test('el snapshot no incluye cuentas, deudas ni metas creadas después del corte',()=>{
+ let s=base();
+ s=E.addAccount(s,{id:'future-bank-account',name:'Banco futuro',currency:'DOP',openingBalance:90000,createdAt:'2026-06-01',kind:'bank'});
+ s=E.createDebt(s,{id:'future-debt',name:'Deuda futura',currency:'DOP',principal:10000,createdAt:'2026-06-02'});
+ s=E.createGoal(s,{id:'future-goal',name:'Meta futura',currency:'DOP',target:20000,createdAt:'2026-06-03'});
+ const snapshot=E.prepareMonthlyClose(s,'2026-05','DOP');
+ assert.equal(snapshot.accounts.some(a=>a.id==='future-bank-account'),false);
+ assert.equal(snapshot.debts.some(d=>d.id==='future-debt'),false);
+ assert.equal(snapshot.goals.some(g=>g.id==='future-goal'),false);
+ assert.equal(snapshot.reconciliationStatus.accounts.some(a=>a.id==='future-bank-account'),false);
+});
