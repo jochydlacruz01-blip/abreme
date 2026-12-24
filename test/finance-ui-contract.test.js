@@ -367,3 +367,15 @@ test('el registro de deudas separa los datos necesarios del calendario opcional'
  assert.match(ui,/if\(rate\|\|count\|\|first\)/);
  assert.match(ui,/Completa interés anual, número de cuotas y primer vencimiento, o deja los tres vacíos/);
 });
+
+
+test('la conciliación acepta encabezados CSV habituales en español sin adivinar importes ni monedas',()=>{
+ assert.match(ui,/date:\['date','fecha','fechamovimiento','fechavalor'\]/);
+ assert.match(ui,/amount:\['amount','importe','monto','valor'\]/);
+ assert.match(ui,/direction:\['direction','direccion','tipo','movimiento'\]/);
+ assert.match(ui,/debito:'debit',cargo:'debit',retiro:'debit',egreso:'debit'/);
+ assert.match(ui,/credito:'credit',abono:'credit',deposito:'credit',ingreso:'credit'/);
+ assert.match(ui,/El archivo debe incluir Fecha, Importe y Tipo de movimiento/);
+ assert.match(ui,/La moneda del archivo no coincide con la cuenta bancaria seleccionada/);
+ assert.match(ui,/matches.length>1/);
+});
