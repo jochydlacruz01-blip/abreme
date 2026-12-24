@@ -30,7 +30,7 @@ function createGoal(storage,goal){return mutate(storage,'createGoal',[goal]);}
 function contribute(storage,goalId,accountId,amount,txId,date){return mutate(storage,'contributeFromAccount',[goalId,accountId,amount,txId,date]);}
 function withdrawGoal(storage,goalId,accountId,amount,txId,date){return mutate(storage,'withdrawFromGoal',[goalId,accountId,amount,txId,date]);}
 function updateGoal(storage,goalId,target,auditId,date){return mutate(storage,'updateGoalTarget',[goalId,target,auditId,date]);}
-function setBudget(storage,budget){return mutate(storage,'setBudget',[budget]);}
+function setBudget(storage,budget,auditId,date){return mutate(storage,'setBudget',[budget,auditId,date]);}
 function removeBudget(storage,category,month,auditId,date,currency){return mutate(storage,'removeBudget',[category,month,auditId,date,currency]);}
 function addRecurrence(storage,rule){return mutate(storage,'addRecurrence',[rule]);}
 function removeRecurrence(storage,id,auditId,date){return mutate(storage,'removeRecurrence',[id,auditId,date]);}
