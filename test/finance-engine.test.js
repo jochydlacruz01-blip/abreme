@@ -647,3 +647,44 @@ test('las reglas recurrentes no generan movimientos anteriores a su fecha real d
  assert.equal(generated.category,'Trabajo independiente');
  assert.equal(E.generateRecurring(july.state,'2026-07').created,0);
 });
+
+
+test('conciliación automática empareja movimientos por cuenta, importe, fecha y referencia sin alterar saldos',()=>{
+ let s=base();
+ s=E.postTransaction(s,{id:'bank-payroll',type:'income',accountId:'bank',category:'Sueldo',amount:125000,date:'2026-04-02',note:'NOMINA ABRIL',reference:'REF-001'});
+ s=E.postTransaction(s,{id:'bank-rent',type:'expense',accountId:'bank',category:'Alquiler',amount:45000,date:'2026-04-04',note:'ALQUILER',reference:'REF-002'});
+ const before=E.accountBalances(s);
+ const result=E.matchBankStatement(s,{accountId:'bank',date:'2026-04-05',movements:[
+  {id:'st-1',date:'2026-04-02',amount:125000,direction:'credit',reference:'REF-001',description:'NOMINA ABRIL',currency:'DOP'},
+  {id:'st-2',date:'2026-04-05',amount:45000,direction:'debit',reference:'REF-002',description:'ALQUILER',currency:'DOP'},
+  {id:'st-3',date:'2026-04-05',amount:3000,direction:'debit',description:'COMISION BANCARIA',currency:'DOP'}
+ ]});
+ assert.equal(result.accountId,'bank');
+ assert.deepEqual(result.results.map(x=>x.status),['exact','probable','unmatched_bank']);
+ assert.equal(result.summary.exact,1);
+ assert.equal(result.summary.unmatchedBank,1);
+ assert.equal(result.unmatchedLedger.length,0);
+ assert.deepEqual(E.accountBalances(s),before);
+});
+test('conciliación bancaria mantiene monedas y cuentas aisladas y detecta duplicados',()=>{
+ let s=base();
+ s=E.addAccount(s,{id:'bank-usd',name:'Banco USD',currency:'USD',openingBalance:0,createdAt:'2026-01-01',kind:'bank'});
+ s=E.postTransaction(s,{id:'usd-income',type:'income',accountId:'bank-usd',category:'Trabajo',amount:10000,date:'2026-04-02',note:'CLIENTE X'});
+ const result=E.matchBankStatement(s,{accountId:'bank-usd',date:'2026-04-03',movements:[
+  {id:'usd-1',date:'2026-04-02',amount:10000,direction:'credit',description:'CLIENTE X',currency:'USD'},
+  {id:'usd-2',date:'2026-04-02',amount:10000,direction:'credit',description:'CLIENTE X',currency:'USD'}
+ ]});
+ assert.deepEqual(result.results.map(x=>x.status),['exact','duplicate']);
+ assert.equal(result.currency,'USD');
+ assert.throws(()=>E.matchBankStatement(s,{accountId:'bank-usd',date:'2026-04-03',movements:[{id:'bad',date:'2026-04-02',amount:10000,direction:'credit',currency:'DOP'}]}),/moneda/);
+ assert.throws(()=>E.matchBankStatement(s,{accountId:'cash',date:'2026-04-03',movements:[]}),/bancaria/);
+});
+test('conciliación no asigna automáticamente coincidencias ambiguas',()=>{
+ let s=base();
+ s=E.postTransaction(s,{id:'same-a',type:'expense',accountId:'bank',category:'Compra',amount:2500,date:'2026-04-02',note:'COMPRA'});
+ s=E.postTransaction(s,{id:'same-b',type:'expense',accountId:'bank',category:'Compra',amount:2500,date:'2026-04-02',note:'COMPRA'});
+ const result=E.matchBankStatement(s,{accountId:'bank',date:'2026-04-03',movements:[{id:'ambiguous',date:'2026-04-02',amount:2500,direction:'debit',description:'COMPRA'}]});
+ assert.equal(result.results[0].status,'probable');
+ assert.match(result.results[0].reason,/más de un movimiento/);
+ assert.equal(result.requiresReview,true);
+});
