@@ -235,7 +235,9 @@ test('la navegación separa movimientos de solo lectura, registro manual y repor
  assert.deepEqual(groups,['Inicio','Movimientos','Registro manual','Gestión','Reportes']);
  assert.match(ui,/h.startsWith\('historial de movimientos'\)\)return 'movements'/);
  assert.match(ui,/return 'manual'/);
- assert.match(ui,/\['report','month-close','month-reopen','backup','restore','replace','csv'\]/);
+ assert.match(ui,/\['backup','restore','replace'\]/);
+ assert.match(ui,/panes\.management\.appendChild\(el\)/);
+ assert.match(ui,/\['report','month-close','month-reopen','csv'\]/);
  assert.match(ui,/el\.id==='finance-voice-card'\)\{panes\.overview\.appendChild\(el\);return;\}/);
  assert.match(ui,/dataset\.openHomeVoice='true'/);
  assert.match(ui,/Abrir registro por voz en Inicio/);
@@ -329,3 +331,5 @@ test('las copias de seguridad se explican con tres acciones claras y conservan r
  assert.match(k,/Intent\.ACTION_CREATE_DOCUMENT/);
  assert.match(k,/contentResolver\.openOutputStream\(uri, "w"\)/);
 });
+
+test('las copias de seguridad se encuentran en Gestión y no se mezclan con los informes',()=>{assert.match(ui,/h\.includes\('copias de seguridad'\)\)return 'management'/);assert.match(ui,/if\(\['backup','restore','replace'\]\.includes\(action\)\)\{\s*panes\.management\.appendChild\(el\)/);});
