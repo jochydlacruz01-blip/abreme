@@ -1,0 +1,20 @@
+const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');
+const root=path.join(__dirname,'..','app','src','main');
+const html=fs.readFileSync(path.join(root,'assets','index.html'),'utf8');
+const ui=fs.readFileSync(path.join(root,'assets','engines','finance-ui.js'),'utf8');
+const native=fs.readFileSync(path.join(root,'java','com','isaias','misueldo','MainActivity.kt'),'utf8');
+test('el registro por voz tiene acceso visible y una vista previa antes de guardar',()=>{
+ assert.match(html,/id="finance-voice-start"/);assert.match(html,/id="finance-voice-preview"/);assert.match(html,/engines\/voice-command\.js/);
+ assert.match(ui,/Revisa lo que entendí/);assert.match(ui,/Confirmar y guardar/);assert.match(ui,/No se guardará hasta que pulses/);
+});
+test('el borrador exige cuenta compatible, categoría y confirmación explícita',()=>{
+ assert.match(ui,/account\.currency!==draft\.currency/);assert.match(ui,/if\(!accountId\)/);assert.match(ui,/if\(!category\)/);assert.match(ui,/form\.requestSubmit\(\)/);
+ assert.match(ui,/finance-voice-cancel/);assert.match(ui,/Registro cancelado\. No se guardó ningún movimiento/);
+});
+test('Android informa del procesamiento de audio y solicita consentimiento antes de iniciar',()=>{
+ assert.match(native,/setTitle\("Usar reconocimiento de voz"\)/);
+ assert.match(native,/puede procesar el audio fuera del teléfono/);
+ assert.match(native,/setPositiveButton\("Continuar"\)/);
+ assert.match(native,/RecognizerIntent\.ACTION_RECOGNIZE_SPEECH/);
+ assert.match(native,/VOICE_REQUEST_CODE/);
+});
