@@ -22,7 +22,7 @@ function populateCurrencySelects(){
  document.querySelectorAll('[data-currency-options]').forEach(el=>{const selected=el.value||primaryCurrency();el.innerHTML=rows.map(x=>'<option value="'+x.code+'">'+esc(x.name)+' ('+x.code+')</option>').join('');if(selected&&C.valid(selected))el.value=selected;});
  const pref=$('finance-primary-currency');if(pref&&primaryCurrency())pref.value=primaryCurrency();
 }
-function savePrimaryCurrency(code){if(!C.valid(code))throw Error('Selecciona una moneda ISO 4217 válida.');const p=preferences();p.primaryCurrency=code;localStorage.setItem(PREF_KEY,JSON.stringify(p));}
+function savePrimaryCurrency(code){if(!C.valid(code))throw Error('Selecciona una moneda ISO 4217 válida.');const p=preferences();p.primaryCurrency=code;localStorage.setItem(PREF_KEY,JSON.stringify(p));document.querySelectorAll('[data-currency-options]').forEach(el=>el.value=code);const onboarding=$('finance-onboarding-currency');if(onboarding)onboarding.value=code;}
 let pendingBankStatement=null;
 
 
