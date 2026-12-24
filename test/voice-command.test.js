@@ -6,9 +6,9 @@ test('interpreta gastos cotidianos por voz sin guardar movimientos',()=>{
  const result=parse('Registra 50 pesos dominicanos de pasaje');
  assert.equal(result.ok,true);assert.equal(result.draft.type,'expense');assert.equal(result.draft.amount,'50');assert.equal(result.draft.currency,'DOP');assert.equal(result.draft.category,'Transporte');assert.equal(result.draft.accountId,null);
 });
-test('reconoce ingresos, moneda explícita y categorías',()=>{
- const result=parser()('Recibí 3,000 dólares de sueldo');
- assert.equal(result.ok,true);assert.equal(result.draft.type,'income');assert.equal(result.draft.amount,'3000');assert.equal(result.draft.currency,'USD');assert.equal(result.draft.category,'Sueldo');
+test('reconoce ingresos y categorías sin cambiar la moneda elegida al iniciar',()=>{
+ const result=parser('DOP')('Recibí 3,000 dólares de sueldo');
+ assert.equal(result.ok,true);assert.equal(result.draft.type,'income');assert.equal(result.draft.amount,'3000');assert.equal(result.draft.currency,'DOP');assert.equal(result.draft.category,'Sueldo');
 });
 test('interpreta separadores de miles y tipo según la categoría al usar registrar',()=>{
  const result=parser()('Registra 3,000 pesos dominicanos de sueldo');
