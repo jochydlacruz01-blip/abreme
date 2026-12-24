@@ -295,3 +295,13 @@ test('el reporte mensual ofrece exportación real a PDF mediante el puente Andro
  assert.match(ui,/Guardar como PDF/);
  assert.match(html,/finance-report-actions/);
 });
+
+test('la navegación separa Gestión y el centro de reportes muestra instrucciones y PDF',()=>{
+ assert.match(ui,/id:'management',label:'Gestión'/);
+ assert.match(ui,/return 'management'/);
+ assert.match(html,/Centro de reportes/);
+ assert.match(html,/Aún no has generado un reporte/);
+ assert.match(html,/Descargarlo en PDF/);
+ assert.match(html,/finance-report-controls/);
+ assert.match(html,/finance-report-guide/);
+});
