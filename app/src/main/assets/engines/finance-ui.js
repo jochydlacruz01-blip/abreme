@@ -21,7 +21,7 @@ function populateCurrencySelects(){
  const rows=C.list('es');
  const onboarding=$('finance-onboarding-currency');
  if(onboarding){const selected=primaryCurrency();onboarding.innerHTML='<option value="">Selecciona tu moneda principal</option>'+rows.map(x=>'<option value="'+x.code+'">'+esc(x.name)+' ('+esc(C.symbol(x.code))+' · '+x.code+')</option>').join('');if(selected)onboarding.value=selected;}
- document.querySelectorAll('[data-currency-options]').forEach(el=>{const selected=el.value||primaryCurrency();el.innerHTML=rows.map(x=>'<option value="'+x.code+'">'+esc(x.name)+' ('+x.code+')</option>').join('');if(selected&&C.valid(selected))el.value=selected;});
+ document.querySelectorAll('[data-currency-options]').forEach(el=>{const selected=el.value||primaryCurrency();el.innerHTML=rows.map(x=>'<option value="'+x.code+'">'+esc(x.name)+' ('+esc(C.symbol(x.code))+' · '+x.code+')</option>').join('');if(selected&&C.valid(selected))el.value=selected;});
  const pref=$('finance-primary-currency');if(pref&&primaryCurrency())pref.value=primaryCurrency();
 }
 function savePrimaryCurrency(code){if(!C.valid(code))throw Error('Selecciona una moneda ISO 4217 válida.');if(active())W.setPrimaryCurrency(localStorage,code);const p=preferences();p.primaryCurrency=code;localStorage.setItem(PREF_KEY,JSON.stringify(p));document.querySelectorAll('[data-currency-options]').forEach(el=>el.value=code);const onboarding=$('finance-onboarding-currency');if(onboarding)onboarding.value=code;}
@@ -179,7 +179,7 @@ $('finance-activate').addEventListener('click',()=>{
  }catch(e){status(e.message,true);}
 });
 $('finance-primary-currency-form').addEventListener('submit',e=>{e.preventDefault();try{const code=$('finance-primary-currency').value;savePrimaryCurrency(code);status('Moneda principal actualizada. No se convirtieron saldos ni se modificaron movimientos históricos.');}catch(err){status(err.message,true);}});
-$('finance-onboarding-currency-search').addEventListener('input',e=>{const select=$('finance-onboarding-currency'),current=select.value,rows=C.search(e.target.value,'es');select.innerHTML='<option value="">Selecciona tu moneda principal</option>'+rows.map(x=>'<option value="'+x.code+'">'+esc(x.name)+' ('+x.code+')</option>').join('');if(rows.some(x=>x.code===current))select.value=current;});
+$('finance-onboarding-currency-search').addEventListener('input',e=>{const select=$('finance-onboarding-currency'),current=select.value,rows=C.search(e.target.value,'es');select.innerHTML='<option value="">Selecciona tu moneda principal</option>'+rows.map(x=>'<option value="'+x.code+'">'+esc(x.name)+' ('+esc(C.symbol(x.code))+' · '+x.code+')</option>').join('');if(rows.some(x=>x.code===current))select.value=current;});
 populateCurrencySelects();
 document.addEventListener('submit',e=>{const form=e.target.closest('form[data-finance-action]');if(!form)return;e.preventDefault();try{submit(form);form.reset();form.querySelectorAll('[data-currency-options]').forEach(el=>{if(primaryCurrency())el.value=primaryCurrency();});refresh();}catch(err){status(err.message||'No se pudo completar la operación.',true);}});
 $('finance-backup-copy').addEventListener('click',()=>{const el=$('finance-backup-text');el.select();try{document.execCommand('copy');status('Respaldo copiado. Verifica y conserva una copia externa.');}catch(e){status('Selecciona el texto y cópialo manualmente.');}});
