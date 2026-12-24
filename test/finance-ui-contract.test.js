@@ -151,3 +151,16 @@ test('la navegación separa tarjetas, conciliación y configuración en seccione
  assert.match(html,/id="finance-card-accounts"/);
  assert.match(ui,/\$\('finance-card-accounts'\)\.innerHTML=v\.accounts\.filter\(a=>a\.kind==='credit_card'\)/);
 });
+
+test('las pestañas vinculan paneles accesibles y mantienen navegación móvil',()=>{
+ assert.match(ui,/pane\.setAttribute\('aria-labelledby','finance-tab-'\+g\.id\)/);
+ assert.match(ui,/pane\.setAttribute\('role','tabpanel'\)/);
+ assert.match(ui,/selectedTab\.scrollIntoView/);
+ assert.match(ui,/prefers-reduced-motion: reduce/);
+ assert.match(ui,/\['ArrowLeft','ArrowRight','Home','End'\]/);
+});
+test('los formularios de cada módulo se adaptan a una o dos columnas',()=>{
+ assert.match(html,/\.finance-pane form\[data-finance-action\]\{display:grid;grid-template-columns:minmax\(0,1fr\)/);
+ assert.match(html,/@media\(min-width:760px\)\{\.finance-pane form\[data-finance-action\]\{grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
+ assert.match(html,/\.finance-pane\{padding:clamp\(12px,2vw,22px\);border:1px solid/);
+});
