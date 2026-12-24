@@ -661,7 +661,7 @@ test('conciliación automática empareja movimientos por cuenta, importe, fecha 
  ]});
  assert.equal(result.accountId,'bank');
  assert.deepEqual(result.results.map(x=>x.status),['exact','exact','unmatched_bank']);
- assert.equal(result.summary.exact,1);
+ assert.equal(result.summary.exact,2);
  assert.equal(result.summary.unmatchedBank,1);
  assert.equal(result.unmatchedLedger.length,0);
  assert.deepEqual(E.accountBalances(s),before);
