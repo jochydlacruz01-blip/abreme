@@ -24,7 +24,7 @@ test('pide aclaración si faltan importe, tipo o moneda principal',()=>{
  assert.equal(parser(null)('Gasté 50 de pasaje').reason,'currency_missing');
 });
 test('no inventa categorías ni cuentas y reconoce cancelación',()=>{
- const result=parser()('Gasté 125 pesos en algo');
+ const result=parser()('Gasté 125 pesos dominicanos en algo');
  assert.equal(result.ok,true);assert.equal(result.draft.category,'');assert.equal(result.draft.accountId,null);assert.deepEqual(Array.from(result.needs),['category','accountId']);
  assert.equal(parser()('cancela el registro').cancel,true);
 });
