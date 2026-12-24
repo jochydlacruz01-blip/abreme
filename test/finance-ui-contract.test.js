@@ -78,11 +78,18 @@ test('los motores y la interfaz cargan con sintaxis JavaScript válida',()=>{
  assert.doesNotThrow(()=>new vm.Script(fs.readFileSync(path.join(root,'engines','currency-catalog.js'),'utf8'),{filename:'currency-catalog.js'}));
 });
 test('la conversión usa una tasa humana entre unidades principales y escala decimales ISO',()=>{
- assert.match(ui,/function exchangeRateRatio\(value,fromCurrency,toCurrency\)/);
+ assert.match(ui,/const exchangeRateRatio=\(value,fromCurrency,toCurrency\)=>/);
  assert.match(ui,/C\.digits\(toCurrency\)/);
  assert.match(ui,/C\.digits\(fromCurrency\)/);
  assert.match(ui,/rateNumerator:rate\.rateNumerator,rateDenominator:rate\.rateDenominator/);
  assert.match(html,/name="rate"[^>]*placeholder="Tasa: moneda destino por 1 unidad de origen/);
  assert.match(html,/La aplicación ajusta automáticamente los decimales ISO de ambas monedas/);
  assert.doesNotMatch(html,/name="numerator"|name="denominator"/);
+ const start=ui.indexOf('const exchangeRateRatio='),end=ui.indexOf(';\\nconst percentBps',start)+1;
+ assert.ok(start>=0&&end>start,'Debe existir el conversor de tasa');
+ const helper=ui.slice(start,end),context={C:{valid:code=>['JPY','USD'].includes(code),digits:code=>code==='JPY'?0:2}};
+ vm.runInNewContext(helper+';globalThis.result=exchangeRateRatio("0.0067","JPY","USD")',context);
+ assert.deepEqual(JSON.parse(JSON.stringify(context.result)),{rateNumerator:'67',rateDenominator:'100'});
+ vm.runInNewContext(helper+';globalThis.result=exchangeRateRatio("150","USD","JPY")',context);
+ assert.deepEqual(JSON.parse(JSON.stringify(context.result)),{rateNumerator:'3',rateDenominator:'2'});
 });
