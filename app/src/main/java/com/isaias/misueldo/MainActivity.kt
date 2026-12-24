@@ -24,6 +24,7 @@ class MainActivity : Activity() {
     private var pendingVoiceResult: String? = null
     private var pendingVoiceError: String? = null
     private var voiceDeliveryAttempts = 0
+    private var voiceDeliveryInFlight = false
 
     companion object {
         private const val FILE_CHOOSER_REQUEST_CODE = 4102
@@ -161,7 +162,9 @@ class MainActivity : Activity() {
         val spoken = pendingVoiceResult
         val error = pendingVoiceError
         if (spoken == null && error == null) return
+        if (voiceDeliveryInFlight) return
         val web = financeWebView ?: return
+        voiceDeliveryInFlight = true
         web.post {
             val payload = org.json.JSONObject.quote(spoken ?: "")
             val errorPayload = org.json.JSONObject.quote(error ?: "")
@@ -175,6 +178,7 @@ class MainActivity : Activity() {
                     "ui.onError($errorPayload);return 'delivered';})()"
             }
             web.evaluateJavascript(script) { value ->
+                voiceDeliveryInFlight = false
                 if (value != null && value.contains("delivered")) {
                     // Limpiar solo el mismo resultado que se acaba de entregar.
                     if (pendingVoiceResult == spoken && pendingVoiceError == error) {
@@ -206,6 +210,7 @@ class MainActivity : Activity() {
         financeWebView = null
         pendingVoiceResult = null
         pendingVoiceError = null
+        voiceDeliveryInFlight = false
         super.onDestroy()
     }
 
