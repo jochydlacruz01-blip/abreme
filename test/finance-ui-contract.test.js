@@ -3,6 +3,7 @@ const root=path.join(__dirname,'..','app','src','main','assets');
 const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
 const ui=fs.readFileSync(path.join(root,'engines','finance-ui.js'),'utf8');
 const workspace=fs.readFileSync(path.join(root,'engines','finance-workspace.js'),'utf8');
+const mainActivity=fs.readFileSync(path.join(__dirname,'..','app','src','main','java','com','isaias','misueldo','MainActivity.kt'),'utf8');
 const actions=[...new Set([...html.matchAll(/data-finance-action="([^"]+)"/g)].map(m=>m[1]))];
 const cases=[...ui.matchAll(/case '([^']+)':/g)].map(m=>m[1]);
 const apiMatch=workspace.match(/const api=\{([^}]+)\}/);
@@ -293,7 +294,10 @@ test('el reporte mensual ofrece exportación real a PDF mediante el puente Andro
  assert.match(ui,/function exportMonthlyReportPdf\(\)/);
  assert.match(ui,/Android\.exportarPdf\(html,title\)/);
  assert.match(ui,/Guardar como PDF/);
- assert.match(html,/finance-report-actions/);
+ assert.match(ui,/finance-report-actions/);
+ assert.match(mainActivity,/fun exportarPdf\(html: String, nombre: String\)/);
+ assert.match(mainActivity,/PrintManager/);
+ assert.match(mainActivity,/PrintAttributes\.MediaSize\.ISO_A4/);
 });
 
 test('la navegación separa Gestión y el centro de reportes muestra instrucciones y PDF',()=>{
@@ -304,4 +308,8 @@ test('la navegación separa Gestión y el centro de reportes muestra instruccion
  assert.match(html,/Descargarlo en PDF/);
  assert.match(html,/finance-report-controls/);
  assert.match(html,/finance-report-guide/);
+});
+
+test('el mes actual se propone automáticamente al abrir el centro de reportes',()=>{
+ assert.match(ui,/reportMonth\.value=month\(\)/);
 });
