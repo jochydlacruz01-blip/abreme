@@ -2,6 +2,9 @@ package com.isaias.misueldo
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Context
+import android.print.PrintAttributes
+import android.print.PrintManager
 import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.speech.RecognizerIntent
@@ -21,6 +24,7 @@ import android.widget.Toast
 class MainActivity : Activity() {
     private var pendingFileChooser: ValueCallback<Array<Uri>>? = null
     private var financeWebView: WebView? = null
+    private var reportPrintWebView: WebView? = null
     private var pendingVoiceResult: String? = null
     private var pendingVoiceError: String? = null
     private var voiceDeliveryAttempts = 0
@@ -204,6 +208,8 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         pendingFileChooser?.onReceiveValue(null)
         pendingFileChooser = null
+        reportPrintWebView?.apply { stopLoading(); destroy() }
+        reportPrintWebView = null
         financeWebView?.apply {
             stopLoading()
             removeJavascriptInterface("Android")
@@ -239,6 +245,47 @@ class MainActivity : Activity() {
             // Iniciar directamente: evitamos el diálogo informativo intermedio.
             // Android seguirá mostrando la interfaz propia del servicio de voz.
             runOnUiThread { startVoiceRecognition() }
+        }
+
+        @JavascriptInterface
+        fun exportarPdf(html: String, nombre: String) {
+            if (html.length > 1_000_000 || !html.trimStart().startsWith("<!doctype html", ignoreCase = true)) {
+                runOnUiThread { Toast.makeText(this@MainActivity, "El reporte no es válido para exportar.", Toast.LENGTH_LONG).show() }
+                return
+            }
+            runOnUiThread {
+                try {
+                    reportPrintWebView?.apply { stopLoading(); destroy() }
+                    val printWeb = WebView(this@MainActivity)
+                    reportPrintWebView = printWeb
+                    printWeb.settings.javaScriptEnabled = false
+                    printWeb.settings.domStorageEnabled = false
+                    printWeb.settings.allowFileAccess = false
+                    printWeb.webViewClient = object : WebViewClient() {
+                        override fun onPageFinished(view: WebView?, url: String?) {
+                            super.onPageFinished(view, url)
+                            try {
+                                val safeTitle = nombre.take(80).replace(Regex("[^A-Za-z0-9._-]"), "-")
+                                val adapter = printWeb.createPrintDocumentAdapter(safeTitle)
+                                val attributes = PrintAttributes.Builder()
+                                    .setMediaSize(PrintAttributes.MediaSize.ISO_A4)
+                                    .setResolution(PrintAttributes.Resolution("primordiasfinanc", "PDF", 300, 300))
+                                    .setMinMargins(PrintAttributes.Margins(250, 300, 250, 300))
+                                    .build()
+                                val manager = getSystemService(Context.PRINT_SERVICE) as PrintManager
+                                manager.print(safeTitle, adapter, attributes)
+                            } catch (error: Exception) {
+                                Log.e("PrimordiasFinancPDF", "No se pudo iniciar la impresión del reporte", error)
+                                Toast.makeText(this@MainActivity, "No se pudo abrir la opción de guardar el PDF.", Toast.LENGTH_LONG).show()
+                            }
+                        }
+                    }
+                    printWeb.loadDataWithBaseURL(null, html, "text/html", "UTF-8", null)
+                } catch (error: Exception) {
+                    Log.e("PrimordiasFinancPDF", "Error al preparar el reporte PDF", error)
+                    Toast.makeText(this@MainActivity, "No se pudo preparar el reporte PDF.", Toast.LENGTH_LONG).show()
+                }
+            }
         }
 
         @JavascriptInterface
