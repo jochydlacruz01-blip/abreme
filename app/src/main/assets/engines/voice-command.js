@@ -3,14 +3,6 @@
 'use strict';
 const C=root.MiSueldoCurrencyCatalog;
 const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
-const currencies=[
- ['DOP',['dop','peso dominicano','pesos dominicanos','rd$']],
- ['USD',['usd','dolar','dolares','dollar','dollars']],
- ['EUR',['eur','euro','euros']],
- ['MXN',['mxn','peso mexicano','pesos mexicanos']],
- ['COP',['cop','peso colombiano','pesos colombianos']],
- ['ARS',['ars','peso argentino','pesos argentinos']]
-];
 const categories=[
  ['Transporte',['pasaje','transporte','taxi','autobus','bus','metro','gasolina','combustible']],
  ['Alimentación',['comida','almuerzo','desayuno','cena','supermercado','alimentos','merienda']],
