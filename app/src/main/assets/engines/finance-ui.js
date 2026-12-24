@@ -349,7 +349,7 @@ function renderMonthlyReport(x){
  const categorySection=(title,items,kind,emptyText)=>{
   const total=items.reduce((sum,row)=>sum+BigInt(row.amount),0n);
   const rows=items.length?items.map((row,index)=>'<li class="finance-report-row"><span class="finance-report-rank">'+(index+1)+'</span><span class="finance-report-category">'+esc(row.category)+'</span><strong class="finance-report-amount">'+esc(money(row.amount,x.currency))+'</strong></li>').join(''):'<li class="finance-report-empty">'+emptyText+'</li>';
-  return '<section class="finance-report-section"><div class="finance-report-section-head"><h3>'+title+'</h3><span>'+items.length+' '+(items.length===1?'categoría':'categorías')+'</span></div><ul class="finance-report-list">'+rows+'</ul>'+(items.length?'<p class="finance-report-subtotal">Total por categoría <strong>'+esc(money(total.toString(),x.currency))+'</strong></p>':'')+'</section>';
+  return '<section class="finance-report-section"><div class="finance-report-section-head"><h3>'+title+'</h3><span>'+items.length+' '+(items.length===1?'categoría':'categorías')+'</span></div><ul class="finance-report-list">'+rows+'</ul>'+(items.length?'<p class="finance-report-subtotal">Total por categoría <strong>'+esc(money(Number(total),x.currency))+'</strong></p>':'')+'</section>';
  };
  const net=BigInt(x.net),netLabel=net>0n?'Superávit del periodo':net<0n?'Déficit del periodo':'Balance neto del periodo';
  const netClass=net>0n?'positive':net<0n?'negative':'neutral';
