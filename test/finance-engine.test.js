@@ -888,3 +888,33 @@ test('el cierre reconstruye principal y objetivo anteriores a cambios posteriore
  assert.equal(snapshot.goals.find(g=>g.id==='updated-goal').target,20000);
  assert.deepEqual(snapshot.historicalWarnings,[]);
 });
+
+test('tarjeta admite deuda inicial positiva y calcula crédito disponible correctamente',()=>{
+ let s=base();
+ s=E.addAccount(s,{id:'opening-debt-card',name:'Tarjeta con deuda',currency:'DOP',openingBalance:0,openingDebt:5000,createdAt:'2026-01-01',kind:'credit_card',creditLimit:20000,statementClosingDay:25,paymentDueDay:10});
+ assert.equal(E.creditCardStatus(s,'opening-debt-card').owed,5000);
+ assert.equal(E.creditCardStatus(s,'opening-debt-card').available,15000);
+ assert.equal(E.creditCardStatement(s,'opening-debt-card','2026-01').closingBalance,5000);
+ assert.equal(E.accountBalances(s)['opening-debt-card'],-5000);
+});
+test('estado de cuenta descuenta pagos revertidos y conserva la deuda de apertura',()=>{
+ let s=base();
+ s=E.addAccount(s,{id:'payment-reversal-card',name:'Tarjeta con deuda inicial',currency:'DOP',openingBalance:0,openingDebt:5000,createdAt:'2026-01-01',kind:'credit_card',creditLimit:20000,statementClosingDay:25,paymentDueDay:10});
+ s=E.postTransaction(s,{id:'card-payment-from-cash',type:'transfer',accountId:'cash',toAccountId:'payment-reversal-card',amount:2000,date:'2026-02-05'});
+ let statement=E.creditCardStatement(s,'payment-reversal-card','2026-02');
+ assert.equal(statement.closingBalance,3000);
+ assert.equal(statement.payments,2000);
+ s=E.reverseTransaction(s,'card-payment-from-cash','card-payment-reversal','2026-02-06');
+ statement=E.creditCardStatement(s,'payment-reversal-card','2026-02');
+ assert.equal(statement.closingBalance,5000);
+ assert.equal(statement.payments,0);
+ assert.equal(E.creditCardStatus(s,'payment-reversal-card').owed,5000);
+});
+test('cierre mensual incluye deuda inicial de tarjeta en saldo y estado de cuenta',()=>{
+ let s=base();
+ s=E.addAccount(s,{id:'snapshot-opening-debt-card',name:'Tarjeta snapshot',currency:'DOP',openingBalance:0,openingDebt:7500,createdAt:'2026-01-01',kind:'credit_card',creditLimit:30000,statementClosingDay:25,paymentDueDay:10});
+ const snapshot=E.prepareMonthlyClose(s,'2026-02','DOP');
+ assert.equal(snapshot.accounts.find(a=>a.id==='snapshot-opening-debt-card').currentBalance,-7500);
+ assert.equal(snapshot.accounts.find(a=>a.id==='snapshot-opening-debt-card').openingDebt,7500);
+ assert.equal(snapshot.cardStatements.find(a=>a.accountId==='snapshot-opening-debt-card').closingBalance,7500);
+});
