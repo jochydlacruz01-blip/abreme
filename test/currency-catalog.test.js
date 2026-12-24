@@ -16,6 +16,13 @@ test('precisión ISO respeta monedas sin decimales, con dos y tres',()=>{
  assert.equal(C.fromMinorUnits(1250,'KWD'),'1.250');
  assert.equal(C.fromMinorUnits(1234,'DOP'),'12.34');
  assert.equal(C.fromMinorUnits(1250,'JPY'),'1250');
+ // ISO codes are case-insensitive at every public catalog boundary.
+ assert.equal(C.digits('jpy'),0);
+ assert.equal(C.digits('kwd'),3);
+ assert.equal(C.toMinorUnits('1250','jpy'),1250);
+ assert.equal(C.toMinorUnits('1.250','kwd'),1250);
+ assert.equal(C.fromMinorUnits(1250,'kwd'),'1.250');
+ assert.equal(C.format(1250,'jpy'),C.format(1250,'JPY'));
 });
 test('búsqueda por código o nombre y formato conservan moneda explícita',()=>{
  assert.ok(C.search('jpy').some(x=>x.code==='JPY'));
