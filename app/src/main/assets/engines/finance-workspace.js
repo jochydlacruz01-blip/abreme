@@ -31,7 +31,8 @@ function removeBudget(storage,category,month,auditId,date,currency){return mutat
 function addRecurrence(storage,rule){return mutate(storage,'addRecurrence',[rule]);}
 function removeRecurrence(storage,id,auditId,date){return mutate(storage,'removeRecurrence',[id,auditId,date]);}
 function generateRecurring(storage,month){const {E}=deps();let created=0;const state=update(storage,s=>{const out=E.generateRecurring(s,month);created=out.created;return out.state;});return {state,created};}
-function report(storage,month,currency){const {E}=deps();return E.monthlyReport(getState(storage),month,currency);}\nfunction reportByCategory(storage,month,currency){const {E}=deps();return E.monthlyReportByCategory(getState(storage),month,currency);}
+function report(storage,month,currency){const {E}=deps();return E.monthlyReport(getState(storage),month,currency);}
+function reportByCategory(storage,month,currency){const {E}=deps();return E.monthlyReportByCategory(getState(storage),month,currency);}
 function budgetStatus(storage,month){const {E}=deps();return E.budgetStatus(getState(storage),month);}
 function balances(storage){const {E}=deps(),s=getState(storage);return {accounts:s.accounts,balances:E.accountBalances(s),totals:E.totalByCurrency(s)};}
 function creditCardStatus(storage,accountId){const {E}=deps();return E.creditCardStatus(getState(storage),accountId);}
