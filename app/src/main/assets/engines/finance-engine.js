@@ -1,6 +1,6 @@
 /* MiSueldo Finance Engine v1
  * Dominio financiero puro. No accede a DOM, red ni almacenamiento.
- * Todos los importes son enteros en centavos.
+ * Todos los importes son enteros en unidades monetarias menores según ISO 4217.
  */
 (function(root){
 'use strict';
