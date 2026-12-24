@@ -90,6 +90,20 @@ button:focus-visible{outline:3px solid #d6a94d;outline-offset:2px}
 #finance-onboarding p{max-width:680px;color:#60766e}
 #finance-onboarding button{max-width:320px}
 
+/* Navegación y formularios por módulo: jerarquía visual consistente en móvil y escritorio. */
+.finance-pane{padding:clamp(12px,2vw,22px);border:1px solid #dce8f0;border-radius:20px;background:#ffffffc9;box-shadow:0 10px 30px #173b5710}
+.finance-pane>h2{margin:24px 0 12px;padding:0 0 10px;border-bottom:1px solid #dce7ef;color:#173f5e;font-size:clamp(18px,2.2vw,22px)}
+.finance-pane>h2:first-child{margin-top:4px}
+.finance-pane>p{max-width:850px;color:#63778c}
+.finance-pane form[data-finance-action]{display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
+.finance-pane form[data-finance-action]>input,.finance-pane form[data-finance-action]>select,.finance-pane form[data-finance-action]>textarea{min-width:0;margin:0}
+.finance-pane form[data-finance-action]>button{grid-column:1/-1;margin-top:4px}
+.finance-pane form[data-finance-action]>small,.finance-pane form[data-finance-action]>p{grid-column:1/-1;margin:2px 0}
+#finance-nav button:focus-visible{outline:3px solid #d9ad58;outline-offset:3px}
+.finance-pane [aria-live="polite"]{overflow-wrap:anywhere}
+@media(min-width:760px){.finance-pane form[data-finance-action]{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.finance-pane form[data-finance-action]>button{justify-self:stretch}}
+@media(max-width:520px){.finance-pane{padding:12px;border-radius:15px}.finance-pane>h2{margin-top:20px}}
+
 /* Identidad visual de MiSueldo: azul profundo, cian y acentos dorados. */
 :root{--ms-ink:#172b42;--ms-muted:#63778c;--ms-green:#087f9b;--ms-deep:#102d4b;--ms-line:#d9e6ef;--ms-gold:#d9ad58}
 body{background:radial-gradient(ellipse at 8% 0%,#dff5fa 0,transparent 40%),radial-gradient(ellipse at 95% 12%,#f8efd9 0,transparent 28%),linear-gradient(145deg,#f5f8fc,#eaf1f8);color:#172b42}
