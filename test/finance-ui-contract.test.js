@@ -335,3 +335,18 @@ test('las copias de seguridad se explican con tres acciones claras y conservan r
 test('las copias de seguridad se encuentran en Gestión y no se mezclan con los informes',()=>{assert.match(ui,/h\.includes\('copias de seguridad'\)\)return 'management'/);assert.match(ui,/if\(\['backup','restore','replace'\]\.includes\(action\)\)\{\s*panes\.management\.appendChild\(el\)/);});
 
 test('reapertura mensual permite elegir un cierre por periodo y moneda sin introducir identificadores',()=>{assert.match(html,/<select name="closeId" required><option value="">Selecciona un cierre mensual<\/option><\/select>/);assert.match(ui,/monthlyCloseHistory\(localStorage\).*?reopenSelect/);assert.match(ui,/closeRows\.filter\(c=>c\.status==='closed'\)/);assert.match(ui,/reopenSelect\.disabled=eligible\.length===0/);});
+
+test('la conciliación bancaria guía al usuario y traduce los resultados a lenguaje sencillo',()=>{
+ assert.match(html,/Revisar movimientos del banco/);
+ assert.match(html,/¿Qué cuenta quieres revisar\?/);
+ assert.match(html,/Fecha final del extracto/);
+ assert.match(html,/Archivo del banco \(CSV\)/);
+ assert.match(html,/no cambiaremos tu saldo ni agregaremos movimientos por nuestra cuenta/);
+ assert.match(html,/Revisar extracto/);
+ assert.match(ui,/function bankStatusLabel\(value\)/);
+ assert.match(ui,/Coincidencia exacta/);
+ assert.match(ui,/Coincidencia posible · revisar/);
+ assert.match(ui,/Sin movimiento registrado/);
+ assert.match(ui,/statementDate\.value=today\(\)/);
+ assert.match(ui,/No se modificaron movimientos ni saldos/);
+});
