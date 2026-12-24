@@ -8,7 +8,7 @@ test('el registro por voz tiene acceso visible y una vista previa antes de guard
  assert.match(ui,/Revisa lo que entendí/);assert.match(ui,/Confirmar y guardar/);assert.match(ui,/No se guardará hasta que pulses/);
 });
 test('el borrador exige cuenta compatible, categoría y confirmación explícita',()=>{
- assert.match(ui,/account\.currency!==draft\.currency/);assert.match(ui,/if\(!accountId\)/);assert.match(ui,/if\(!category\)/);assert.match(ui,/form\.requestSubmit\(\)/);
+ assert.match(ui,/account\.currency!==draft\.currency/);assert.match(ui,/if\(!accountId\)/);assert.match(ui,/if\(!category\)/);assert.match(ui,/cents\(amount,account\.currency\)/);assert.match(ui,/form\.requestSubmit\(\)/);
  assert.match(ui,/finance-voice-cancel/);assert.match(ui,/Registro cancelado\. No se guardó ningún movimiento/);
 });
 test('Android informa del procesamiento de audio y solicita consentimiento antes de iniciar',()=>{
