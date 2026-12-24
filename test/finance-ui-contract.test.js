@@ -232,7 +232,7 @@ test('el dashboard incluye evolución mensual y distribución de gastos por mone
 
 test('la navegación separa movimientos de solo lectura, registro manual y reportes',()=>{
  const groups=[...ui.matchAll(/\{id:'([^']+)',label:'([^']+)'\}/g)].map(m=>m[2]);
- assert.deepEqual(groups,['Inicio','Movimientos','Registro manual','Gestión','Reportes']);
+ assert.deepEqual(groups,['Inicio','Movimientos','Registrar','Organizar','Reportes']);
  assert.match(ui,/h.startsWith\('historial de movimientos'\)\)return 'movements'/);
  assert.match(ui,/return 'manual'/);
  assert.match(ui,/\['backup','restore','replace'\]/);
@@ -303,7 +303,7 @@ test('el reporte mensual ofrece exportación real a PDF mediante el puente Andro
 });
 
 test('la navegación separa Gestión y el centro de reportes muestra instrucciones y PDF',()=>{
- assert.match(ui,/id:'management',label:'Gestión'/);
+ assert.match(ui,/id:'management',label:'Organizar'/);
  assert.match(ui,/return 'management'/);
  assert.match(html,/Centro de reportes/);
  assert.match(html,/Aún no has generado un reporte/);
