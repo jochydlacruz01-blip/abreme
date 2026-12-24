@@ -124,3 +124,11 @@ test('los valores dinámicos insertados en HTML se escapan antes de renderizarse
  assert.match(ui,/esc\(g\.name\)/);
  assert.match(ui,/const esc=s=>String\(s\?\?''\)\.replace/);
 });
+
+
+test('la interfaz heredada escapa IDs de movimientos y fijos en atributos HTML',()=>{
+ const legacy=fs.readFileSync(path.join(root,'app.js'),'utf8');
+ assert.match(legacy,/data-qf=\"'\+esc\(f\.id\)\+'/);
+ assert.match(legacy,/data-ed=\"'\+esc\(m\.id\)\+'/);
+ assert.match(legacy,/data-bo=\"'\+esc\(m\.id\)\+'/);
+});
