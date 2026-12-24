@@ -49,3 +49,9 @@ test('reconoce transferencias por voz sin convertirlas en ingresos ni gastos',()
  assert.equal(result.ok,true);assert.equal(result.draft.type,'transfer');assert.equal(result.draft.amount,'125');
  assert.equal(result.draft.currency,'USD');assert.equal(result.draft.transferTarget,'savings');
 });
+
+test('reconoce «deposita» como instrucción para mover dinero a la cuenta de ahorro',()=>{
+ const result=parser('DOP')('Deposita 750 en mi cuenta de ahorro');
+ assert.equal(result.ok,true);assert.equal(result.draft.type,'transfer');assert.equal(result.draft.amount,'750');
+ assert.equal(result.draft.currency,'DOP');assert.equal(result.draft.transferTarget,'savings');
+});
