@@ -20,7 +20,7 @@ const primaryCurrency=()=>{try{const s=W.getState(localStorage);if(C.valid(s.set
 function populateCurrencySelects(){
  const rows=C.list('es');
  const onboarding=$('finance-onboarding-currency');
- if(onboarding){const selected=primaryCurrency();onboarding.innerHTML='<option value="">Selecciona tu moneda principal</option>'+rows.map(x=>'<option value="'+x.code+'">'+esc(x.name)+' ('+x.code+')</option>').join('');if(selected)onboarding.value=selected;}
+ if(onboarding){const selected=primaryCurrency();onboarding.innerHTML='<option value="">Selecciona tu moneda principal</option>'+rows.map(x=>'<option value="'+x.code+'">'+esc(x.name)+' ('+esc(C.symbol(x.code))+' · '+x.code+')</option>').join('');if(selected)onboarding.value=selected;}
  document.querySelectorAll('[data-currency-options]').forEach(el=>{const selected=el.value||primaryCurrency();el.innerHTML=rows.map(x=>'<option value="'+x.code+'">'+esc(x.name)+' ('+x.code+')</option>').join('');if(selected&&C.valid(selected))el.value=selected;});
  const pref=$('finance-primary-currency');if(pref&&primaryCurrency())pref.value=primaryCurrency();
 }
