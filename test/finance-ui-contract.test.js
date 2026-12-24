@@ -141,12 +141,17 @@ test('la interfaz heredada escapa categorías, fechas y días antes de insertarl
 });
 
 
-test('la navegación separa tarjetas, conciliación y configuración en secciones propias',()=>{
- assert.match(ui,/\{id:'cards',label:'Tarjetas'\}/);
- assert.match(ui,/\{id:'reconciliation',label:'Conciliación'\}/);
- assert.match(ui,/\{id:'settings',label:'Configuración'\}/);
- assert.match(ui,/h\.startsWith\('tarjetas de crédito'\)\)return 'cards'/);
- assert.match(ui,/h\.startsWith\('conciliación bancaria'\)\)return 'reconciliation'/);
+test('la navegación agrupa las funciones relacionadas en siete secciones sencillas',()=>{
+ assert.match(ui,/\{id:'money',label:'Mi dinero'\}/);
+ assert.match(ui,/\{id:'movements',label:'Movimientos'\}/);
+ assert.match(ui,/\{id:'commitments',label:'Compromisos'\}/);
+ assert.match(ui,/\{id:'plans',label:'Mis planes'\}/);
+ assert.match(ui,/\{id:'control',label:'Control'\}/);
+ assert.match(ui,/\{id:'settings',label:'Ajustes'\}/);
+ assert.match(ui,/h\.startsWith\('tarjetas de crédito'\)\)return 'money'/);
+ assert.match(ui,/h\.startsWith\('conciliación bancaria'\)\|\|h==='reportes'/);
+ assert.match(ui,/h==='deudas'\)return 'commitments'/);
+ assert.match(ui,/h\.startsWith\('metas de ahorro'\)\|\|h==='presupuestos'/);
  assert.match(html,/<h2>Tarjetas de crédito<\/h2>/);
  assert.match(html,/id="finance-card-accounts"/);
  assert.match(ui,/\$\('finance-card-accounts'\)\.innerHTML=v\.accounts\.filter\(a=>a\.kind==='credit_card'\)/);
