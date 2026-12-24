@@ -355,7 +355,35 @@ function refresh(){
  }catch(e){status(e.message,true);}
 }
 function parseCsv(text){const rows=[];let row=[],cell='',quoted=false;for(let i=0;i<text.length;i++){const ch=text[i];if(quoted){if(ch==='"'&&text[i+1]==='"'){cell+='"';i++;}else if(ch==='"')quoted=false;else cell+=ch;}else if(ch==='"')quoted=true;else if(ch===','){row.push(cell);cell='';}else if(ch==='\n'){row.push(cell.replace(/\\r$/,''));rows.push(row);row=[];cell='';}else cell+=ch;}if(quoted)throw Error('El CSV contiene comillas sin cerrar.');if(cell.length||row.length){row.push(cell.replace(/\\r$/,''));rows.push(row);}return rows.filter(r=>r.some(v=>v.trim()!==''));}
-function parseBankCsv(text,accountId){const currency=accountCurrency(accountId),rows=parseCsv(text);if(rows.length<2)throw Error('El extracto no contiene movimientos.');const headers=rows.shift().map(x=>x.trim().toLowerCase());const index=name=>headers.indexOf(name);for(const required of ['date','amount','direction'])if(index(required)<0)throw Error('El CSV debe incluir columnas date, amount y direction.');return rows.map((r,i)=>{const get=name=>index(name)<0?'':(r[index(name)]||'').trim();const direction=get('direction').toLowerCase();if(!['debit','credit'].includes(direction))throw Error('Dirección inválida en la fila '+(i+2)+': usa debit o credit.');const rowCurrency=(get('currency')||currency).toUpperCase();if(rowCurrency!==currency)throw Error('La moneda del CSV no coincide con la cuenta bancaria.');return {id:'statement-'+(i+1)+'-'+newId(),date:get('date'),amount:cents(get('amount'),currency),direction,reference:get('reference'),description:get('description'),currency};});}
+function parseBankCsv(text,accountId){
+ const currency=accountCurrency(accountId),rows=parseCsv(text);
+ if(rows.length<2)throw Error('El extracto no contiene movimientos.');
+ const normalizeHeader=value=>value.trim().toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[\\s_-]+/g,'');
+ const aliases={
+  date:['date','fecha','fechamovimiento','fechavalor'],
+  amount:['amount','importe','monto','valor'],
+  direction:['direction','direccion','tipo','movimiento'],
+  reference:['reference','referencia','ref','numerooperacion','nrooperacion'],
+  description:['description','descripcion','concepto','detalle'],
+  currency:['currency','moneda','divisa']
+ };
+ const headers=rows.shift().map(normalizeHeader),columns={};
+ for(const [field,names] of Object.entries(aliases)){
+  const matches=headers.map((h,i)=>names.includes(h)?i:-1).filter(i=>i>=0);
+  if(matches.length>1)throw Error('El CSV contiene más de una columna para '+({date:'fecha',amount:'importe',direction:'tipo de movimiento',reference:'referencia',description:'descripción',currency:'moneda'}[field])+'. Deja solo una.');
+  columns[field]=matches.length?matches[0]:-1;
+ }
+ for(const required of ['date','amount','direction'])if(columns[required]<0)throw Error('No identificamos las columnas necesarias. El archivo debe incluir Fecha, Importe y Tipo de movimiento (débito o crédito).');
+ return rows.map((r,i)=>{
+  const get=name=>columns[name]<0?'':(r[columns[name]]||'').trim();
+  const rawDirection=get('direction').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
+  const direction=({debit:'debit',debito:'debit',cargo:'debit',retiro:'debit',egreso:'debit',credit:'credit',credito:'credit',abono:'credit',deposito:'credit',ingreso:'credit'})[rawDirection];
+  if(!direction)throw Error('No reconocemos el tipo de movimiento de la fila '+(i+2)+'. Usa débito/cargo o crédito/abono.');
+  const rowCurrency=(get('currency')||currency).toUpperCase();
+  if(rowCurrency!==currency)throw Error('La moneda del archivo no coincide con la cuenta bancaria seleccionada.');
+  return {id:'statement-'+(i+1)+'-'+newId(),date:get('date'),amount:cents(get('amount'),currency),direction,reference:get('reference'),description:get('description'),currency};
+ });
+}
 function csvCell(value){let s=String(value??'');const first=s.trimStart().charAt(0);if('=+-@'.includes(first))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
 function field(form,name){const el=form.elements.namedItem(name);return el?el.value.trim():'';}
 function account(form,name='accountId'){return field(form,name);}
