@@ -87,11 +87,39 @@ function setupFinanceNavigation(){
  });
 }
 
+
+function renderGettingStarted(state){
+ const guide=$('finance-getting-started');if(!guide)return;
+ const accounts=state.accounts||[],transactions=state.transactions||[];
+ if(transactions.length){guide.hidden=true;return;}
+ guide.hidden=false;
+ const title=$('finance-getting-started-title'),copy=$('finance-getting-started-copy'),button=guide.querySelector('[data-start-target]'),hint=$('finance-getting-started-hint');
+ if(!accounts.length){
+  title.textContent='¡Vamos paso a paso!';
+  copy.textContent='Primero vamos a indicar dónde guardas tu dinero. Puede ser efectivo, una cuenta bancaria o una cuenta de ahorro.';
+  button.dataset.startTarget='account';button.textContent='Crear mi primera cuenta';
+  hint.textContent='No necesitas configurar todo ahora. Puedes añadir el resto después.';
+ }else{
+  title.textContent='¡Perfecto! Ya tienes tu cuenta.';
+  copy.textContent='El siguiente paso es anotar un ingreso o un gasto. Así empezarás a ver cómo se mueve tu dinero.';
+  button.dataset.startTarget='transaction';button.textContent='Registrar mi primer movimiento';
+  hint.textContent='Elige si recibiste dinero o si realizaste un gasto. Puedes añadir una nota si lo necesitas.';
+ }
+}
+function openFirstStep(target){
+ const config=target==='account'?{tab:'money',selector:'form[data-finance-action="account"]',field:'input[name="name"]'}:{tab:'movements',selector:'form[data-finance-action="transaction"]',field:'select[name="type"]'};
+ const tab=$('finance-nav')?.querySelector('[data-finance-tab="'+config.tab+'"]');if(tab)tab.click();
+ const form=$( 'finance-panel').querySelector(config.selector);if(!form)return;
+ const behavior=window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
+ form.scrollIntoView({behavior,block:'center'});
+ const field=form.querySelector(config.field);if(field)setTimeout(()=>field.focus({preventScroll:true}),180);
+}
+
 function refresh(){
  const panel=$('finance-panel'),enabled=active();$('legacy-panel').hidden=enabled;if(!enabled){panel.hidden=true;$('finance-onboarding').hidden=false;$('finance-activate').hidden=false;return;}
  panel.hidden=false;$('finance-onboarding').hidden=true;$('finance-activate').hidden=true;
  try{
-  const s=W.getState(localStorage),v=W.balances(localStorage);const dashboardMonth=$('finance-dashboard-month').value||month();if(!$('finance-dashboard-month').value)$('finance-dashboard-month').value=dashboardMonth;const budgetMonth=$('finance-budget-month').value||month();if(!$('finance-budget-month').value)$('finance-budget-month').value=budgetMonth;const statementMonth=$('finance-card-month').value||month();if(!$('finance-card-month').value)$('finance-card-month').value=statementMonth;
+  const s=W.getState(localStorage),v=W.balances(localStorage);renderGettingStarted(s);const dashboardMonth=$('finance-dashboard-month').value||month();if(!$('finance-dashboard-month').value)$('finance-dashboard-month').value=dashboardMonth;const budgetMonth=$('finance-budget-month').value||month();if(!$('finance-budget-month').value)$('finance-budget-month').value=budgetMonth;const statementMonth=$('finance-card-month').value||month();if(!$('finance-card-month').value)$('finance-card-month').value=statementMonth;
   const currencies=[...new Set(s.accounts.map(a=>a.currency))].sort();const dashboardCurrencies=currencies;
   $('finance-dashboard-kpis').innerHTML=dashboardCurrencies.map(currency=>{const report=W.reportByCategory(localStorage,dashboardMonth,currency);return '<div class="finance-currency-group"><div class="finance-currency-label">'+esc(currency)+' · '+esc(dashboardMonth)+'</div><div class="finance-kpis"><div class="finance-kpi"><span>Ingresos</span><strong>'+money(report.income,currency)+'</strong></div><div class="finance-kpi"><span>Gastos</span><strong>'+money(report.expense,currency)+'</strong></div><div class="finance-kpi"><span>Balance neto</span><strong>'+money(report.net,currency)+'</strong></div></div></div>';}).join('');
   $('finance-totals').innerHTML=Object.entries(v.totals).sort(([a],[b])=>a.localeCompare(b)).map(([currency,total])=>'<span class="finance-currency-chip">'+esc(currency)+' · '+money(total,currency)+'</span>').join('')||'<span class="finance-empty">Aún no hay saldos registrados.</span>';
@@ -193,6 +221,9 @@ document.addEventListener('submit',e=>{
   renderBankHistory(accountId);status('Conciliación registrada en el historial auditado de la cuenta.');
  }catch(err){status(err.message||'No se pudo registrar la conciliación.',true);}
 });
+
+$('finance-getting-started').addEventListener('click',e=>{const button=e.target.closest('[data-start-target]');if(button)openFirstStep(button.dataset.startTarget);});
+
 setupFinanceNavigation();
 refresh();
 $('finance-tx-search').addEventListener('input',refresh);$('finance-tx-month').addEventListener('change',refresh);$('finance-card-month').addEventListener('change',refresh);$('finance-dashboard-month').addEventListener('change',refresh);$('finance-budget-month').addEventListener('change',refresh);document.querySelectorAll('[data-bank-account-options]').forEach(el=>el.addEventListener('change',()=>renderBankHistory(el.value)));const initialBank=$('finance-bank-import').elements.namedItem('accountId');if(initialBank&&initialBank.value)renderBankHistory(initialBank.value);
