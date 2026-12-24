@@ -257,6 +257,7 @@ document.querySelector('.finance-quick-actions').addEventListener('click',e=>{co
  window.MiSueldoVoiceUI={
   onError:message=>say(message),
   onResult:spoken=>{
+   try{
    if(!spoken){say('No se reconoció ninguna frase. Puedes intentarlo de nuevo.');return;}
    const parsed=window.MiSueldoVoiceCommand.parse(spoken,{primaryCurrency:primaryCurrency()});
    if(parsed.cancel){cancel();return;}
@@ -301,6 +302,7 @@ document.querySelector('.finance-quick-actions').addEventListener('click',e=>{co
     say('Confirmación recibida. Guardando mediante el registro financiero habitual…');
     form.requestSubmit();
    });
+   }catch(error){say('No pude preparar el movimiento: '+(error&&error.message?error.message:'error inesperado')+'. No se guardó ningún gasto. Inténtalo otra vez o regístralo manualmente.');}
   }
  };
  // Nombre público alineado con el puente Android; se conserva el alias técnico anterior.
