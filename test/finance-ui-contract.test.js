@@ -56,7 +56,7 @@ test('el resumen visible usa indicadores calculados desde el libro financiero y 
 
 test('la entrada de migración se oculta cuando el espacio financiero ya está activado',()=>{
  assert.match(html,/id="finance-onboarding"/);
- assert.match(html,/Comenzar con MiSueldo/);
+ assert.match(html,/Comenzar con PrimordiasFinanc/);
  assert.match(ui,/finance-onboarding'\)\.hidden=false/);
  assert.match(ui,/finance-onboarding'\)\.hidden=true/);
  assert.match(html,/placeholder="Categoría de gasto"/);
