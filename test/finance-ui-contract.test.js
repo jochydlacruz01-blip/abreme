@@ -287,3 +287,11 @@ test('el reporte mensual es legible, adaptable y explica sus límites con transp
  assert.match(html,/overflow-wrap:anywhere/);
  assert.match(html,/@media\(max-width:360px\)/);
 });
+
+test('el reporte mensual ofrece exportación real a PDF mediante el puente Android',()=>{
+ assert.match(ui,/data-export-finance-pdf/);
+ assert.match(ui,/function exportMonthlyReportPdf\(\)/);
+ assert.match(ui,/Android\.exportarPdf\(html,title\)/);
+ assert.match(ui,/Guardar como PDF/);
+ assert.match(html,/finance-report-actions/);
+});
