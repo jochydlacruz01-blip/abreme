@@ -9,7 +9,8 @@ const percentBps=v=>{if(!/^(?:\d+)(?:\.\d{1,2})?$/.test(String(v).trim()))throw 
 const money=n=>(n<0?'-':'')+' '+(Math.abs(n)/100).toLocaleString('es-DO',{minimumFractionDigits:2,maximumFractionDigits:2});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const status=(msg,bad=false)=>{const el=$('finance-status');el.textContent=msg;el.className=bad?'mal':'ok';};
-const active=()=>localStorage.getItem(KEY)!==null;\nlet pendingBankStatement=null;
+const active=()=>localStorage.getItem(KEY)!==null;
+let pendingBankStatement=null;
 
 function setupCategorySuggestions(){
  const income=new Set(['income']),expense=new Set(['expense']);
