@@ -44,6 +44,27 @@ jobs:
       - name: Validate Release Android App Bundle (unsigned CI build)
         run: gradle bundleRelease
 
+      - name: Inspect native libraries in release bundle
+        shell: bash
+        run: |
+          set -euo pipefail
+          aab="app/build/outputs/bundle/release/app-release.aab"
+          native_libs="$(unzip -Z1 "$aab" | grep -E '(^|/)lib/[^/]+/[^/]+\\.so
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MiSueldo-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+ || true)"
+          if [[ -z "$native_libs" ]]; then
+            echo "No native shared libraries are bundled; there are no packaged ELF libraries requiring 16 KB alignment checks."
+          else
+            echo "::warning::Native libraries are present. Verify each ELF library's 16 KB page-size compatibility before release."
+            printf '%s\\n' "$native_libs"
+          fi
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
