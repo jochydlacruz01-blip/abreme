@@ -236,14 +236,9 @@ class MainActivity : Activity() {
     inner class Puente {
         @JavascriptInterface
         fun reconocerVoz() {
-            runOnUiThread {
-                AlertDialog.Builder(this@MainActivity)
-                    .setTitle("Usar reconocimiento de voz")
-                    .setMessage("Android abrirá su servicio de reconocimiento para convertir tu voz en texto. Ese servicio puede procesar el audio fuera del teléfono según sus propias condiciones. PrimordiasFinanc no guardará nada: podrás revisar y confirmar el movimiento antes de registrarlo.")
-                    .setPositiveButton("Continuar") { _, _ -> startVoiceRecognition() }
-                    .setNegativeButton("Ahora no", null)
-                    .show()
-            }
+            // Iniciar directamente: evitamos el diálogo informativo intermedio.
+            // Android seguirá mostrando la interfaz propia del servicio de voz.
+            runOnUiThread { startVoiceRecognition() }
         }
 
         @JavascriptInterface
