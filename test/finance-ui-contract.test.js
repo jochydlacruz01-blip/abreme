@@ -139,3 +139,15 @@ test('la interfaz heredada escapa categorías, fechas y días antes de insertarl
  assert.match(legacy,/fila\(esc\(f\.cat\)\+' \(día '\+esc\(f\.dia\)/);
  assert.match(legacy,/fila\(esc\(m\.fecha\.slice\(8\)\)\+' · '\+esc\(m\.cat\)/);
 });
+
+
+test('la navegación separa tarjetas, conciliación y configuración en secciones propias',()=>{
+ assert.match(ui,/\{id:'cards',label:'Tarjetas'\}/);
+ assert.match(ui,/\{id:'reconciliation',label:'Conciliación'\}/);
+ assert.match(ui,/\{id:'settings',label:'Configuración'\}/);
+ assert.match(ui,/h\.startsWith\('tarjetas de crédito'\)\)return 'cards'/);
+ assert.match(ui,/h\.startsWith\('conciliación bancaria'\)\)return 'reconciliation'/);
+ assert.match(html,/<h2>Tarjetas de crédito<\\/h2>/);
+ assert.match(html,/id="finance-card-accounts"/);
+ assert.match(ui,/\$\('finance-card-accounts'\)\.innerHTML=v\.accounts\.filter\(a=>a\.kind==='credit_card'\)/);
+});
