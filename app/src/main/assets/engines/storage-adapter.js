@@ -9,7 +9,7 @@ function migrateLegacyDatabase(legacy,options={}){
  if(!E)fail('Motor financiero no disponible');
  if(!legacy||typeof legacy!=='object'||!Array.isArray(legacy.movs)||!Array.isArray(legacy.fijos)||!legacy.pres||typeof legacy.pres!=='object'||Array.isArray(legacy.pres))fail('Base heredada inválida');
  if(options.migrationDate!==undefined&&!validDate(options.migrationDate))fail('Fecha de migración inválida');
- const currency=options.currency||'DOP';
+ const currency=options.currency;
  if(!/^[A-Z]{3}$/.test(currency))fail('Moneda inválida');
  for(const [category,limit] of Object.entries(legacy.pres)){
   if(typeof category!=='string'||!category.trim()||!Number.isSafeInteger(limit)||limit<=0)fail('Presupuesto heredado inválido');
