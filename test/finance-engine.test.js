@@ -725,3 +725,15 @@ test('registro de extracto no permite confirmar movimientos sin correspondencia 
  assert.equal(out.record.pending.length,1);
  assert.equal(E.bankStatementHistory(out.state,'bank')[0].pending.length,1);
 });
+
+test('conciliación rechaza extractos vacíos, fechas posteriores y doble confirmación de una transacción',()=>{
+ let s=base();
+ assert.throws(()=>E.matchBankStatement(s,{accountId:'bank',date:'2026-05-05',movements:[]}),/al menos un movimiento/);
+ s=E.postTransaction(s,{id:'single-match',type:'income',accountId:'bank',category:'Sueldo',amount:10000,date:'2026-05-04',note:'NOMINA'});
+ const future={accountId:'bank',date:'2026-05-05',movements:[{id:'future-row',date:'2026-05-06',amount:10000,direction:'credit',description:'NOMINA'}]};
+ assert.throws(()=>E.matchBankStatement(s,future),/posterior a la fecha de corte/);
+ const statement={accountId:'bank',date:'2026-05-05',movements:[{id:'row-a',date:'2026-05-04',amount:10000,direction:'credit',description:'NOMINA'},{id:'row-b',date:'2026-05-04',amount:10000,direction:'credit',description:'NOMINA'}]};
+ const analysis=E.matchBankStatement(s,statement);
+ assert.equal(analysis.results.length,2);
+ assert.throws(()=>E.recordBankStatementReconciliation(s,statement,analysis.results.map(r=>({statementId:r.statementId,action:'confirm',transactionId:'single-match'})),'audit-double-confirm'),/más de una fila/);
+});
