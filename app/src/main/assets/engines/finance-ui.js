@@ -90,7 +90,8 @@ function setupFinanceNavigation(){
   if(el.id==='finance-voice-card'){panes.overview.appendChild(el);return;}
   if(el.tagName==='H2')current=category(el.textContent||'');
   const action=el.matches?.('form[data-finance-action]')?el.dataset.financeAction:'';
-  if(['report','month-close','month-reopen','backup','restore','replace','csv'].includes(action)){
+  if(['backup','restore','replace'].includes(action)){panes.management.appendChild(el);return;}
+  if(['report','month-close','month-reopen','csv'].includes(action)){
    panes.reports.appendChild(el);return;
   }
   (panes[current||'manual']).appendChild(el);
