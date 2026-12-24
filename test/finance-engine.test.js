@@ -1048,3 +1048,11 @@ test('el periodo cerrado también bloquea cambios de deudas y metas sin movimien
  assert.equal(closed.debts[0].principal,20000);
  assert.equal(closed.goals[0].target,15000);
 });
+
+
+test('no permite cerrar un mes antes de su último día calendario',()=>{
+ const s=base();
+ assert.throws(()=>E.closeMonth(s,'2026-05','DOP','premature-may-close','2026-05-30'),/último día/);
+ const closed=E.closeMonth(s,'2026-05','DOP','valid-may-close','2026-05-31');
+ assert.equal(E.monthlyCloseHistory(closed,'2026-05')[0].status,'closed');
+});
