@@ -775,3 +775,20 @@ test('la tasa de cambio entre unidades principales respeta decimales ISO distint
  assert.equal(E.accountBalances(reverse)['usd-fx'],0);
  assert.equal(E.accountBalances(reverse)['jpy-fx'],10000);
 });
+
+test('cierre mensual conserva snapshot, bloquea el periodo y exige motivo para reabrir',()=>{
+ let s=base();
+ s=E.postTransaction(s,{id:'close-income',type:'income',accountId:'cash',category:'Sueldo',amount:25000,date:'2026-05-10'});
+ const snapshot=E.prepareMonthlyClose(s,'2026-05','DOP');
+ assert.equal(snapshot.report.income,25000);
+ const closed=E.closeMonth(s,'2026-05','DOP','close-may-2026','2026-06-01');
+ assert.equal(E.monthlyCloseHistory(closed,'2026-05').length,1);
+ assert.throws(()=>E.postTransaction(closed,{id:'late-expense',type:'expense',accountId:'cash',category:'Comida',amount:1000,date:'2026-05-20'}),/periodo está cerrado/);
+ assert.throws(()=>E.reopenMonth(closed,'close-may-2026',' ','reopen-bad','2026-06-02'),/Reapertura inválida/);
+ const reopened=E.reopenMonth(closed,'close-may-2026','Corrección de movimiento omitido','audit-reopen-may','2026-06-02');
+ assert.equal(E.monthlyCloseHistory(reopened,'2026-05')[0].status,'reopened');
+ const corrected=E.postTransaction(reopened,{id:'late-expense',type:'expense',accountId:'cash',category:'Comida',amount:1000,date:'2026-05-20'});
+ assert.equal(E.monthlyReport(corrected,'2026-05','DOP').expense,1000);
+ const restored=E.importBackup(E.exportBackup(reopened));
+ assert.equal(E.monthlyCloseHistory(restored,'2026-05')[0].reopenReason,'Corrección de movimiento omitido');
+});
