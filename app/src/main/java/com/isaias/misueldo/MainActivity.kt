@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.content.ActivityNotFoundException
 import android.content.Intent
+import android.speech.RecognizerIntent
 import android.net.Uri
 import android.os.Bundle
 import android.webkit.JavascriptInterface
@@ -21,6 +22,7 @@ class MainActivity : Activity() {
 
     companion object {
         private const val FILE_CHOOSER_REQUEST_CODE = 4102
+        private const val VOICE_REQUEST_CODE = 4103
     }
 
     @Suppress("DEPRECATION")
@@ -111,6 +113,12 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Android API")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == VOICE_REQUEST_CODE) {
+            val spoken = if (resultCode == RESULT_OK) data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull() else null
+            val payload = org.json.JSONObject.quote(spoken ?: "")
+            financeWebView?.post { financeWebView?.evaluateJavascript("window.MiSueldoVoiceUI && window.MiSueldoVoiceUI.onResult($payload)", null) }
+            return
+        }
         if (requestCode == FILE_CHOOSER_REQUEST_CODE) {
             val callback = pendingFileChooser
             pendingFileChooser = null
@@ -137,7 +145,33 @@ class MainActivity : Activity() {
         super.onDestroy()
     }
 
+    private fun startVoiceRecognition() {
+        val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+            putExtra(RecognizerIntent.EXTRA_LANGUAGE, "es")
+            putExtra(RecognizerIntent.EXTRA_PROMPT, "Di el ingreso o gasto que quieres preparar")
+            putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+        }
+        try {
+            startActivityForResult(intent, VOICE_REQUEST_CODE)
+        } catch (_: ActivityNotFoundException) {
+            financeWebView?.evaluateJavascript("window.MiSueldoVoiceUI && window.MiSueldoVoiceUI.onError('No hay un servicio de reconocimiento de voz disponible en este dispositivo.')", null)
+        }
+    }
+
     inner class Puente {
+        @JavascriptInterface
+        fun reconocerVoz() {
+            runOnUiThread {
+                AlertDialog.Builder(this@MainActivity)
+                    .setTitle("Usar reconocimiento de voz")
+                    .setMessage("Android abrirá su servicio de reconocimiento para convertir tu voz en texto. Ese servicio puede procesar el audio fuera del teléfono según sus propias condiciones. MiSueldo no guardará nada: podrás revisar y confirmar el movimiento antes de registrarlo.")
+                    .setPositiveButton("Continuar") { _, _ -> startVoiceRecognition() }
+                    .setNegativeButton("Ahora no", null)
+                    .show()
+            }
+        }
+
         @JavascriptInterface
         fun compartir(texto: String) {
             val envio = Intent(Intent.ACTION_SEND)
