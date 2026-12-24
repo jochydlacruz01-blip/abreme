@@ -62,6 +62,7 @@ function setupFinanceNavigation(){
  const panes={};
  groups.forEach((g,i)=>{const pane=document.createElement('section');pane.className='finance-pane';pane.dataset.financePane=g.id;pane.hidden=i!==0;pane.setAttribute('role','tabpanel');pane.id='finance-pane-'+g.id;pane.setAttribute('aria-labelledby','finance-tab-'+g.id);panes[g.id]=pane;const btn=document.createElement('button');btn.type='button';btn.textContent=g.label;btn.dataset.financeTab=g.id;btn.id='finance-tab-'+g.id;btn.setAttribute('role','tab');btn.setAttribute('aria-controls',pane.id);btn.setAttribute('aria-selected',i===0?'true':'false');btn.tabIndex=i===0?0:-1;nav.appendChild(btn);});
  const children=Array.from(panel.children);
+ const guide=children.find(el=>el.id==='finance-getting-started');
  const summary=children.find(el=>el.classList&&el.classList.contains('i'));
  if(summary)panes.overview.appendChild(summary);
  let current=null;
@@ -74,11 +75,11 @@ function setupFinanceNavigation(){
   return 'overview';
  };
  children.forEach(el=>{
-  if(el===summary)return;
+  if(el===summary||el===guide)return;
   if(el.tagName==='H2')current=category(el.textContent||'');
   (panes[current||'overview']).appendChild(el);
  });
- panel.insertBefore(nav,panel.firstChild);
+ if(guide)panel.insertBefore(nav,guide.nextSibling);else panel.insertBefore(nav,panel.firstChild);
  groups.forEach(g=>panel.appendChild(panes[g.id]));
  function activate(id){
   groups.forEach(g=>{const selected=g.id===id;panes[g.id].hidden=!selected;const b=nav.querySelector('[data-finance-tab="'+g.id+'"]');b.setAttribute('aria-selected',selected?'true':'false');b.tabIndex=selected?0:-1;});
@@ -99,6 +100,8 @@ function renderGettingStarted(state){
  const guide=$('finance-getting-started');if(!guide)return;
  const accounts=state.accounts||[],transactions=state.transactions||[];
  const nav=$('finance-nav');if(nav)nav.hidden=transactions.length===0;
+ const dashboard=document.querySelector('.finance-dashboard');if(dashboard)dashboard.hidden=transactions.length===0;
+ const categoryHelp=document.querySelector('.finance-category-help');if(categoryHelp)categoryHelp.hidden=transactions.length===0;
  if(transactions.length){guide.hidden=true;return;}
  guide.hidden=false;
  const title=$('finance-getting-started-title'),copy=$('finance-getting-started-copy'),button=guide.querySelector('[data-start-target]'),hint=$('finance-getting-started-hint');
