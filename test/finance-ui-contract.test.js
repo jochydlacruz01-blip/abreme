@@ -94,3 +94,20 @@ test('la conversión usa una tasa humana entre unidades principales y escala dec
  vm.runInNewContext(helper+';globalThis.result=exchangeRateRatio("150","USD","JPY")',context2);
  assert.deepEqual(JSON.parse(JSON.stringify(context2.result)),{rateNumerator:'3',rateDenominator:'2'});
 });
+
+test('la interfaz registra deuda inicial de tarjetas y presenta su estado de cuenta',()=>{
+ assert.match(ui,/openingDebt=opening/);
+ assert.match(html,/deuda inicial de tarjeta/i);
+ assert.match(html,/name="creditLimit"/);
+ assert.match(html,/name="statementClosingDay"/);
+ assert.match(html,/name="paymentDueDay"/);
+ assert.match(ui,/W\.creditCardStatement\(localStorage,a\.id,statementMonth\)/);
+});
+test('la interfaz audita cambios de presupuesto y permite consultar meses anteriores',()=>{
+ assert.match(html,/id="finance-budget-month"/);
+ assert.match(ui,/finance-budget-month'\)\.addEventListener\('change',refresh\)/);
+ assert.match(ui,/W\.setBudget\(localStorage,[\s\S]*?'audit-'\+id,date\(form\)\)/);
+ assert.match(workspace,/function setBudget\(storage,budget,auditId,date\)/);
+ assert.match(html,/Fecha del cambio de presupuesto/);
+ assert.match(ui,/Cuentas: '\+\(snap\.accounts\|\|\[\]\)\.length/);
+});
