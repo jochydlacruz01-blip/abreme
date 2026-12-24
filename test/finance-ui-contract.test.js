@@ -25,12 +25,17 @@ test('la interfaz conserva los flujos de respaldo, recuperación y conciliación
  assert.match(ui,/W\.replaceBackup\(/);
 });
 
-test('el registro financiero ofrece categorías de gastos predefinidas y permite categorías personalizadas',()=>{
- const catalog=html.match(/<datalist id="finance-expense-categories">([\s\S]*?)<\/datalist>/);
- assert.ok(catalog,'Debe existir el catálogo de categorías');
- for(const group of ['Alimentación','Vivienda','Educación','Salud','Personal','Familia','Vehículo','Finanzas','Impuestos y trámites','Trabajo','Extraordinarios'])assert.ok(catalog[1].includes(group),'Falta grupo '+group);
+test('los ingresos y gastos ofrecen catálogos separados y admiten categorías personalizadas',()=>{
+ const expense=html.match(/<datalist id="finance-expense-categories">([\\s\\S]*?)<\\/datalist>/);
+ const income=html.match(/<datalist id="finance-income-categories">([\\s\\S]*?)<\\/datalist>/);
+ assert.ok(expense,'Debe existir el catálogo de gastos');
+ assert.ok(income,'Debe existir el catálogo de ingresos');
+ for(const group of ['Alimentación','Vivienda','Educación','Salud','Personal','Familia','Vehículo','Finanzas','Impuestos y trámites','Trabajo','Extraordinarios'])assert.ok(expense[1].includes(group),'Falta grupo '+group);
+ for(const group of ['Sueldo','Bonificaciones','Comisiones','Trabajo independiente','Ventas','Alquileres cobrados','Intereses ganados','Dividendos','Pensión','Reembolsos recibidos'])assert.ok(income[1].includes(group),'Falta ingreso '+group);
  const categoryFields=[...html.matchAll(/<input name="category"([^>]*)>/g)].map(m=>m[1]);
- assert.ok(categoryFields.length>=3,'Los movimientos, presupuestos y recurrencias deben aceptar categoría');
- assert.ok(categoryFields.every(attrs=>attrs.includes('list="finance-expense-categories"')),'Todos los campos deben mostrar sugerencias sin bloquear categorías propias');
+ assert.ok(categoryFields.length>=4,'Los movimientos, presupuestos, recurrencias y eliminación deben tener categoría');
+ assert.ok(categoryFields.every(attrs=>attrs.includes('list="finance-expense-categories"')||attrs.includes('data-category-field')),'Los campos deben ofrecer sugerencias');
+ assert.match(ui,/function setupCategorySuggestions/);
+ assert.match(ui,/type\.value==='income'\?'finance-income-categories':'finance-expense-categories'/);
  assert.match(html,/categoría personalizada/i);
 });
