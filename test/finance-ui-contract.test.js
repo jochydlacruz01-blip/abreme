@@ -230,3 +230,12 @@ test('la activación evita una confirmación extra cuando no existen datos anter
  assert.match(ui,/hasLegacyData=Number\(summary\.transactions\|\|0\)\+Number\(summary\.recurrences\|\|0\)\+Number\(summary\.preservedBudgets\|\|0\)>0/);
  assert.match(ui,/if\(hasLegacyData&&!confirm/);
 });
+
+test('la pantalla de inicio ofrece accesos directos a las tareas cotidianas',()=>{
+ assert.match(html,/data-quick-action="income"/);
+ assert.match(html,/data-quick-action="expense"/);
+ assert.match(html,/data-quick-action="account"/);
+ assert.match(ui,/function openQuickAction\(target\)/);
+ assert.match(ui,/type\.value=target/);
+ assert.match(ui,/finance-quick-actions'\)\.addEventListener\('click'/);
+});
