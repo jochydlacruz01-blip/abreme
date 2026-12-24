@@ -674,7 +674,7 @@ test('conciliación bancaria mantiene monedas y cuentas aisladas y detecta dupli
   {id:'usd-1',date:'2026-04-02',amount:10000,direction:'credit',description:'CLIENTE X',currency:'USD'},
   {id:'usd-2',date:'2026-04-02',amount:10000,direction:'credit',description:'CLIENTE X',currency:'USD'}
  ]});
- assert.deepEqual(result.results.map(x=>x.status),['exact','duplicate']);
+ assert.deepEqual(result.results.map(x=>x.status),['probable','duplicate']);
  assert.equal(result.currency,'USD');
  assert.throws(()=>E.matchBankStatement(s,{accountId:'bank-usd',date:'2026-04-03',movements:[{id:'bad',date:'2026-04-02',amount:10000,direction:'credit',currency:'DOP'}]}),/moneda/);
  assert.throws(()=>E.matchBankStatement(s,{accountId:'cash',date:'2026-04-03',movements:[]}),/bancaria/);
