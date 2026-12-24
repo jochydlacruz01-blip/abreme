@@ -12,6 +12,7 @@ import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebSettings
 import android.webkit.WebView
+import android.webkit.WebViewClient
 import android.widget.FrameLayout
 
 class MainActivity : Activity() {
@@ -33,6 +34,21 @@ class MainActivity : Activity() {
         web.settings.allowFileAccessFromFileURLs = false
         web.settings.allowUniversalAccessFromFileURLs = false
         web.settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        web.webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(
+                view: WebView?,
+                request: android.webkit.WebResourceRequest?
+            ): Boolean {
+                val uri = request?.url ?: return true
+                return uri.scheme != "file" || !uri.path.orEmpty().startsWith("/android_asset/")
+            }
+
+            @Suppress("DEPRECATION")
+            override fun shouldOverrideUrlLoading(view: WebView?, url: String?): Boolean {
+                val uri = Uri.parse(url ?: return true)
+                return uri.scheme != "file" || !uri.path.orEmpty().startsWith("/android_asset/")
+            }
+        }
         web.webChromeClient = object : WebChromeClient() {
             override fun onJsConfirm(
                 view: WebView?,
