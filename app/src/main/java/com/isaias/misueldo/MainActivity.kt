@@ -21,6 +21,9 @@ import android.widget.Toast
 class MainActivity : Activity() {
     private var pendingFileChooser: ValueCallback<Array<Uri>>? = null
     private var financeWebView: WebView? = null
+    private var pendingVoiceResult: String? = null
+    private var pendingVoiceError: String? = null
+    private var voiceDeliveryAttempts = 0
 
     companion object {
         private const val FILE_CHOOSER_REQUEST_CODE = 4102
@@ -39,6 +42,11 @@ class MainActivity : Activity() {
         web.settings.allowUniversalAccessFromFileURLs = false
         web.settings.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
         web.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                deliverPendingVoiceResult()
+            }
+
             override fun shouldOverrideUrlLoading(
                 view: WebView?,
                 request: android.webkit.WebResourceRequest?
@@ -116,26 +124,20 @@ class MainActivity : Activity() {
     @Deprecated("Deprecated in Android API")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode == VOICE_REQUEST_CODE) {
-            val results = if (resultCode == RESULT_OK) data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS) else null
+            val results = if (resultCode == RESULT_OK) {
+                data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
+            } else null
             val spoken = results?.firstOrNull()?.trim()?.takeIf { it.isNotEmpty() }
-            Log.i("PrimordiasFinancVoice", "Recognizer returned resultCode=" + resultCode + ", hasData=" + (data != null) + ", resultCount=" + (results?.size ?: 0) + ", hasText=" + (spoken != null))
-            Toast.makeText(this, if (spoken != null) "Voz reconocida; preparando vista previa…" else "Android terminó el reconocimiento sin texto.", Toast.LENGTH_LONG).show()
-            val web = financeWebView
-            if (web == null) { Log.e("PrimordiasFinancVoice", "WebView unavailable when voice result returned"); return }
-            val message = if (spoken != null) {
-                val payload = org.json.JSONObject.quote(spoken)
-                "(function(){try{var ui=window.PrimordiasFinancVoiceUI;if(ui&&typeof ui.onResult==='function'){ui.onResult($payload);return 'delivered';}var s=document.getElementById('finance-voice-status');if(s)s.textContent='Android reconoció: '+$payload+'. La pantalla de registro todavía no está lista; vuelve a intentarlo.';return 'ui-not-ready';}catch(e){var s=document.getElementById('finance-voice-status');if(s)s.textContent='Error al mostrar la transcripción: '+String(e&&e.message||e);return 'ui-error';}})()"
-            } else {
-                val reason = if (resultCode == RESULT_OK) "Android no devolvió palabras reconocidas. Inténtalo de nuevo." else "Android canceló el reconocimiento (código " + resultCode + "). No se guardó ningún movimiento."
-                val safeReason = org.json.JSONObject.quote(reason)
-                "(function(){try{var ui=window.PrimordiasFinancVoiceUI;if(ui&&typeof ui.onError==='function'){ui.onError($safeReason);return 'delivered';}var s=document.getElementById('finance-voice-status');if(s)s.textContent=$safeReason;return 'ui-not-ready';}catch(e){return 'ui-error';}})()"
-            }
-            web.evaluateJavascript(message) { value ->
-                Log.i("PrimordiasFinancVoice", "WebView voice callback result=" + value)
-                if (value == null || value.contains("ui-not-ready") || value.contains("ui-error")) {
-                    runOnUiThread { Toast.makeText(this, "La voz llegó a Android, pero PrimordiasFinanc no pudo mostrar el borrador. Se registró el diagnóstico.", Toast.LENGTH_LONG).show() }
+            pendingVoiceResult = spoken
+            pendingVoiceError = if (spoken == null) {
+                if (resultCode == RESULT_OK) {
+                    "Android no devolvió palabras reconocidas. Inténtalo de nuevo."
+                } else {
+                    "Android canceló el reconocimiento. No se guardó ningún movimiento."
                 }
-            }
+            } else null
+            voiceDeliveryAttempts = 0
+            deliverPendingVoiceResult()
             return
         }
         if (requestCode == FILE_CHOOSER_REQUEST_CODE) {
@@ -143,13 +145,54 @@ class MainActivity : Activity() {
             pendingFileChooser = null
             val results = if (resultCode == RESULT_OK) {
                 WebChromeClient.FileChooserParams.parseResult(resultCode, data)
-            } else {
-                null
-            }
+            } else null
             callback?.onReceiveValue(results)
             return
         }
         super.onActivityResult(requestCode, resultCode, data)
+    }
+
+    /**
+     * Android puede devolver la transcripción mientras WebView está recargando o
+     * antes de que finance-ui.js publique su interfaz. Se conserva el resultado
+     * hasta recibir confirmación de entrega, sin guardar ni repetir movimientos.
+     */
+    private fun deliverPendingVoiceResult() {
+        val spoken = pendingVoiceResult
+        val error = pendingVoiceError
+        if (spoken == null && error == null) return
+        val web = financeWebView ?: return
+        web.post {
+            val payload = org.json.JSONObject.quote(spoken ?: "")
+            val errorPayload = org.json.JSONObject.quote(error ?: "")
+            val script = if (spoken != null) {
+                "(function(){var ui=window.PrimordiasFinancVoiceUI;" +
+                    "if(!ui||typeof ui.onResult!=='function')return 'ui-not-ready';" +
+                    "ui.onResult($payload);return 'delivered';})()"
+            } else {
+                "(function(){var ui=window.PrimordiasFinancVoiceUI;" +
+                    "if(!ui||typeof ui.onError!=='function')return 'ui-not-ready';" +
+                    "ui.onError($errorPayload);return 'delivered';})()"
+            }
+            web.evaluateJavascript(script) { value ->
+                if (value != null && value.contains("delivered")) {
+                    // Limpiar solo el mismo resultado que se acaba de entregar.
+                    if (pendingVoiceResult == spoken && pendingVoiceError == error) {
+                        pendingVoiceResult = null
+                        pendingVoiceError = null
+                        voiceDeliveryAttempts = 0
+                    }
+                } else if (pendingVoiceResult == spoken && pendingVoiceError == error) {
+                    voiceDeliveryAttempts++
+                    if (voiceDeliveryAttempts <= 20) {
+                        web.postDelayed({ deliverPendingVoiceResult() }, 150L)
+                    } else {
+                        Log.e("PrimordiasFinancVoice", "La interfaz de voz no estuvo disponible tras varios intentos; el resultado permanece pendiente.")
+                        Toast.makeText(this, "No se pudo abrir la vista previa. Vuelve a la pantalla financiera e inténtalo otra vez.", Toast.LENGTH_LONG).show()
+                    }
+                }
+            }
+        }
     }
 
     override fun onDestroy() {
@@ -161,6 +204,8 @@ class MainActivity : Activity() {
             destroy()
         }
         financeWebView = null
+        pendingVoiceResult = null
+        pendingVoiceError = null
         super.onDestroy()
     }
 
