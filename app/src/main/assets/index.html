@@ -528,6 +528,21 @@ button:focus-visible,#finance-nav button:focus-visible{outline-color:#e8bd69!imp
 .finance-report-actions .finance-report-period{white-space:nowrap}
 @media(max-width:620px){.finance-report-guide,.finance-report-controls{grid-template-columns:1fr!important}.finance-report-controls button{grid-column:1}.finance-report-actions{width:100%}.finance-report-actions button{width:100%}}
 @media print{.finance-report-actions{display:none!important}}
+
+/* Copias de seguridad: lenguaje claro y acciones guiadas. */
+.finance-backup-intro{max-width:760px;color:#c0d3df!important;line-height:1.65}
+.finance-backup-steps{display:grid;grid-template-columns:1fr;gap:12px;margin:16px 0}
+.finance-backup-steps article{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start;padding:15px;border:1px solid #2b536a;border-radius:14px;background:linear-gradient(145deg,#14364c,#10283b)}
+.finance-backup-number{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#0c7184;color:#fff;font-weight:800}
+.finance-backup-steps article strong{display:block;color:#eff9fc;font-size:14px}
+.finance-backup-steps article p{margin:6px 0 12px;color:#b6cbd7;font-size:12px;line-height:1.6}
+.finance-backup-steps article button{width:100%;max-width:360px;min-height:44px;background:linear-gradient(120deg,#087f91,#145c79)!important;border:1px solid #38c9c4!important}
+.finance-backup-steps article button.finance-backup-secondary{background:#294254!important;border-color:#617b8b!important}
+.finance-backup-advanced{margin-top:18px;padding:12px;border:1px solid #526d7e;border-radius:12px;color:#c4d6df}
+.finance-backup-advanced summary{cursor:pointer;font-weight:700;padding:5px}
+.finance-backup-advanced form{margin-top:10px}
+.finance-backup-advanced textarea,.finance-backup-advanced input{width:100%;min-width:0}
+@media(min-width:760px){.finance-backup-steps{grid-template-columns:repeat(3,minmax(0,1fr))}.finance-backup-steps article{grid-template-columns:32px minmax(0,1fr)}}
 </style></head><body>
 <section id="finance-onboarding" aria-labelledby="finance-onboarding-title">
  <div class="welcome-brand"><span class="welcome-mark" aria-hidden="true">P</span><span>PrimordiasFinanc</span><span class="welcome-edition">FINANZAS PERSONALES</span></div>
@@ -664,8 +679,19 @@ button:focus-visible,#finance-nav button:focus-visible{outline-color:#e8bd69!imp
  <div id="finance-report-details" aria-live="polite"><div class="finance-report-empty-state"><strong>Aún no has generado un reporte.</strong><span>Selecciona el mes y la moneda, luego pulsa “Generar reporte mensual”. El resultado aparecerá aquí y podrás descargarlo en PDF.</span></div></div>
  <h2>Cierre mensual</h2><p>Revisa el informe y confirma el cierre por mes y moneda. El periodo quedará protegido; la reapertura exige un motivo y queda auditada.</p><form data-finance-action="month-close"><input name="month" type="month" required><select name="currency" data-currency-options required></select><input name="date" type="date" aria-label="Fecha del cierre"><button>Preparar y cerrar mes</button></form><div id="finance-month-close-history" aria-live="polite"></div><form data-finance-action="month-reopen"><input name="closeId" required placeholder="Identificador del cierre"><input name="reason" required minlength="5" placeholder="Motivo obligatorio de reapertura"><input name="date" type="date" required><button>Reabrir periodo con auditoría</button></form>
 <h2>Auditoría del espacio financiero</h2><div id="finance-audit"></div>
- <h2>Respaldo y recuperación</h2><form data-finance-action="backup"><button>Generar respaldo financiero</button></form><textarea id="finance-backup-text" rows="5" placeholder="El respaldo generado aparece aquí"></textarea><button id="finance-backup-copy" type="button">Copiar respaldo</button>
- <form data-finance-action="restore"><textarea name="backup" required rows="4" placeholder="Pega aquí un respaldo financiero"></textarea><button>Restaurar en almacenamiento financiero vacío</button></form><form data-finance-action="replace"><textarea name="backup" required rows="4" placeholder="Pega el respaldo que reemplazará los datos financieros actuales"></textarea><button>Reemplazar con este respaldo (confirmación y rollback)</button></form>
+ <h2>Copias de seguridad</h2>
+  <p class="finance-backup-intro">Una copia de seguridad guarda tu información financiera en un archivo. Puedes usarla para recuperar tus datos si cambias de teléfono o necesitas reinstalar la aplicación.</p>
+  <div class="finance-backup-steps">
+   <article><span class="finance-backup-number">1</span><div><strong>Guardar una copia</strong><p>Prepara el archivo y elige una carpeta segura. Hazlo periódicamente y después de cambios importantes.</p><button type="button" id="finance-backup-create">Guardar copia de seguridad</button></div></article>
+   <article><span class="finance-backup-number">2</span><div><strong>Recuperar una copia</strong><p>Selecciona un archivo de respaldo para recuperar tus datos cuando el espacio financiero esté vacío.</p><button type="button" id="finance-backup-restore-file">Elegir copia para recuperar</button></div></article>
+   <article><span class="finance-backup-number">3</span><div><strong>Reemplazar los datos actuales</strong><p>Solo si necesitas sustituir toda la información actual por la de una copia. La aplicación pedirá confirmación y validará el archivo.</p><button type="button" id="finance-backup-replace-file" class="finance-backup-secondary">Reemplazar con una copia</button></div></article>
+  </div>
+  <input id="finance-backup-file" type="file" accept=".json,application/json" hidden>
+  <details class="finance-backup-advanced"><summary>Opciones avanzadas: copiar o pegar un respaldo</summary>
+   <form data-finance-action="backup"><button>Preparar texto del respaldo</button></form><textarea id="finance-backup-text" rows="5" placeholder="El contenido de la copia aparecerá aquí"></textarea><button id="finance-backup-copy" type="button">Copiar texto del respaldo</button>
+   <form data-finance-action="restore"><label>Contenido del respaldo<input name="backup" required placeholder="Pega aquí el contenido del archivo"></label><button>Recuperar en un espacio vacío</button></form>
+   <form data-finance-action="replace"><label>Contenido del respaldo<input name="backup" required placeholder="Pega aquí el contenido que reemplazará los datos"></label><button>Reemplazar los datos actuales</button></form>
+  </details>
 </div>
 <div id="finance-status" role="status" aria-live="polite"></div>
 
