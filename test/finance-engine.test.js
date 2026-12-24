@@ -618,3 +618,16 @@ test('los presupuestos separan monedas y descuentan reversiones de gastos',()=>{
  assert.equal(updated.budgets.length,2);
  assert.equal(updated.budgets.find(x=>x.currency==='USD').limit,7000);
 });
+
+test('el reporte mensual desglosa categorías y refleja reversión en la categoría original',()=>{
+ let s=base();
+ s=E.postTransaction(s,{id:'salary-cat',type:'income',accountId:'cash',category:'Sueldo',amount:90000,date:'2026-05-01'});
+ s=E.postTransaction(s,{id:'food-cat',type:'expense',accountId:'cash',category:'Alimentación',amount:12000,date:'2026-05-02'});
+ s=E.reverseTransaction(s,'food-cat','food-cat-reverse','2026-05-03');
+ s=E.postTransaction(s,{id:'transport-cat',type:'expense',accountId:'cash',category:'Transporte',amount:3000,date:'2026-05-04'});
+ const report=E.monthlyReportByCategory(s,'2026-05','DOP');
+ assert.equal(report.income,90000);
+ assert.equal(report.expense,3000);
+ assert.deepEqual(report.incomeCategories,[{category:'Sueldo',amount:90000}]);
+ assert.deepEqual(report.expenseCategories,[{category:'Transporte',amount:3000},{category:'Alimentación',amount:-12000}]);
+});
