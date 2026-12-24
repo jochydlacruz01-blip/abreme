@@ -1,6 +1,6 @@
 const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const vm=require('node:vm');
 const source=fs.readFileSync(require('node:path').join(__dirname,'../app/src/main/assets/engines/voice-command.js'),'utf8');
-function parser(primaryCurrency='DOP'){const context={MiSueldoCurrencyCatalog:{valid:x=>/^[A-Z]{3}$/.test(x)}};vm.runInNewContext(source,context);return text=>context.MiSueldoVoiceCommand.parse(text,{primaryCurrency});}
+function parser(primaryCurrency='DOP'){const context={MiSueldoCurrencyCatalog:{valid:x=>/^[A-Z]{3}$/.test(String(x).toUpperCase())}};vm.runInNewContext(source,context);return text=>context.MiSueldoVoiceCommand.parse(text,{primaryCurrency});}
 test('interpreta gastos cotidianos por voz sin guardar movimientos',()=>{
  const parse=parser();
  const result=parse('Registra 50 pesos dominicanos de pasaje');
@@ -34,4 +34,9 @@ test('solicita aclaración cuando solo se mencionan pesos sin país ni código',
  assert.equal(result.ok,false);
  assert.equal(result.reason,'currency_ambiguous');
  assert.match(result.message,/país son los pesos/);
+});
+
+test('reconoce códigos ISO pronunciados en minúsculas sin usar la moneda principal',()=>{
+ const result=parser('DOP')('Gasté 250 jpy en transporte');
+ assert.equal(result.ok,true);assert.equal(result.draft.currency,'JPY');assert.equal(result.draft.amount,'250');
 });
