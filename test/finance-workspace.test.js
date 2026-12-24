@@ -102,3 +102,20 @@ test('workspace expone el estado de cuenta de tarjeta sin contabilizar el pago c
  assert.equal(statement.paymentDueDate,'2026-05-10');
  assert.equal(W.report(storage,'2026-04','DOP').expense,12500);
 });
+
+test('workspace conserva presupuestos separados por moneda y entrega reportes por categoría',()=>{
+ const {storage}=activated();
+ W.addAccount(storage,{id:'workspace-usd-budget',name:'Cuenta USD',currency:'USD',openingBalance:20000,createdAt:'2026-04-03'});
+ W.postTransaction(storage,{id:'budget-dop-expense',type:'expense',accountId:'legacy-cash',category:'Pruebas',amount:5000,date:'2026-04-04'});
+ W.postTransaction(storage,{id:'budget-usd-expense',type:'expense',accountId:'workspace-usd-budget',category:'Pruebas',amount:3000,date:'2026-04-04'});
+ W.setBudget(storage,{id:'budget-test-dop',category:'Pruebas',month:'2026-04',currency:'DOP',limit:10000});
+ W.setBudget(storage,{id:'budget-test-usd',category:'Pruebas',month:'2026-04',currency:'USD',limit:4000});
+ const budgets=W.budgetStatus(storage,'2026-04').filter(x=>x.category==='Pruebas').sort((a,b)=>a.currency.localeCompare(b.currency));
+ assert.deepEqual(budgets.map(x=>[x.currency,x.spent,x.remaining]),[['DOP',5000,5000],['USD',3000,1000]]);
+ const report=W.reportByCategory(storage,'2026-04','DOP');
+ assert.equal(report.expense,15000);
+ assert.ok(report.expenseCategories.some(x=>x.category==='Pruebas'&&x.amount===5000));
+ W.removeBudget(storage,'Pruebas','2026-04','audit-remove-usd','2026-04-05','USD');
+ const remaining=W.budgetStatus(storage,'2026-04').filter(x=>x.category==='Pruebas');
+ assert.deepEqual(remaining.map(x=>x.currency),['DOP']);
+});
