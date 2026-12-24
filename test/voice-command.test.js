@@ -10,6 +10,10 @@ test('reconoce ingresos, moneda explícita y categorías',()=>{
  const result=parser()('Recibí 3,000 dólares de sueldo');
  assert.equal(result.ok,true);assert.equal(result.draft.type,'income');assert.equal(result.draft.amount,'3000');assert.equal(result.draft.currency,'USD');assert.equal(result.draft.category,'Sueldo');
 });
+test('interpreta separadores de miles y tipo según la categoría al usar registrar',()=>{
+ const result=parser()('Registra 3,000 pesos de sueldo');
+ assert.equal(result.ok,true);assert.equal(result.draft.type,'income');assert.equal(result.draft.amount,'3000');assert.equal(result.draft.currency,'DOP');
+});
 test('pide aclaración si faltan importe, tipo o moneda principal',()=>{
  assert.equal(parser()('Gasté en comida').reason,'amount_missing');
  assert.equal(parser()('50 pesos de pasaje').reason,'type_ambiguous');
