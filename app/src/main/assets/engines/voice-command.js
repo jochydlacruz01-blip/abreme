@@ -39,13 +39,9 @@ function parse(text,options){
  let type=explicitIncome&&!explicitExpense?'income':explicitExpense&&!explicitIncome?'expense':null;
  if(!type&&explicitIncome===explicitExpense&&genericRegistration&&category)type=category[0]==='Sueldo'||category[0]==='Trabajo independiente'?'income':'expense';
  if(!type)return {ok:false,reason:'type_ambiguous',message:'¿Es un ingreso o un gasto?'};
- let currency=null;
- for(const [code,aliases] of currencies){if(aliases.some(a=>s.includes(normalize(a)))){if(currency&&currency!==code)return {ok:false,reason:'currency_ambiguous'};currency=code;}}
- // También admite cualquier código ISO 4217 pronunciado o dictado en mayúsculas.
- for(const match of raw.matchAll(/\b([a-z]{3})\b/gi)){const code=match[1].toUpperCase();if(C&&C.valid(code)){if(currency&&currency!==code)return {ok:false,reason:'currency_ambiguous'};currency=code;}}
- if(!currency&&/\b(peso|pesos)\b/.test(s))return {ok:false,reason:'currency_ambiguous',message:'¿De qué país son los pesos? Indica la moneda para evitar registrar el movimiento en una moneda equivocada.'};
- if(!currency)currency=options&&options.primaryCurrency&&C&&C.valid(options.primaryCurrency)?options.primaryCurrency:null;
- if(!currency)return {ok:false,reason:'currency_missing',message:'¿En qué moneda fue el movimiento?'};
+ // La voz nunca decide la moneda: se usa exclusivamente la moneda principal elegida en el onboarding.
+ const currency=options&&options.primaryCurrency&&C&&C.valid(options.primaryCurrency)?options.primaryCurrency:null;
+ if(!currency)return {ok:false,reason:'currency_missing',message:'Primero selecciona tu moneda principal en la configuración inicial.'};
  const description=s.replace(amountMatch[0],' ').replace(/\b(registra|registrar|anota|anotar|gaste|gasto|recibi|dinero|pague|pago|compre|compra|ingreso|cobre|cobro|me pagaron|hoy|ayer)\b/g,' ').replace(/\b[a-z]{3}\b/g,token=>C&&C.valid(token.toUpperCase())?' ':token).replace(/\s+/g,' ').trim();
  return {ok:true,draft:{type,amount,currency,category:category?category[0]:'',description,date:/\bayer\b/.test(s)?'yesterday':'today',accountId:null},needs:category?['accountId']:['category','accountId']};
 }
