@@ -247,3 +247,11 @@ test('el dashboard incluye evolución mensual y distribución de gastos por mone
  assert.match(ui,/Gastos por categoría/);
  assert.match(ui,/accountCurrencies\.get\(t\.accountId\)===currency/);
 });
+
+test('la navegación separa presupuestos, ahorro, reportes y ajustes en módulos propios',()=>{
+ for(const id of ['overview','movements','accounts','budgets','goals','reports','settings'])assert.ok(ui.includes("id:'"+id+"'"),'Falta pestaña '+id);
+ assert.match(ui,/if\(h==='presupuestos'\)return 'budgets'/);
+ assert.match(ui,/h==='deudas'\|\|h\.startsWith\('metas de ahorro'\)\)return 'goals'/);
+ assert.match(ui,/h==='reportes'\|\|h\.startsWith\('auditoría'\)\|\|h\.startsWith\('cierre mensual'\)\)return 'reports'/);
+ assert.match(ui,/h==='preferencias'\|\|h\.startsWith\('respaldo y recuperación'\)\)return 'settings'/);
+});
