@@ -487,6 +487,10 @@ test('el importador bancario reconoce BOM y delimitadores CSV internacionales',(
  assert.match(ui,/ch===delimiter/);
  assert.match(ui,/ch==='\\n'/);
  assert.match(ui,/cell\.replace\(\/\\r\$\//);
+ const start=ui.indexOf('function parseCsv('),end=ui.indexOf('\nfunction parseBankCsv',start),sandbox={};
+ vm.runInNewContext(ui.slice(start,end)+'\nglobalThis.parseCsv=parseCsv;',sandbox);
+ assert.deepEqual(JSON.parse(JSON.stringify(sandbox.parseCsv('\uFEFFFecha;Importe;Tipo;Descripción\r\n2026-01-01;"1.234,56";débito;"Pago; internet"'))),[['Fecha','Importe','Tipo','Descripción'],['2026-01-01','1.234,56','débito','Pago; internet']]);
+ assert.deepEqual(JSON.parse(JSON.stringify(sandbox.parseCsv('Fecha\tImporte\tTipo\n2026-01-01\t100.00\tcredit'))),[['Fecha','Importe','Tipo'],['2026-01-01','100.00','credit']]);
 });
 test('los presupuestos explican su propósito y mantienen la eliminación como acción avanzada',()=>{
  assert.match(html,/Define cuánto quieres gastar al mes en cada categoría/);
