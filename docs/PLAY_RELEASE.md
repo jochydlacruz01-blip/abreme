@@ -1,4 +1,4 @@
-# Preparación de publicación de MiSueldo en Google Play
+# Preparación de publicación de PrimordiasFinanc en Google Play
 
 ## Configuración técnica ya preparada
 
@@ -38,7 +38,7 @@ La firma de subida se configura únicamente mediante secretos de GitHub Actions.
 
 4. Conserva una copia segura y externa del archivo PKCS12 y de sus contraseñas. No las compartas en chats ni las subas al repositorio.
 
-5. Cuando los secretos estén configurados, ejecuta manualmente **MiSueldo Signed Release AAB** sobre la rama `feature/misueldo-complete-finance` y activa la confirmación `confirm_signed_build`.
+5. Cuando los secretos estén configurados, ejecuta manualmente **PrimordiasFinanc Signed Release AAB** sobre la rama `feature/misueldo-complete-finance` y activa la confirmación `confirm_signed_build`.
 
 El workflow verifica la firma y publica el AAB como artefacto descargable de GitHub Actions. No lo envía automáticamente a Google Play.
 
@@ -49,10 +49,10 @@ En Play Console, al crear la aplicación, completa la inscripción en Play App S
 ## Verificaciones aún necesarias antes de publicar
 
 - Confirmar la firma del AAB real y revisar su identidad de paquete y versionado.
-- Inspeccionar las bibliotecas nativas incluidas y comprobar compatibilidad con páginas de memoria de 16 KB si hay archivos `.so`.
-- Probar el AAB instalado en dispositivos/emuladores y verificar los flujos principales.
+- Revisar que las verificaciones de Bundletool, alineación ZIP de 16 KB y alineación ELF terminen correctamente en Actions.
+- Instalar el APK universal generado desde el AAB y probar los flujos principales en dispositivos/emuladores; completar pruebas físicas en teléfonos y tabletas compatibles.
 - Completar privacidad, política de privacidad alojada públicamente, formulario Data safety, declaración de funciones financieras, clasificación de contenido y ficha de tienda.
 - Incorporar icono de launcher/adaptativo y recursos gráficos finales.
-- Incrementar `versionCode` al preparar la primera versión candidata que se vaya a subir.
+- Confirmar `versionCode`: conservar `1` si será la primera subida a Play Console; incrementarlo únicamente para cada actualización posterior.
 
-La compilación de CI, por sí sola, no significa que la aplicación esté lista para publicarse.
+La CI ahora valida el AAB con Bundletool, genera un APK universal desde el paquete y comprueba su alineación ZIP de 16 KB; también inspecciona la alineación ELF de las bibliotecas nativas incluidas. El workflow de publicación valida además el AAB firmado con Bundletool. Estas verificaciones automatizadas no sustituyen la instalación y prueba en dispositivos reales.
