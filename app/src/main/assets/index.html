@@ -547,6 +547,13 @@ button:focus-visible,#finance-nav button:focus-visible{outline-color:#e8bd69!imp
 .finance-kpi strong{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:normal;line-height:1.3}
 /* Reapertura guiada: seleccionar un periodo por nombre, no memorizar identificadores. */
 .finance-pane form[data-finance-action="month-reopen"] label{display:block;color:var(--ms-muted);font-size:13px;font-weight:650}
+/* Navegación del espacio financiero: unificarla con la identidad azul noche/cian/dorado. */
+#finance-nav{background:#0b2031;border:1px solid #23475d;border-radius:14px;box-shadow:0 8px 22px #06152135}
+#finance-nav button{background:#17384d;color:#d6e7ef;border-color:#365b70}
+#finance-nav button:hover{background:#1c465d;border-color:#4b91a5;color:#f3fbff}
+#finance-nav button[aria-selected="true"]{background:linear-gradient(120deg,#087f91,#12618a);border-color:#39c4c8;color:#fff;box-shadow:0 5px 16px #087f9145}
+#finance-nav button:focus-visible{outline:3px solid #e0b45e;outline-offset:2px}
+
 /* Registro por voz: mantener el borrador legible y coherente con el tema nocturno. */
 .finance-voice-card #finance-voice-preview .voice-draft-transcript{
  background:#102b40!important;color:#d6e7ef!important;border:1px solid #36566b;border-left:3px solid #e0b45e;
