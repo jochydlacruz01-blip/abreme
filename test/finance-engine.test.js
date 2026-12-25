@@ -657,6 +657,13 @@ test('el reporte mensual desglosa categorías y refleja reversión en la categor
 });
 
 
+test('la creación de una regla recurrente queda conectada a la auditoría',()=>{
+ let state=E.createState();
+ state=E.addAccount(state,{id:'audited-rec-cash',name:'Efectivo',currency:'DOP',openingBalance:5000,createdAt:'2026-01-01',kind:'cash'});
+ state=E.addRecurrence(state,{id:'audited-rec',type:'expense',accountId:'audited-rec-cash',category:'Internet',amount:500,startDate:'2026-02-01',frequency:'monthly'},'audit-rec-created','2026-02-01');
+ assert.deepEqual(state.audit.find(a=>a.id==='audit-rec-created'),{id:'audit-rec-created',action:'recurrence.created',entityId:'audited-rec',date:'2026-02-01',amount:500,frequency:'monthly'});
+ assert.equal(E.validateState(state),true);
+});
 test('las recurrencias admiten frecuencias diaria, semanal, quincenal, mensual e intervalo personalizado',()=>{
  let state=E.createState();
  state=E.addAccount(state,{id:'recurrence-schedule-cash',name:'Efectivo',currency:'DOP',openingBalance:100000,createdAt:'2026-01-01',kind:'cash'});
