@@ -527,7 +527,10 @@ test('las acciones de mantenimiento y exportación quedan agrupadas sin perder f
 test('Android guarda la exportación CSV como archivo y no como texto compartido',()=>{
  assert.match(ui,/Android\.guardarCsv\(csv,'PrimordiasFinanc-movimientos-/);
  assert.match(ui,/type:'text\/csv;charset=utf-8'/);
- assert.match(mainActivity,/private var pendingCsvContent: String\? = null/);
+ assert.match(mainActivity,/@Volatile private var pendingCsvFile: File\? = null/);
+ assert.match(mainActivity,/STATE_PENDING_CSV_FILE/);
+ assert.match(mainActivity,/File\.createTempFile\("primordiasfinanc-csv-/);
+ assert.match(mainActivity,/writeAndVerifyDocument\(uri, csvBytes\)/);
  assert.match(mainActivity,/private const val CSV_CREATE_REQUEST_CODE = 4106/);
  assert.match(mainActivity,/fun guardarCsv\(contenido: String, nombre: String\)/);
  assert.match(mainActivity,/Intent\.ACTION_CREATE_DOCUMENT/);
