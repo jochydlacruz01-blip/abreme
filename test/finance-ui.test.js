@@ -22,7 +22,7 @@ test('crear una cuenta desde el resumen abre su panel dentro de Inicio',()=>{
 test('el nombre de usuario se puede configurar desde Preferencias después de restaurar una copia antigua',()=>{
  assert.match(html,/<form id="finance-user-display-name-settings-form"/);
  assert.match(html,/<input id="finance-user-display-name-settings"[^>]*required/);
- assert.match(ui,/$\('finance-user-display-name-settings-form'\)\.addEventListener\('submit'/);
+ assert.match(ui,/\$\('finance-user-display-name-settings-form'\)\.addEventListener\('submit'/);
  assert.match(ui,/saveReportUserName\(\$\('finance-user-display-name-settings'\)\.value\)/);
  assert.match(ui,/const settingsNameField=\$\('finance-user-display-name-settings'\);if\(settingsNameField\)settingsNameField\.value=reportUserName\(\)/);
  assert.match(ui,/function saveReportUserName\(value\)[\s\S]*?localStorage\.setItem\(PREF_KEY,JSON\.stringify\(p\)\)/);
