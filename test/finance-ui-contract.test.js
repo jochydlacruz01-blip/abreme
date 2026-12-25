@@ -502,3 +502,10 @@ test('Android guarda la exportación CSV como archivo y no como texto compartido
  assert.match(mainActivity,/requestCode == CSV_CREATE_REQUEST_CODE/);
  assert.match(mainActivity,/PrimordiasFinancCSV/);
 });
+
+test('Android solicita consentimiento informado antes de abrir el reconocimiento de voz',()=>{
+ assert.match(mainActivity,/Antes de usar el registro por voz/);
+ assert.match(mainActivity,/el audio podría procesarse fuera de este teléfono/);
+ assert.match(mainActivity,/setPositiveButton\("Continuar"\)\s*\{[^}]*startVoiceRecognition\(\)/s);
+ assert.match(mainActivity,/setNegativeButton\("Cancelar"/);
+});
