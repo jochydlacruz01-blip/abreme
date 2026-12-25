@@ -46,7 +46,21 @@ function validateState(s){
 function setPrimaryCurrency(state,currency){if(typeof currency!=='string'||!/^[A-Z]{3}$/.test(currency))fail('Moneda principal inválida');const s=clone(state);s.settings=s.settings||{};s.settings.primaryCurrency=currency;validateState(s);return s;}
 function addAccount(state,a){const s=clone(state);if((s.monthlyClosures||[]).some(c=>c.status==='closed'&&c.month===String(a.createdAt||'').slice(0,7)&&c.currency===a.currency))fail('El periodo está cerrado; reabre el mes con auditoría antes de crear la cuenta.');const isCard=a.kind==='credit_card',row={id:a.id,name:a.name.trim(),currency:a.currency,openingBalance:money(isCard?0:(a.openingBalance??0)),createdAt:a.createdAt};if(a.kind!==undefined)row.kind=a.kind;if(isCard){row.openingDebt=money(a.openingDebt??0);row.creditLimit=money(a.creditLimit);row.statementClosingDay=a.statementClosingDay;row.paymentDueDay=a.paymentDueDay;}s.accounts.push(row);validateState(s);return s;}
 function postTransaction(state,t){
- const s=clone(state);const row={...t};const affectedCurrencies=s.accounts.filter(a=>a.id===row.accountId||a.id===row.toAccountId).map(a=>a.currency);if((s.monthlyClosures||[]).some(c=>c.month===String(row.date||'').slice(0,7)&&c.status==='closed'&&affectedCurrencies.includes(c.currency)))fail('El periodo está cerrado; requiere reapertura auditada');if(!id(row.id)||s.transactions.some(x=>x.id===row.id))fail('Movimiento duplicado');row.amount=money(row.amount);if(!row.amount||!date(row.date))fail('Importe o fecha inválidos');
+ const s=clone(state);const row={...t};
+ const managedSource=s.goals.find(g=>g.savingsAccountId===row.accountId),managedDestination=s.goals.find(g=>g.savingsAccountId===row.toAccountId);
+ if(managedSource||managedDestination){
+  const operation=row.goalOperation,goalId=row.goalId;
+  const isContribution=operation==='contribution'&&managedDestination&&managedDestination.id===goalId&&row.type==='transfer'&&row.toAccountId===managedDestination.savingsAccountId;
+  const isWithdrawal=operation==='withdrawal'&&managedSource&&managedSource.id===goalId&&row.type==='transfer'&&row.accountId===managedSource.savingsAccountId;
+  const originalId=row.reversalOf;
+  const isGoalReversal=originalId&&(
+   s.audit.some(a=>a.id==='audit-goal-contribution-'+originalId&&a.action==='goal.contribution.transferred')||
+   s.audit.some(a=>a.id==='audit-goal-withdrawal-'+originalId&&a.action==='goal.withdrawal.transferred')
+  );
+  if(!isContribution&&!isWithdrawal&&!isGoalReversal)fail('La cuenta de ahorro está vinculada a una meta; registra los movimientos mediante Aportar o Retirar para mantener el objetivo sincronizado.');
+  delete row.goalOperation;delete row.goalId;
+ }
+ const affectedCurrencies=s.accounts.filter(a=>a.id===row.accountId||a.id===row.toAccountId).map(a=>a.currency);if((s.monthlyClosures||[]).some(c=>c.month===String(row.date||'').slice(0,7)&&c.status==='closed'&&affectedCurrencies.includes(c.currency)))fail('El periodo está cerrado; requiere reapertura auditada');if(!id(row.id)||s.transactions.some(x=>x.id===row.id))fail('Movimiento duplicado');row.amount=money(row.amount);if(!row.amount||!date(row.date))fail('Importe o fecha inválidos');
  if(!['income','expense','transfer','exchange','debt_payment','debt_payment_reversal'].includes(row.type))fail('Tipo inválido');
  if(!s.accounts.some(a=>a.id===row.accountId))fail('Cuenta origen inexistente');
  if(['expense','debt_payment'].includes(row.type)){const payingAccount=s.accounts.find(a=>a.id===row.accountId);if(payingAccount.kind!=='credit_card'&&accountBalancesAsOf(state,row.date)[row.accountId]<row.amount)fail('Fondos insuficientes en la cuenta para registrar este gasto o pago de deuda');}
@@ -166,7 +180,7 @@ function contributeFromAccount(state,goalId,accountId,amount,txId,dateValue){
  let prepared=clone(state),goal=prepared.goals.find(x=>x.id===goalId),savingsId=goal.savingsAccountId||('goal-savings-'+goalId);if(goal.currency&&goal.currency!==source.currency)fail('La cuenta de aporte debe usar la misma moneda que la meta');if(!goal.currency)goal.currency=source.currency;
  if(!goal.savingsAccountId){if(prepared.accounts.some(a=>a.id===savingsId))fail('Identificador de cuenta de ahorro ocupado');prepared.accounts.push({id:savingsId,name:'Ahorro: '+goal.name,currency:source.currency,openingBalance:0,createdAt:dateValue});goal.savingsAccountId=savingsId;}
  const savings=prepared.accounts.find(a=>a.id===savingsId);if(!savings||savings.currency!==source.currency)fail('La cuenta de origen y la cuenta de ahorro deben usar la misma moneda');
- const next=postTransaction(prepared,{id:txId,type:'transfer',accountId,toAccountId:savingsId,amount,date:dateValue,note:'Aporte a meta: '+current.name});
+ const next=postTransaction(prepared,{id:txId,type:'transfer',accountId,toAccountId:savingsId,amount,date:dateValue,note:'Aporte a meta: '+current.name,goalOperation:'contribution',goalId});
  const updated=next.goals.find(x=>x.id===goalId);updated.saved=safeAdd(updated.saved,amount);
  next.audit.push({id:'audit-goal-contribution-'+txId,action:'goal.contribution.transferred',entityId:goalId,amount,date:dateValue});
  validateState(next);return next;
@@ -175,7 +189,7 @@ function withdrawFromGoal(state,goalId,accountId,amount,txId,dateValue){
  const current=state.goals.find(x=>x.id===goalId);if(!current||!current.savingsAccountId)fail('La meta todavía no tiene fondos en una cuenta de ahorro');
  money(amount);if(!amount||amount>current.saved)fail('El retiro supera el ahorro disponible de la meta');
  const destination=state.accounts.find(a=>a.id===accountId),savings=state.accounts.find(a=>a.id===current.savingsAccountId);if(!destination||!savings||destination.currency!==savings.currency||destination.id===savings.id)fail('Cuenta de destino inválida o moneda diferente');
- const next=postTransaction(state,{id:txId,type:'transfer',accountId:savings.id,toAccountId:destination.id,amount,date:dateValue,note:'Retiro de meta: '+current.name});
+ const next=postTransaction(state,{id:txId,type:'transfer',accountId:savings.id,toAccountId:destination.id,amount,date:dateValue,note:'Retiro de meta: '+current.name,goalOperation:'withdrawal',goalId});
  const goal=next.goals.find(x=>x.id===goalId);goal.saved-=amount;
  next.audit.push({id:'audit-goal-withdrawal-'+txId,action:'goal.withdrawal.transferred',entityId:goalId,amount,date:dateValue});
  validateState(next);return next;
