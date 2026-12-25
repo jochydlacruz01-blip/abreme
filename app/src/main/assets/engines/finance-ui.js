@@ -90,7 +90,8 @@ function setupFinanceNavigation(){
   if(h.includes('cuentas')||h.includes('tarjetas')||h.includes('conciliación')||
      h.includes('deudas')||h.includes('metas de ahorro')||h.includes('presupuesto')||
      h.includes('recurrentes')||h.includes('preferencias')||h.includes('fijos mensuales')||
-     h.includes('conversión explícita'))return 'management';
+     h.includes('saldo de una cuenta')||h.includes('movimientos del banco')||
+     h.includes('cambiar dinero entre monedas'))return 'management';
   return 'manual';
  };
  children.forEach(el=>{
