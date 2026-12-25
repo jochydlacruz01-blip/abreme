@@ -1118,3 +1118,16 @@ test('impide cierres mensuales activos duplicados y permite cerrar de nuevo tras
  const history=E.monthlyCloseHistory(second,'2026-05');
  assert.deepEqual(history.map(x=>x.status),['reopened','closed']);
 });
+
+
+test('el reporte mensual identifica pagos de tarjeta por separado y no duplica el gasto de compra',()=>{
+ let state=base();
+ state=E.addAccount(state,{id:'report-card',name:'Visa principal',currency:'DOP',openingBalance:0,createdAt:'2026-01-01',kind:'credit_card',creditLimit:50000,statementClosingDay:25,paymentDueDay:10});
+ state=E.postTransaction(state,{id:'report-card-purchase',type:'expense',accountId:'report-card',category:'Compras',amount:12000,date:'2026-04-05'});
+ state=E.postTransaction(state,{id:'report-card-payment',type:'transfer',accountId:'bank',toAccountId:'report-card',amount:5000,date:'2026-04-12'});
+ const report=E.monthlyReportByCategory(state,'2026-04','DOP');
+ assert.equal(report.expense,12000);
+ assert.deepEqual(report.cardPayments,[{date:'2026-04-12',cardName:'Visa principal',sourceName:'Banco',amount:5000,transactionId:'report-card-payment'}]);
+ assert.equal(E.accountBalances(state).bank,45000);
+ assert.equal(E.creditCardStatus(state,'report-card').owed,7000);
+});
