@@ -554,14 +554,9 @@ $('finance-onboarding-backup-file').addEventListener('change',async e=>{
  const input=e.currentTarget,file=input.files?.[0];if(!file){status('No se seleccionó ningún respaldo. No se modificaron tus datos.',false,true);input.value='';return;}
  try{
   if(file.size>10*1024*1024)throw Error('El archivo supera el tamaño permitido para una copia.');
-  if(localStorage.getItem(KEY)===null){
-   const legacyRaw=localStorage.getItem('db');
-   if(legacyRaw!==null){
-    const legacy=JSON.parse(legacyRaw);
-    if(!legacy||!Array.isArray(legacy.movs)||!Array.isArray(legacy.fijos)||!legacy.pres||typeof legacy.pres!=='object'||Array.isArray(legacy.pres))throw Error('Hay una base anterior que no se puede validar. No se restauró el archivo y tus datos permanecen intactos.');
-    if(legacy.movs.length||legacy.fijos.length||Object.keys(legacy.pres).length)throw Error('Este teléfono todavía contiene datos de la versión anterior. Primero completa la migración para conservarlos; después podrás recuperar esta copia. No se modificó ningún dato.');
-   }
-  }
+  // El respaldo validado es una copia completa e independiente. No bloquear su
+  // recuperación por la presencia de la base heredada: esta se conserva intacta
+  // y la restauración escribe únicamente STORAGE_KEY con rollback verificado.
   const raw=await readSelectedFile(file);
   if(restoreBackup(raw)){refresh();window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
  }catch(error){status(error.message||'No se pudo recuperar la copia. No se modificó ningún dato.',true);}
