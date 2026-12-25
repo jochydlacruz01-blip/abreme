@@ -450,7 +450,7 @@ test('las transferencias y comparaciones de saldo explican su efecto sin convert
  assert.match(html,/<summary>Corregir un saldo contado o verificado<\/summary>/);
  assert.match(html,/<summary>Comparar con el saldo del banco<\/summary>/);
  assert.match(html,/no agrega ni elimina movimientos/);
- assert.match(ui,/type:'transfer'[\s\S]*?W\.postTransaction\(localStorage/);
+ assert.match(ui,/W\.postTransaction\(localStorage,\{id,type:'transfer'/);
  assert.match(ui,/W\.adjustBalance\(localStorage/);
  assert.match(ui,/W\.recordReconciliation\(localStorage/);
 });
@@ -474,5 +474,5 @@ test('las acciones de mantenimiento y exportación quedan agrupadas sin perder f
  assert.match(html,/<summary>Corregir el importe pendiente de una deuda<\/summary>/);
  assert.match(ui,/W\.renameAccount\(localStorage/);
  assert.match(ui,/W\.reverse\(localStorage/);
- assert.match(ui,/W\.updateDebtPrincipal\(localStorage/);
+ assert.match(ui,/W\.updateDebt\(localStorage/);
 });
