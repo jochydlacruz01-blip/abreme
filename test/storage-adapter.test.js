@@ -239,8 +239,17 @@ test('la vista previa y migración rechazan historiales que desbordan el saldo a
  assert.throws(()=>A.previewLegacyMigration(data,{currency:'DOP',migrationDate:'2026-01-03'}),/límite seguro/);
 });
 
-test('la migración registra la moneda principal elegida sin imponer DOP',()=>{
+test('la migración conserva en DOP los importes heredados y respeta la moneda principal elegida',()=>{
  const result=A.migrateLegacyDatabase(legacy(),{currency:'EUR',migrationDate:'2026-06-01'});
+ assert.equal(result.data.settings.primaryCurrency,'EUR');
+ assert.equal(result.data.accounts[0].currency,'DOP');
+ assert.equal(E.accountBalances(result.data)['legacy-cash'],92500);
+ const preview=A.previewLegacyMigration(legacy(),{currency:'EUR',migrationDate:'2026-06-01'});
+ assert.equal(preview.summary.currency,'EUR');
+ assert.equal(preview.summary.legacyCurrency,'DOP');
+});
+test('una instalación nueva sin datos heredados crea su primera cuenta en la moneda elegida',()=>{
+ const result=A.migrateLegacyDatabase({movs:[],fijos:[],pres:{}},{currency:'EUR',migrationDate:'2026-06-01'});
  assert.equal(result.data.settings.primaryCurrency,'EUR');
  assert.equal(result.data.accounts[0].currency,'EUR');
 });
