@@ -1169,3 +1169,12 @@ test('la conciliación de tarjeta incluye la deuda inicial de apertura',()=>{
  assert.equal(result.difference,0);
  assert.equal(result.matches,true);
 });
+
+test('el calendario de deuda distribuye el principal con división entera exacta',()=>{
+ const plan=E.debtSchedule({id:'max-schedule',principal:Number.MAX_SAFE_INTEGER,paid:0,annualRateBps:0,installments:3,firstDueDate:'2026-01-31',currency:'DOP'});
+ assert.equal(plan.totalPrincipal,Number.MAX_SAFE_INTEGER);
+ assert.equal(plan.rows[0].principal,Number(BigInt(Number.MAX_SAFE_INTEGER)/3n));
+ assert.equal(plan.rows[1].principal,Number(BigInt(Number.MAX_SAFE_INTEGER)/3n));
+ assert.equal(plan.rows[2].principal,Number.MAX_SAFE_INTEGER-2*Number(BigInt(Number.MAX_SAFE_INTEGER)/3n));
+ assert.equal(plan.remainingBalance,0);
+});
