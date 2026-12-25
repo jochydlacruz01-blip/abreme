@@ -66,7 +66,7 @@ $('previsualizar').onclick=()=>{
     const preview=MiSueldoStorageAdapter.previewLegacyMigration(db,{currency:'DOP',migrationDate:hoy});
     const x=preview.summary;
     out.innerHTML='<div class="i" style="display:block;margin-top:8px"><b>Vista previa válida · sin cambios guardados</b><br>'+
-      'Cuentas: '+x.accounts+'<br>Movimientos: '+x.transactions+'<br>Reglas fijas: '+x.recurrences+'<br>Presupuestos heredados preservados: '+x.preservedBudgets+'<br>Moneda inicial: '+esc(x.currency)+
+      'Cuentas: '+x.accounts+'<br>Movimientos: '+x.transactions+'<br>Reglas fijas: '+x.recurrences+'<br>Presupuestos heredados preservados: '+x.preservedBudgets+'<br>Moneda principal elegida: '+esc(x.currency)+'<br>Moneda de los datos heredados: '+esc(x.legacyCurrency||x.currency)+' (sin conversión)'+
       '<br><span>La clave actual "db" permanece intacta. No se ha escrito en el almacenamiento del nuevo motor.</span></div>';
   }catch(e){
     out.innerHTML='<div class="i mal" role="alert">No se puede preparar la migración: '+esc(e&&e.message?e.message:'datos inválidos')+'. Tus datos actuales no se modificaron.</div>';
