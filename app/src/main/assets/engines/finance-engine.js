@@ -234,9 +234,11 @@ function recordBankStatementReconciliation(state,statement,decisions,auditId){
   }else if(d.action==='ignore'&&row.status==='exact')fail('Una coincidencia exacta requiere confirmación o dejarse pendiente');
   if(row.status==='probable'&&d.action==='confirm'&&!d.transactionId)fail('La coincidencia probable requiere selección manual');
  }
+ const remainingLedger=analysis.unmatchedLedger.filter(x=>!confirmedTransactions.has(x.transactionId));
+ const finalizedAnalysis={...analysis,unmatchedLedger:remainingLedger,summary:{...analysis.summary,unmatchedLedger:remainingLedger.length}};
  const s=clone(state);
- const record={id:auditId,action:'bank.statement.reconciled',entityId:analysis.accountId,date:analysis.statementDate,amount:confirmed.length,fingerprint,currency:analysis.currency,statementDate:analysis.statementDate,summary:analysis.summary,confirmed,pending:analysis.results.filter(r=>decisionMap.get(r.statementId).action==='pending').map(r=>({statementId:r.statementId,status:r.status})),ignored:analysis.results.filter(r=>decisionMap.get(r.statementId).action==='ignore').map(r=>r.statementId),unmatchedLedger:analysis.unmatchedLedger.map(x=>x.transactionId)};
- s.audit.push(record);validateState(s);return {state:s,record,analysis};
+ const record={id:auditId,action:'bank.statement.reconciled',entityId:analysis.accountId,date:analysis.statementDate,amount:confirmed.length,fingerprint,currency:analysis.currency,statementDate:analysis.statementDate,summary:finalizedAnalysis.summary,confirmed,pending:analysis.results.filter(r=>decisionMap.get(r.statementId).action==='pending').map(r=>({statementId:r.statementId,status:r.status})),ignored:analysis.results.filter(r=>decisionMap.get(r.statementId).action==='ignore').map(r=>r.statementId),unmatchedLedger:remainingLedger.map(x=>x.transactionId)};
+ s.audit.push(record);validateState(s);return {state:s,record,analysis:finalizedAnalysis};
 }
 function bankStatementHistory(state,accountId){
  validateState(state);if(accountId!==undefined&&!id(accountId))fail('Cuenta de historial inválida');
