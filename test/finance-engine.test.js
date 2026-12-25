@@ -1327,3 +1327,16 @@ test('rechaza extractos bancarios con más de 5.000 filas antes de intentar conc
  const movements=Array.from({length:5001},(_,i)=>({id:'statement-'+i,date:'2026-01-02',amount:100,direction:'debit'}));
  assert.throws(()=>E.matchBankStatement(state,{accountId:'bank-large',date:'2026-01-31',movements}),/5\.000 movimientos/);
 });
+
+test('una transferencia entre tarjetas no se clasifica como pago de tarjeta',()=>{
+ let state=E.createState();
+ state=E.addAccount(state,{id:'card-balance-source',name:'Tarjeta origen',currency:'DOP',openingBalance:0,createdAt:'2026-01-01',kind:'credit_card',creditLimit:30000,statementClosingDay:25,paymentDueDay:10});
+ state=E.addAccount(state,{id:'card-balance-target',name:'Tarjeta destino',currency:'DOP',openingBalance:0,createdAt:'2026-01-01',kind:'credit_card',creditLimit:30000,statementClosingDay:25,paymentDueDay:10});
+ state=E.postTransaction(state,{id:'card-balance-transfer',type:'transfer',accountId:'card-balance-source',toAccountId:'card-balance-target',amount:5000,date:'2026-04-10'});
+ const statement=E.creditCardStatement(state,'card-balance-target','2026-04');
+ const report=E.monthlyReportByCategory(state,'2026-04','DOP');
+ assert.equal(statement.payments,0);
+ assert.equal(report.cardPayments.length,0);
+ assert.equal(E.creditCardStatus(state,'card-balance-source').owed,5000);
+ assert.equal(E.creditCardStatus(state,'card-balance-target').owed,0);
+});
