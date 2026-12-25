@@ -708,6 +708,26 @@ body{
  .finance-pane{animation:none!important}
 }
 
+
+/* Controles nativos coherentes con el tema oscuro: evita menús y calendarios blancos. */
+:root{color-scheme:dark}
+.finance-pane input,.finance-pane select,.finance-pane textarea,
+.finance-onboarding input,.finance-onboarding select,
+#finance-onboarding input,#finance-onboarding select{color-scheme:dark}
+.finance-pane select option{background:#0b2031;color:#edf7fb}
+.finance-pane select option:disabled{color:#91a9b8}
+.finance-pane input[type="date"]::-webkit-calendar-picker-indicator,
+.finance-pane input[type="month"]::-webkit-calendar-picker-indicator{filter:invert(.86) sepia(.18) saturate(.7);opacity:.9}
+.finance-pane input[type="date"],.finance-pane input[type="month"]{min-width:0;max-width:100%}
+.finance-pane button:disabled,.finance-pane button[aria-disabled="true"]{opacity:.55;cursor:not-allowed;filter:none;box-shadow:none}
+.finance-pane :focus-visible,#finance-nav button:focus-visible{outline:3px solid #e5b85e;outline-offset:3px}
+@media(max-width:420px){
+ .finance-kpis{grid-template-columns:1fr;gap:8px}
+ .finance-kpi{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);align-items:center;gap:8px;min-height:0}
+ .finance-kpi strong{margin:0;text-align:right;font-size:clamp(15px,4.4vw,19px)}
+ .finance-kpi small{grid-column:1/-1}
+ .finance-account-grid{grid-template-columns:minmax(0,1fr)}
+}
 </style></head><body>
 <section id="finance-onboarding" aria-labelledby="finance-onboarding-title">
  <div class="welcome-brand"><span class="welcome-mark" aria-hidden="true">P</span><span>PrimordiasFinanc</span><span class="welcome-edition">FINANZAS PERSONALES</span></div>
