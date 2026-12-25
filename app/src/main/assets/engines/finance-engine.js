@@ -190,8 +190,8 @@ function dueDate(month,day){const [y,m]=month.split('-').map(Number),last=new Da
 function recurrenceDatesInMonth(rule,month){
  const first=month+'-01',last=dueDate(month,31),anchor=rule.startDate;
  if(!rule.frequency){const value=dueDate(month,rule.day);return value>=anchor?[value]:[];}
- const frequency=rule.frequency,unit=frequency==='custom'?rule.unit:frequency,interval=frequency==='custom'?rule.interval:(rule.interval||1);
- if(frequency==='monthly'){const value=dueDate(month,rule.day||Number(anchor.slice(-2)));return value>=anchor?[value]:[];}
+ const frequency=rule.frequency,unit=frequency==='custom'?rule.unit:(frequency==='biweekly'?'week':frequency),interval=frequency==='custom'?rule.interval:(frequency==='biweekly'?2:(rule.interval||1));
+ if(frequency==='monthly'){const [ay,am]=anchor.slice(0,7).split('-').map(Number),[my,mm]=month.split('-').map(Number),delta=(my-ay)*12+(mm-am);if(delta<0||delta%interval!==0)return [];const value=dueDate(month,rule.day||Number(anchor.slice(-2)));return value>=anchor?[value]:[];}
  if(unit==='month'){
   const [ay,am]=anchor.slice(0,7).split('-').map(Number),[my,mm]=month.split('-').map(Number),monthDelta=(my-ay)*12+(mm-am);
   let step=Math.max(0,Math.ceil(monthDelta/interval)),value=addMonthsClamped(anchor,step*interval),out=[];
