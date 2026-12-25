@@ -66,7 +66,7 @@ function reverseTransaction(state,transactionId,reversalId,dateValue,note='Rever
  if(original.type==='debt_payment')return reverseDebtPayment(state,transactionId,reversalId,dateValue,note);
  if(original.reversalOf)fail('No se puede revertir una reversión');
  if(state.transactions.some(t=>t.reversalOf===transactionId))fail('El movimiento ya fue revertido');
- if(!id(reversalId)||state.transactions.some(t=>t.id===reversalId)||!date(dateValue))fail('Identificador o fecha de reversión inválidos');
+ if(!id(reversalId)||state.transactions.some(t=>t.id===reversalId)||!date(dateValue)||dateValue<original.date)fail('Identificador o fecha de reversión inválidos; la reversión no puede preceder al movimiento original');
  const reversal=original.type==='exchange'
   ? {id:reversalId,type:'exchange',accountId:original.toAccountId,toAccountId:original.accountId,amount:original.toAmount,toAmount:original.amount,rateNumerator:original.rateDenominator,rateDenominator:original.rateNumerator,date:dateValue,note,reversalOf:transactionId}
   : original.type==='transfer'
