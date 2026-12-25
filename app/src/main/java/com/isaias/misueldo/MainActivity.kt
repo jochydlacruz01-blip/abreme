@@ -31,6 +31,7 @@ class MainActivity : FragmentActivity() {
     private var financeWebView: WebView? = null
     private var reportPrintWebView: WebView? = null
     private var pendingBackupContent: String? = null
+    private var pendingCsvContent: String? = null
     private var pendingBackupFilename: String = "PrimordiasFinanc-respaldo.json"
     private var pendingVoiceResult: String? = null
     private var pendingVoiceError: String? = null
@@ -43,6 +44,7 @@ class MainActivity : FragmentActivity() {
         private const val FILE_CHOOSER_REQUEST_CODE = 4102
         private const val VOICE_REQUEST_CODE = 4103
         private const val BACKUP_CREATE_REQUEST_CODE = 4104
+        private const val CSV_CREATE_REQUEST_CODE = 4106
         private const val DEVICE_CREDENTIAL_REQUEST_CODE = 4105
     }
 
@@ -275,6 +277,30 @@ class MainActivity : FragmentActivity() {
             deliverPendingVoiceResult()
             return
         }
+        if (requestCode == CSV_CREATE_REQUEST_CODE) {
+            val content = pendingCsvContent
+            pendingCsvContent = null
+            val uri = if (resultCode == RESULT_OK) data?.data else null
+            if (uri == null || content == null) {
+                Toast.makeText(this, "No se guardó el archivo CSV. Puedes intentarlo de nuevo.", Toast.LENGTH_LONG).show()
+                return
+            }
+            try {
+                val csvBytes = content.toByteArray(Charsets.UTF_8)
+                if (csvBytes.isEmpty() || csvBytes.size > 10 * 1024 * 1024) {
+                    throw IllegalStateException("El archivo CSV está vacío o supera el tamaño permitido.")
+                }
+                contentResolver.openOutputStream(uri, "w")?.use { output ->
+                    output.write(csvBytes)
+                    output.flush()
+                } ?: throw IllegalStateException("No se pudo abrir el archivo seleccionado.")
+                Toast.makeText(this, "Archivo CSV guardado correctamente.", Toast.LENGTH_LONG).show()
+            } catch (error: Exception) {
+                Log.e("PrimordiasFinancCSV", "No se pudo guardar el archivo CSV", error)
+                Toast.makeText(this, "No se pudo guardar el archivo CSV. Elige otra ubicación.", Toast.LENGTH_LONG).show()
+            }
+            return
+        }
         if (requestCode == BACKUP_CREATE_REQUEST_CODE) {
             val content = pendingBackupContent
             pendingBackupContent = null
@@ -370,6 +396,7 @@ class MainActivity : FragmentActivity() {
         }
         financeWebView = null
         pendingBackupContent = null
+        pendingCsvContent = null
         pendingVoiceResult = null
         pendingVoiceError = null
         voiceDeliveryInFlight = false
@@ -464,6 +491,31 @@ class MainActivity : FragmentActivity() {
                     pendingBackupContent = null
                     Log.e("PrimordiasFinancBackup", "No se pudo abrir el selector de ubicación", error)
                     Toast.makeText(this@MainActivity, "No se pudo abrir el selector para guardar la copia.", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun guardarCsv(contenido: String, nombre: String) {
+            val csvBytes = contenido.toByteArray(Charsets.UTF_8)
+            if (contenido.isBlank() || csvBytes.size > 10 * 1024 * 1024) {
+                runOnUiThread { Toast.makeText(this@MainActivity, "El archivo CSV está vacío o supera el tamaño permitido.", Toast.LENGTH_LONG).show() }
+                return
+            }
+            runOnUiThread {
+                try {
+                    pendingCsvContent = contenido
+                    val safeName = nombre.take(80).replace(Regex("[^A-Za-z0-9._-]"), "-")
+                    val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                        addCategory(Intent.CATEGORY_OPENABLE)
+                        type = "text/csv"
+                        putExtra(Intent.EXTRA_TITLE, safeName)
+                    }
+                    startActivityForResult(intent, CSV_CREATE_REQUEST_CODE)
+                } catch (error: Exception) {
+                    pendingCsvContent = null
+                    Log.e("PrimordiasFinancCSV", "No se pudo abrir el selector para guardar CSV", error)
+                    Toast.makeText(this@MainActivity, "No se pudo abrir el selector para guardar el archivo CSV.", Toast.LENGTH_LONG).show()
                 }
             }
         }
