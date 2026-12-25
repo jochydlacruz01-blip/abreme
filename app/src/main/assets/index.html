@@ -761,7 +761,7 @@ body{
  <section id="finance-getting-started" class="finance-getting-started" hidden aria-live="polite" aria-labelledby="finance-getting-started-title">
   <span class="finance-eyebrow">TU PRIMER DÍA CON PRIMORDIASFINANC</span>
   <h2 id="finance-getting-started-title">¡Vamos paso a paso!</h2>
-  <p id="finance-getting-started-copy">Primero vamos a indicar dónde guardas tu dinero. Puede ser efectivo, una cuenta bancaria o una cuenta de ahorro.</p>
+  <p id="finance-getting-started-copy">Primero registra dónde tienes tu dinero. Si pagas mediante transferencias, crea tu cuenta bancaria; no necesitas registrar efectivo si no lo utilizas.</p>
   <div class="finance-getting-started-actions">
    <button type="button" data-start-target="account">Crear mi primera cuenta</button>
    <small id="finance-getting-started-hint">No necesitas configurar todo ahora. Puedes añadir el resto después.</small>
@@ -802,7 +802,8 @@ body{
  <form data-finance-action="account" class="finance-simple-form">
   <label class="finance-field">¿Cómo quieres llamar a esta cuenta?<input name="name" required placeholder="Ej. Efectivo, Banco principal"></label>
   <label class="finance-field">Moneda<select name="currency" data-currency-options required></select></label>
-  <label class="finance-field">¿Dónde está tu dinero?<select name="kind"><option value="cash">Efectivo</option><option value="bank">Cuenta bancaria</option><option value="savings">Ahorros</option><option value="credit_card">Tarjeta de crédito</option></select></label>
+  <label class="finance-field">¿Dónde está tu dinero?<select name="kind" required><option value="" selected disabled>Selecciona el tipo de cuenta</option><option value="bank">Cuenta bancaria</option><option value="savings">Ahorros</option><option value="cash">Efectivo</option><option value="credit_card">Tarjeta de crédito</option></select></label>
+  <small>Si pagas tus gastos por transferencia, selecciona Cuenta bancaria. No tienes que crear una cuenta de efectivo si no la utilizas.</small>
   <label class="finance-field" data-opening-label>¿Cuánto dinero tienes ahora? (opcional)<input name="opening" inputmode="decimal" placeholder="Saldo actual"></label>
   <fieldset class="finance-card-fields" data-credit-card-fields hidden><legend>Datos de tu tarjeta</legend>
    <label class="finance-field">Límite de crédito<input name="creditLimit" inputmode="decimal" placeholder="Ej. 50000"></label>
@@ -821,7 +822,7 @@ body{
  <p>Anota el dinero que recibiste o gastaste. Puedes dejar la nota en blanco.</p>
  <form data-finance-action="transaction" class="finance-simple-form">
   <label class="finance-field">¿Qué quieres registrar?<select name="type"><option value="income">Recibí dinero</option><option value="expense">Gasté dinero</option></select></label>
-  <label class="finance-field">¿En qué cuenta?<select name="accountId" data-account-options required></select></label>
+  <label class="finance-field"><span data-transaction-account-label>¿De qué cuenta salió el dinero?</span><select name="accountId" data-account-options required></select></label>
   <label class="finance-field">¿En qué fue?<input name="category" data-category-field list="finance-income-categories" required placeholder="Ej. Sueldo, comida, transporte"></label>
   <small>Puedes elegir una sugerencia o escribir una categoría personalizada.</small>
   <label class="finance-field">¿Cuánto dinero?<input name="amount" required inputmode="decimal" placeholder="Importe"></label>
