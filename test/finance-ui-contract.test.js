@@ -545,8 +545,8 @@ test('los estilos de la interfaz permanecen dentro de style y no se imprimen des
 });
 
 
-test('la navegación del espacio financiero mantiene la identidad azul noche, cian y foco accesible',()=>{
- assert.match(html,/#finance-nav\{[^}]*background:#0b2031/);
- assert.match(html,/#finance-nav button\[aria-selected="true"\]\{[^}]*#087f91/);
+test('la navegación del espacio financiero conserva el tema final tras la cascada y el foco accesible',()=>{
+ assert.ok(html.lastIndexOf('#finance-nav{background:#0b2031')>html.lastIndexOf('#finance-nav{background:#eef4f9'),'El tema azul noche debe prevalecer sobre la regla anterior');
+ assert.ok(html.lastIndexOf('#finance-nav button[aria-selected="true"]{background:linear-gradient(120deg,#087f91')>html.lastIndexOf('#finance-nav button[aria-selected="true"]{background:linear-gradient(135deg,#087f9b'),'La pestaña activa debe conservar el gradiente cian final');
  assert.match(html,/#finance-nav button:focus-visible\{[^}]*outline:3px solid #e0b45e/);
 });
