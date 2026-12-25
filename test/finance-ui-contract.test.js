@@ -480,7 +480,7 @@ test('el registro de deudas separa los datos necesarios del calendario opcional'
 test('la conciliación acepta encabezados CSV habituales en español sin adivinar importes ni monedas',()=>{
  assert.match(ui,/date:\['date','fecha','fechamovimiento','fechavalor'\]/);
  assert.match(ui,/amount:\['amount','importe','monto','valor'\]/);
- assert.match(ui,/direction:\['direction','direccion','tipo','movimiento'\]/);
+ assert.match(ui,/direction:\['direction','direccion','tipo','movimiento','tipodemovimiento','tipodetransaccion'\]/);
  assert.match(ui,/debito:'debit',cargo:'debit',retiro:'debit',egreso:'debit'/);
  assert.match(ui,/credito:'credit',abono:'credit',deposito:'credit',ingreso:'credit'/);
  assert.match(ui,/El archivo debe incluir Fecha, Importe y Tipo de movimiento/);
