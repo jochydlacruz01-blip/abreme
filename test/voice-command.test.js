@@ -55,3 +55,10 @@ test('reconoce «deposita» como instrucción para mover dinero a la cuenta de a
  assert.equal(result.ok,true);assert.equal(result.draft.type,'transfer');assert.equal(result.draft.amount,'750');
  assert.equal(result.draft.currency,'DOP');assert.equal(result.draft.transferTarget,'savings');
 });
+
+test('registra por voz solo importe y concepto usando la moneda principal sin pedirla hablada',()=>{
+ const expense=parser('EUR')('Gasté 18.50 en transporte');
+ assert.equal(expense.ok,true);assert.equal(expense.draft.amount,'18.50');assert.equal(expense.draft.category,'Transporte');assert.equal(expense.draft.currency,'EUR');
+ const income=parser('USD')('Recibí 900 de sueldo');
+ assert.equal(income.ok,true);assert.equal(income.draft.amount,'900');assert.equal(income.draft.category,'Sueldo');assert.equal(income.draft.currency,'USD');
+});
