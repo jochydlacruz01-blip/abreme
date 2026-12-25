@@ -21,3 +21,11 @@ test('el workflow de publicación valida el AAB firmado antes de subirlo',()=>{
 test('CI usa una versión de Node.js con soporte vigente para las pruebas',()=>{
  assert.match(workflow,/node-version: '24'/);
 });
+
+test('los workflows usan versiones actuales de Actions con runtime Node 24',()=>{
+ for(const ref of ['actions/checkout@v7.0.1','actions/setup-java@v6.3.0','gradle/actions/setup-gradle@v6.5.0','actions/upload-artifact@v7.0.2']){
+  assert.ok(workflow.includes(ref)||release.includes(ref),ref);
+ }
+ assert.match(workflow,/actions\/setup-node@v7\.2\.0/);
+ assert.match(release,/actions\/setup-java@v6\.3\.0/);
+});
