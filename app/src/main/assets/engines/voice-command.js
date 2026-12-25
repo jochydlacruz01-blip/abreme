@@ -28,10 +28,11 @@ function parse(text,options){
  if(!/^\d+(?:\.\d{1,3})?$/.test(amount))return {ok:false,reason:'amount_invalid',message:'El importe no tiene un formato válido.'};
  const amountParts=amount.split('.'),whole=amountParts[0].replace(/^0+(?=\d)/,''),fraction=amountParts[1]||'';
  if(BigInt(whole||'0')===0n&&BigInt(fraction||'0')===0n)return {ok:false,reason:'amount_invalid',message:'El importe debe ser mayor que cero.'};
+ const cardPaymentIntent=/\b(pagar|pague|pago|realizar|hacer|efectuar)\b.*\btarjetas?\b.*\bcredito\b|\btarjetas?\b.*\bcredito\b.*\b(pagar|pague|pago)\b/.test(s);
  const depositIntent=/\b(deposito|deposite|depositar|depositara|deposita)\b/.test(s);
  const withdrawalIntent=/\b(retirar|retira|retire|retiro|retirada|sacar|saca|saque|extraccion|extraer)\b/.test(s);
  const transferIntent=/\b(transferencia|transferi|transferir|transfiere|pase|movi)\b/.test(s);
- const movementIntent=depositIntent||withdrawalIntent||transferIntent||/\b(ahorre|ahorrar)\b/.test(s);
+ const transferIntent=/\b(transferencia|transferi|transferir|transfiere|pase|movi)\b/.test(s);
  const savingsTarget=/\b(ahorro|ahorros|ahorrar|cuenta de ahorro)\b/.test(s);
  const category=categories.find(([,words])=>words.some(w=>new RegExp('\\b'+normalize(w)+'\\b').test(s)));
  const explicitIncome=/\b(recibi|ingreso|cobre|cobro|me pagaron|gane|ganancia)\b/.test(s);
