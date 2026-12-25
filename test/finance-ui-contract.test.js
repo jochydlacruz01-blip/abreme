@@ -221,7 +221,8 @@ test('después de comenzar, la pantalla guía al usuario a crear una cuenta y lu
 });
 
 test('el primer uso muestra solo la siguiente acción y oculta la navegación hasta registrar un movimiento',()=>{
- assert.match(ui,/if\(nav\)nav\.hidden=transactions\.length===0/);
+ assert.match(ui,/if\(nav\)nav\.hidden=accounts\.length===0/);
+ assert.match(ui,/const nav=\$\('finance-nav'\);if\(nav\)nav\.hidden=false/);
  assert.match(ui,/dashboard\.hidden=transactions\.length===0/);
  assert.match(ui,/if\(firstRunBefore&&action==='account'\)openFirstStep\('transaction'\)/);
  assert.match(ui,/firstRunBefore&&action==='transaction'/);
@@ -235,6 +236,9 @@ test('el formulario inicial de cuenta muestra solo los datos necesarios y reserv
  assert.match(html,/class="finance-simple-form"/);
  assert.match(html,/data-credit-card-fields hidden/);
  assert.match(html,/¿Dónde está tu dinero\?/);
+ assert.match(html,/name="kind" required><option value="" selected disabled>Selecciona el tipo de cuenta/);
+ assert.match(html,/Si pagas tus gastos por transferencia, selecciona Cuenta bancaria/);
+ assert.match(ui,/Selecciona dónde guardas tu dinero/);
  assert.match(ui,/function syncAccountKind\(\)/);
  assert.match(ui,/field\.required=card/);
  assert.match(ui,/fields\.hidden=!card/);
@@ -244,7 +248,9 @@ test('el formulario de ingreso y gasto utiliza instrucciones claras y campos eti
  assert.match(html,/¿Qué quieres registrar\?/);
  assert.match(html,/Recibí dinero/);
  assert.match(html,/Gasté dinero/);
- assert.match(html,/¿En qué cuenta\?/);
+ assert.match(html,/data-transaction-account-label>¿De qué cuenta salió el dinero\?/);
+ assert.match(ui,/type\.value==='expense'\?'¿De qué cuenta salió el dinero\?'\:'¿A qué cuenta llegó el dinero\?'/);
+ assert.match(ui,/Selecciona una cuenta/);
  assert.match(html,/¿Cuánto dinero\?/);
  assert.match(html,/Guardar movimiento/);
 });
