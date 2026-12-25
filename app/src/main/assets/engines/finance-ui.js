@@ -88,7 +88,7 @@ function setupFinanceNavigation(){
    if(h.includes('copias de seguridad'))return 'management';
   if(h.startsWith('historial de movimientos'))return 'movements';
   if(h.includes('cuentas')||h.includes('tarjetas')||h.includes('conciliación')||
-     h.includes('deudas')||h.includes('metas de ahorro')||h.includes('presupuestos')||
+     h.includes('deudas')||h.includes('metas de ahorro')||h.includes('presupuesto')||
      h.includes('recurrentes')||h.includes('preferencias')||h.includes('fijos mensuales')||
      h.includes('conversión explícita'))return 'management';
   return 'manual';
