@@ -254,15 +254,15 @@ function openFirstStep(target){
     const amountLabel=money(cents(draft.amount,draft.currency,true),draft.currency);
     host.innerHTML='<div class="voice-draft-summary"><div><span class="voice-draft-kind">⇄ '+(draft.operation==='deposit'?'Depósito desde efectivo':'Transferencia entre cuentas')+'</span><strong class="voice-draft-amount">'+esc(amountLabel)+'</strong><span class="voice-draft-currency">Moneda principal · '+esc(draft.currency)+'</span></div></div>'+
      '<div class="voice-draft-transcript"><b>Lo que dijiste</b>«'+esc(spoken)+'»</div>'+
-     '<h3>Confirma el '+(draft.operation==='deposit'?'depósito desde efectivo':'traspaso entre cuentas')</h3><div class="voice-draft-fields">'+
+     '<h3>Confirma el '+(draft.operation==='deposit'?'depósito desde efectivo':'traspaso entre cuentas')+'</h3><div class="voice-draft-fields">'+
      '<label>'+(draft.operation==='deposit'?'Desde efectivo':'Desde la cuenta')+'<select id="finance-voice-from"><option value="">Selecciona la cuenta de origen</option>'+sourceOptions+'</select></label>'+
      '<label>Hacia la cuenta de destino<select id="finance-voice-to"><option value="">Selecciona la cuenta de destino</option>'+destinationOptions+'</select></label>'+
      '<label>Importe<input id="finance-voice-amount" inputmode="decimal" value="'+esc(draft.amount)+'"></label>'+
      '<label>Moneda<input value="'+esc(draft.currency)+'" readonly aria-label="Moneda principal"></label>'+
-     '<label>Nota<input id="finance-voice-note" value="'+esc(draft.description||'Depósito a cuenta de ahorro')+'" placeholder="Opcional"></label></div>'+
+     '<label>Nota<input id="finance-voice-note" value="'+esc(draft.description||(draft.operation==='deposit'?'Depósito desde efectivo':'Transferencia entre cuentas'))+'" placeholder="Opcional"></label></div>'+
      '<p class="voice-draft-safety">Es un movimiento interno entre tus cuentas: no contará como ingreso ni como gasto. Revisa ambas cuentas y el importe. No se guardará hasta que confirmes.</p>'+
  
-     '<div class="voice-draft-actions"><button id="finance-voice-confirm" type="button">Confirmar y guardar depósito</button><button id="finance-voice-cancel" type="button">Cancelar</button></div>';
+     '<div class="voice-draft-actions"><button id="finance-voice-confirm" type="button">'+(draft.operation==='deposit'?'Confirmar y guardar depósito':'Confirmar y guardar transferencia')+'</button><button id="finance-voice-cancel" type="button">Cancelar</button></div>';
     host.hidden=false;
     $('finance-voice-from').value=source;
     $('finance-voice-to').value=destination;
