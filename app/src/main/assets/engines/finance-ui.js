@@ -399,9 +399,11 @@ function populateBudgetRemovalCategories(state){
  select.disabled=categories.length===0;
 }
 function refresh(){
- const panel=$('finance-panel'),enabled=active();$('legacy-panel').hidden=enabled;if(!enabled){panel.hidden=true;$('finance-onboarding').hidden=false;$('finance-activate').hidden=false;return;}
+ const panel=$('finance-panel'),enabled=active();$('legacy-panel').hidden=enabled;
+ const nameField=$('finance-user-display-name');if(nameField)nameField.value=reportUserName();
+ if(!enabled){panel.hidden=true;$('finance-onboarding').hidden=false;$('finance-activate').hidden=false;return;}
  panel.hidden=false;$('finance-onboarding').hidden=true;$('finance-activate').hidden=true;
- const nameField=$('finance-user-display-name');if(nameField)nameField.value=reportUserName();\n const reportMonth=panel.querySelector('form[data-finance-action="report"] input[name="month"]');
+ const reportMonth=panel.querySelector('form[data-finance-action="report"] input[name="month"]');
  if(reportMonth&&!reportMonth.value)reportMonth.value=month();
  try{
   const s=W.getState(localStorage),v=W.balances(localStorage);populateBudgetRemovalCategories(s);renderGettingStarted(s);const dashboardMonth=$('finance-dashboard-month').value||month();if(!$('finance-dashboard-month').value)$('finance-dashboard-month').value=dashboardMonth;const budgetMonth=$('finance-budget-month').value||month();if(!$('finance-budget-month').value)$('finance-budget-month').value=budgetMonth;const statementMonth=$('finance-card-month').value||month();if(!$('finance-card-month').value)$('finance-card-month').value=statementMonth;
