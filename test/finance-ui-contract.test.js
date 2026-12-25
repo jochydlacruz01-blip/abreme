@@ -670,6 +670,15 @@ test('el reporte mensual muestra los pagos de tarjetas por separado y también e
  assert.match(ui,/finance-monthly-report/);
 });
 
+test('el formulario conecta frecuencias recurrentes con el motor y conserva reglas mensuales heredadas',()=>{
+ assert.match(html,/name="frequency"[\s\S]*?value="daily"[\s\S]*?value="weekly"[\s\S]*?value="biweekly"[\s\S]*?value="monthly"[\s\S]*?value="custom"/);
+ assert.match(html,/name="interval"/);
+ assert.match(html,/name="unit"/);
+ assert.match(ui,/frequency=f\('frequency'\)\|\|'monthly'/);
+ assert.match(ui,/rule\.unit=f\('unit'\)\|\|'day'/);
+ assert.match(ui,/rule\.interval=interval\?Number\(interval\):1/);
+ assert.match(ui,/W\.addRecurrence\(localStorage,rule\)/);
+});
 test('el importador CSV limita tamaño y filas antes de analizar extractos grandes',()=>{
  assert.match(ui,/file\.size>10\*1024\*1024/);
  assert.match(ui,/rows\.length>5001/);
