@@ -269,7 +269,7 @@ function recordBankStatementReconciliation(state,statement,decisions,auditId){
  if(!Array.isArray(decisions)||!id(auditId))fail('Confirmación de conciliación inválida');
  if(state.audit.some(a=>a.id===auditId))fail('Identificador de conciliación duplicado o inválido');
  const fingerprint=bankStatementFingerprint(statement);
- if(state.audit.some(a=>a.action==='bank.statement.reconciled'&&a.fingerprint===fingerprint))fail('Este extracto ya fue registrado para esta cuenta y fecha');
+ const previous=state.audit.find(a=>a.action==='bank.statement.reconciled'&&a.fingerprint===fingerprint);if(previous&&(!Array.isArray(previous.pending)||previous.pending.length===0))fail('Este extracto ya fue registrado para esta cuenta y fecha');
  const byId=new Map(analysis.results.map(r=>[r.statementId,r]));
  const decisionMap=new Map();
  for(const d of decisions){if(!d||!id(d.statementId)||decisionMap.has(d.statementId)||!['confirm','ignore','pending'].includes(d.action))fail('Decisión de conciliación inválida');decisionMap.set(d.statementId,d);}
@@ -292,8 +292,8 @@ function recordBankStatementReconciliation(state,statement,decisions,auditId){
  const remainingLedger=state.transactions.filter(t=>t.date<=analysis.statementDate&&(t.accountId===account.id||((t.type==='transfer'||t.type==='exchange')&&t.toAccountId===account.id))&&!confirmedTransactions.has(t.id)).map(t=>({transactionId:t.id,date:t.date,amount:t.accountId===account.id?(['income','debt_payment_reversal'].includes(t.type)?t.amount:-t.amount):(t.type==='exchange'?t.toAmount:t.amount),description:t.note||t.category||''}));
  const finalizedAnalysis={...analysis,unmatchedLedger:remainingLedger,summary:{...analysis.summary,unmatchedLedger:remainingLedger.length}};
  const s=clone(state);
- const record={id:auditId,action:'bank.statement.reconciled',entityId:analysis.accountId,date:analysis.statementDate,amount:confirmed.length,fingerprint,currency:analysis.currency,statementDate:analysis.statementDate,summary:finalizedAnalysis.summary,confirmed,pending:analysis.results.filter(r=>decisionMap.get(r.statementId).action==='pending').map(r=>({statementId:r.statementId,status:r.status})),ignored:analysis.results.filter(r=>decisionMap.get(r.statementId).action==='ignore').map(r=>r.statementId),unmatchedLedger:remainingLedger.map(x=>x.transactionId)};
- s.audit.push(record);validateState(s);return {state:s,record,analysis:finalizedAnalysis};
+ const record={id:previous?previous.id:auditId,action:'bank.statement.reconciled',entityId:analysis.accountId,date:analysis.statementDate,amount:confirmed.length,fingerprint,currency:analysis.currency,statementDate:analysis.statementDate,summary:finalizedAnalysis.summary,confirmed,pending:analysis.results.filter(r=>decisionMap.get(r.statementId).action==='pending').map(r=>({statementId:r.statementId,status:r.status})),ignored:analysis.results.filter(r=>decisionMap.get(r.statementId).action==='ignore').map(r=>r.statementId),unmatchedLedger:remainingLedger.map(x=>x.transactionId)};
+ if(previous){const index=s.audit.findIndex(a=>a.id===previous.id);if(index<0)fail('No se encontró la conciliación pendiente que debe actualizarse');s.audit[index]=record;}else s.audit.push(record);validateState(s);return {state:s,record,analysis:finalizedAnalysis};
 }
 function bankStatementHistory(state,accountId){
  validateState(state);if(accountId!==undefined&&!id(accountId))fail('Cuenta de historial inválida');
