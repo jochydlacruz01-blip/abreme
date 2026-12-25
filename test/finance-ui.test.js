@@ -220,3 +220,9 @@ test('el nombre guardado se carga también en la primera pantalla antes de activ
  const start=ui.indexOf('function refresh(){'),end=ui.indexOf('function ',start+20),source=ui.slice(start,end);
  assert.ok(source.indexOf("nameField.value=reportUserName()")<source.indexOf("if(!enabled)"));
 });
+
+test('la voz separa depósitos y transferencias, exige origen efectivo y no acepta una cuenta origen ambigua',()=>{
+ assert.match(ui,/draft\.operation==='deposit'\&\&!\(from\.kind==='cash'/);
+ assert.match(ui,/!sourceHint\&\&draft\.operation==='deposit'\&\&sourcePool\.length===1/);
+ assert.match(ui,/transferencia interna entre tus cuentas: no contará como ingreso ni como gasto/i);
+});
