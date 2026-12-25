@@ -520,3 +520,9 @@ test('la corrección de saldos, conciliación bancaria y cambio de moneda se agr
  assert.match(ui,/h\.includes\('cambiar dinero entre monedas'\)/);
  assert.match(ui,/h\.includes\('saldo de una cuenta'\)\|\|h\.includes\('movimientos del banco'\)\|\|/);
 });
+
+
+test('las cifras largas del resumen no se recortan ni se sustituyen por puntos suspensivos',()=>{
+ assert.match(html,/\.finance-kpi strong\{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere/);
+ assert.match(html,/\.finance-kpi strong\{[^}]*line-height:1\.3/);
+});
