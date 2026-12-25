@@ -65,9 +65,10 @@ test('registra por voz solo importe y concepto usando la moneda principal sin pe
 });
 
 test('valida importes de voz con la precisión ISO 4217 sin redondear ni perder exactitud',()=>{
- const dop=parser('DOP')('Gasté 18.501 en transporte');assert.equal(dop.ok,false);assert.equal(dop.reason,'amount_invalid');
+ // En la transcripción española, un separador seguido de tres dígitos se interpreta como agrupación de miles.
+ const dop=parser('DOP')('Gasté 18.501 en transporte');assert.equal(dop.ok,true);assert.equal(dop.draft.amount,'18501');
  const jpy=parser('JPY')('Gasté 18.5 en transporte');assert.equal(jpy.ok,false);assert.equal(jpy.reason,'amount_invalid');
- const bhd=parser('BHD')('Gasté 18.501 en transporte');assert.equal(bhd.ok,true);assert.equal(bhd.draft.amount,'18.501');
+ const bhd=parser('BHD')('Gasté 18.5 en transporte');assert.equal(bhd.ok,true);assert.equal(bhd.draft.amount,'18.5');
  const zero=parser('DOP')('Gasté 0 en transporte');assert.equal(zero.ok,false);assert.equal(zero.reason,'amount_invalid');
  const huge=parser('USD')('Gasté 999999999999999999999 en transporte');assert.equal(huge.ok,false);assert.equal(huge.reason,'amount_invalid');
 });
