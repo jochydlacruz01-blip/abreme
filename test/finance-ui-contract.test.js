@@ -679,6 +679,9 @@ test('el formulario conecta frecuencias recurrentes con el motor y conserva regl
  assert.match(ui,/rule\.unit=f\('unit'\)\|\|'day'/);
  assert.match(ui,/rule\.interval=interval\?Number\(interval\):1/);
  assert.match(ui,/W\.addRecurrence\(localStorage,rule\)/);
+ assert.match(ui,/const recurrenceLabel=r=>/);
+ assert.match(ui,/Cada 14 días/);
+ assert.match(ui,/desde '\+esc\(r\.startDate\)/);
 });
 test('el importador CSV limita tamaño y filas antes de analizar extractos grandes',()=>{
  assert.match(ui,/file\.size>10\*1024\*1024/);
