@@ -58,3 +58,24 @@ test('la identidad visual usa superficies nocturnas y mantiene adaptación móvi
  assert.match(html,/@media\(max-width:620px\)/);
  assert.match(html,/finance-kpi strong\{white-space:normal/);
 });
+
+test('el panel calcula tendencias y categorías con el reporte neto, incluidas reversiones',()=>{
+ const start=ui.indexOf('function renderDashboardInsights(state,selectedMonth){');
+ const end=ui.indexOf('\\nfunction populateBudgetRemovalCategories',start);
+ assert.ok(start>=0&&end>start,'Debe existir el renderizador del panel');
+ const source=ui.slice(start,end);
+ const host={innerHTML:''},calls=[];
+ const W={reportByCategory:(_storage,period,currency)=>{
+  calls.push(period+'|'+currency);
+  return {income:period==='2026-06'?-200:0,expense:period==='2026-06'?100:0,
+   expenseCategories:[{category:'Comida',amount:100},{category:'Devolución',amount:-50}]};
+ }};
+ const context={W,localStorage:{},$:()=>host,esc:value=>String(value),money:(value,currency)=>String(value)+' '+currency};
+ vm.runInNewContext(source+';renderDashboardInsights({accounts:[{id:"cash",currency:"DOP"}],transactions:[]},"2026-06");',context);
+ assert.equal(calls.length,7);
+ assert.match(host.innerHTML,/Evolución neta de ingresos y gastos/);
+ assert.match(host.innerHTML,/finance-trend-bar income negative/);
+ assert.match(host.innerHTML,/Reversiones netas/);
+ assert.match(host.innerHTML,/Devolución/);
+ assert.match(host.innerHTML,/-50 DOP/);
+});
