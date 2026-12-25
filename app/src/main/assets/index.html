@@ -954,9 +954,12 @@ body{
   <label class="finance-field">¿En qué cuenta se registra?<select name="accountId" data-account-options required></select></label>
   <label class="finance-field">Categoría<input name="category" data-category-field list="finance-expense-categories" required placeholder="Ej. Vivienda o salario"></label>
   <label class="finance-field">Importe de cada vez<input name="amount" required inputmode="decimal" placeholder="Importe"></label>
-  <label class="finance-field">¿Qué día del mes se repite?<input name="day" required type="number" min="1" max="31" placeholder="Ej. 5"></label>
+  <label class="finance-field">Frecuencia<select name="frequency"><option value="monthly">Mensual</option><option value="daily">Diaria</option><option value="weekly">Semanal</option><option value="biweekly">Quincenal (cada 14 días)</option><option value="custom">Personalizada</option></select></label>
+  <label class="finance-field">Cada cuánto se repite<input name="interval" type="number" min="1" max="365" value="1"></label>
+  <label class="finance-field">Unidad para frecuencia personalizada<select name="unit"><option value="day">Días</option><option value="week">Semanas</option><option value="month">Meses</option></select></label>
+  <label class="finance-field">Día del mes (solo para frecuencia mensual)<input name="day" type="number" min="1" max="31" placeholder="Vacío: mismo día de inicio"></label>
   <button>Guardar movimiento programado</button>
-  <small>La fecha de inicio se registra automáticamente. Revisa los movimientos generados antes de usarlos como referencia de tus finanzas.</small>
+  <small>La fecha de inicio se registra automáticamente. Puedes generar cada periodo desde Administrar movimientos programados; la aplicación evita duplicados y valida los fondos antes de registrar.</small>
  </form>
  <div id="finance-rules"></div>
  <details><summary>Administrar movimientos programados</summary>
