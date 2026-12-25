@@ -60,6 +60,37 @@ test('la identidad visual usa superficies nocturnas y mantiene adaptación móvi
  assert.match(html,/finance-kpi strong\{white-space:normal/);
 });
 
+test('el resumen agrupa más de dos cuentas bancarias y mantiene los totales separados por moneda',()=>{
+ const start=ui.indexOf('function renderAccountOverview(accounts,balances){');
+ const end=ui.indexOf('function populateBudgetRemovalCategories',start);
+ assert.ok(start>=0&&end>start,'Debe existir el renderizador de cuentas');
+ const source=ui.slice(start,end);
+ const context={esc:value=>String(value),money:(value,currency)=>value+' '+currency,moneyBigInt:(value,currency)=>value.toString()+' '+currency};
+ const render=vm.runInNewContext('('+source.replace(/^function renderAccountOverview/,'function')+')',context);
+ const html=render([
+  {id:'b1',kind:'bank',name:'Banco Uno',currency:'DOP'},
+  {id:'b2',kind:'bank',name:'Banco Dos',currency:'DOP'},
+  {id:'b3',kind:'bank',name:'Banco Tres',currency:'USD'},
+  {id:'cash',kind:'cash',name:'Efectivo',currency:'DOP'}
+ ],{b1:10000,b2:25000,b3:7000,cash:5000});
+ assert.match(html,/<details class="finance-bank-group">/);
+ assert.match(html,/DOP · 35000 DOP/);
+ assert.match(html,/USD · 7000 USD/);
+ assert.match(html,/Ver cuentas/);
+ assert.match(html,/Banco Tres/);
+ assert.match(html,/Efectivo/);
+ assert.doesNotMatch(html,/DOP · 42000/);
+});
+test('con una o dos cuentas bancarias se muestran directamente sin desplegable',()=>{
+ const start=ui.indexOf('function renderAccountOverview(accounts,balances){');
+ const end=ui.indexOf('function populateBudgetRemovalCategories',start);
+ const source=ui.slice(start,end);
+ const context={esc:value=>String(value),money:(value,currency)=>value+' '+currency,moneyBigInt:(value,currency)=>value.toString()+' '+currency};
+ const render=vm.runInNewContext('('+source.replace(/^function renderAccountOverview/,'function')+')',context);
+ const html=render([{id:'b1',kind:'bank',name:'Banco Uno',currency:'DOP'}],{b1:12500});
+ assert.match(html,/Banco Uno/);
+ assert.doesNotMatch(html,/<details/);
+});
 test('el panel calcula tendencias y categorías con el reporte neto, incluidas reversiones',()=>{
  const start=ui.indexOf('function renderDashboardInsights(state,selectedMonth){');
  const end=ui.indexOf('function populateBudgetRemovalCategories',start);
