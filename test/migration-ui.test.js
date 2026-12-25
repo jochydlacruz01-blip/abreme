@@ -27,5 +27,6 @@ test('el primer inicio muestra bienvenida y configuración, no la pantalla hered
   assert.ok(html.indexOf('id="finance-onboarding"')<html.indexOf('id="legacy-panel"'),'La bienvenida debe aparecer antes del panel heredado');
   assert.match(html,/welcome-features/);
   assert.match(html,/welcome-setup/);
-  assert.match(html,/tus datos anteriores se revisarán y copiarán solo después de tu confirmación/);
+  assert.doesNotMatch(html,/class="welcome-migration"[^>]*>[\s\S]*?tus datos anteriores se revisarán/,'La bienvenida no debe mostrar el aviso de migración eliminado');
+  assert.match(app,/previewLegacyMigration\(db/,'La revisión de datos heredados debe seguir disponible internamente');
 });
