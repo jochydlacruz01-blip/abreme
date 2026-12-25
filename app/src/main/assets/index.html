@@ -574,6 +574,7 @@ button:focus-visible,#finance-nav button:focus-visible{outline-color:#e8bd69!imp
 #finance-nav button:hover{background:#1c465d;border-color:#4b91a5;color:#f3fbff}
 #finance-nav button[aria-selected="true"]{background:linear-gradient(120deg,#087f91,#12618a);border-color:#39c4c8;color:#fff;box-shadow:0 5px 16px #087f9145}
 #finance-nav button:focus-visible{outline:3px solid #e0b45e;outline-offset:2px}
+.welcome-restore{max-width:650px;margin:0 auto 28px;padding:16px 22px;border:1px solid #2d7185;border-radius:15px;background:#0d2639;color:#e4f2f8;display:grid;gap:8px}.welcome-restore>span{font-weight:800;color:#e8bd69}.welcome-restore button{width:100%;max-width:none!important;background:linear-gradient(120deg,#b8893c,#846022)!important;border-color:#e8bd69!important}.welcome-restore small{color:#b2c8d4;line-height:1.5}@media(max-width:560px){#finance-onboarding .welcome-restore{margin:0 18px 22px}}
 </style></head><body>
 <section id="finance-onboarding" aria-labelledby="finance-onboarding-title">
  <div class="welcome-brand"><span class="welcome-mark" aria-hidden="true">P</span><span>PrimordiasFinanc</span><span class="welcome-edition">FINANZAS PERSONALES</span></div>
@@ -588,6 +589,12 @@ button:focus-visible,#finance-nav button:focus-visible{outline-color:#e8bd69!imp
  <label for="finance-onboarding-currency">Moneda principal</label><select id="finance-onboarding-currency" required><option value="">Selecciona tu moneda principal</option></select>
  <p class="welcome-privacy">Podrás añadir cuentas en otras monedas. Cambiar la moneda principal no convierte tus registros ni altera tus saldos.</p>
  <button id="finance-activate" type="button">Comenzar con PrimordiasFinanc <span aria-hidden="true">→</span></button>
+ <div class="welcome-restore">
+  <span>¿Ya tienes una copia de seguridad?</span>
+  <button id="finance-onboarding-restore" type="button">Restaurar mi copia de seguridad</button>
+  <input id="finance-onboarding-backup-file" type="file" accept=".json,application/json" hidden>
+  <small>Podrás recuperar tus cuentas y movimientos sin crear datos de ejemplo.</small>
+ </div>
  <small class="welcome-migration">Si ya usabas PrimordiasFinanc, tus datos anteriores se revisarán y copiarán solo después de tu confirmación. El registro original se conserva.</small></div>
  </section>
 <div id="legacy-panel" hidden>
