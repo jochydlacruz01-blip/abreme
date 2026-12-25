@@ -2,7 +2,7 @@ const test=require('node:test');const assert=require('node:assert/strict');const
 const ui=fs.readFileSync('app/src/main/assets/engines/finance-ui.js','utf8');
 const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
 test('el controlador financiero de interfaz tiene sintaxis JavaScript válida',()=>{assert.doesNotThrow(()=>new vm.Script(ui));});
-test('crear una cuenta desde el resumen abre su panel dentro de Inicio',()=>{
+test('el resumen ofrece una lectura mensual motivadora basada en cifras reales y separada por moneda',()=>{\n assert.match(ui,/const pulse=currentReport\\.net>0/);\n assert.match(ui,/Tu lectura del mes/);\n assert.match(ui,/Tu categoría con mayor gasto positivo/);\n assert.match(ui,/money\\(Math\\.abs\\(currentReport\\.net\\),currency\\)/);\n assert.match(ui,/currencies\\.map\\(currency=>/);\n assert.match(ui,/W\\.reportByCategory\\(localStorage,selectedMonth,currency\\)/);\n assert.doesNotMatch(ui,/Tu balance neto está a favor por [0-9]/);\n});\ntest('crear una cuenta desde el resumen abre su panel dentro de Inicio',()=>{
  assert.match(ui,/isAccount\?\{tab:'overview',selector:'form\[data-finance-action="account"\]'/);
  assert.match(ui,/form\.closest\('details\.finance-account-management'\);if\(management\)management\.open=true/);
  assert.match(html,/<details class="finance-account-management">/);
