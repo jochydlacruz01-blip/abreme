@@ -578,3 +578,12 @@ test('el rediseño unifica la pantalla inicial y el espacio financiero con super
  assert.match(html,/--ps-cyan:#27c4d0/);
  assert.match(html,/--ps-gold:#e5b85e/);
 });
+
+
+test('el reporte mensual muestra los pagos de tarjetas por separado y también en el PDF',()=>{
+ assert.match(ui,/Pagos de tarjetas de crédito/);
+ assert.match(ui,/x\.cardPayments\|\|\[\]/);
+ assert.match(ui,/payment\.cardName/);
+ assert.match(ui,/payment\.sourceName/);
+ assert.match(ui,/finance-monthly-report/);
+});
