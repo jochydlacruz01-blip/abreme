@@ -499,7 +499,7 @@ test('los movimientos recurrentes explican su programación y protegen el histor
  assert.match(html,/¿Es un ingreso o un gasto\?/);
  assert.match(html,/¿En qué cuenta se registra\?/);
  assert.match(html,/Día del mes \(solo para frecuencia mensual\)/);
- assert.match(html,/value="daily"[\s\S]*?value="weekly"[\s\S]*?value="biweekly"[\s\S]*?value="monthly"[\s\S]*?value="custom"/);
+ assert.match(html,/value="monthly"[\s\S]*?value="daily"[\s\S]*?value="weekly"[\s\S]*?value="biweekly"[\s\S]*?value="custom"/);
  assert.match(html,/<summary>Administrar movimientos programados<\/summary>/);
  assert.match(html,/Los movimientos ya generados no se duplican/);
  assert.match(html,/no elimina los movimientos que ya se registraron/);
