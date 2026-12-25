@@ -1,3 +1,10 @@
+const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const vm=require('node:vm');
+const root=path.join(__dirname,'..','app','src','main','assets');
+const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
+const ui=fs.readFileSync(path.join(root,'engines','finance-ui.js'),'utf8');
+const workspace=fs.readFileSync(path.join(root,'engines','finance-workspace.js'),'utf8');
+const mainActivity=fs.readFileSync(path.join(__dirname,'..','app','src','main','java','com','isaias','misueldo','MainActivity.kt'),'utf8');
+
 test('la pantalla inicial permite restaurar un respaldo sin activar ni crear datos primero',()=>{
  assert.match(html,/id="finance-onboarding-restore"/);
  assert.match(html,/id="finance-onboarding-backup-file" type="file"/);
@@ -5,12 +12,6 @@ test('la pantalla inicial permite restaurar un respaldo sin activar ni crear dat
  assert.match(ui,/if\(restoreBackup\(raw\)\)\{refresh\(\)/);
  assert.match(ui,/function restoreBackup\(raw\)/);
 });
-const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const vm=require('node:vm');
-const root=path.join(__dirname,'..','app','src','main','assets');
-const html=fs.readFileSync(path.join(root,'index.html'),'utf8');
-const ui=fs.readFileSync(path.join(root,'engines','finance-ui.js'),'utf8');
-const workspace=fs.readFileSync(path.join(root,'engines','finance-workspace.js'),'utf8');
-const mainActivity=fs.readFileSync(path.join(__dirname,'..','app','src','main','java','com','isaias','misueldo','MainActivity.kt'),'utf8');
 const actions=[...new Set([...html.matchAll(/data-finance-action="([^"]+)"/g)].map(m=>m[1]))];
 const cases=[...ui.matchAll(/case '([^']+)':/g)].map(m=>m[1]);
 const apiMatch=workspace.match(/const api=\{([^}]+)\}/);
