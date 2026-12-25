@@ -83,8 +83,8 @@ test('la conversión usa una tasa humana entre unidades principales y escala dec
  assert.match(ui,/C\.digits\(toCurrency\)/);
  assert.match(ui,/C\.digits\(fromCurrency\)/);
  assert.match(ui,/rateNumerator:rate\.rateNumerator,rateDenominator:rate\.rateDenominator/);
- assert.match(html,/name="rate"[^>]*placeholder="Tasa: moneda destino por 1 unidad de origen/);
- assert.match(html,/La aplicación ajusta automáticamente los decimales ISO de ambas monedas/);
+ assert.match(html,/name="rate"[^>]*placeholder="Ej\. 0\.92"/);
+ assert.match(html,/Escribe la tasa que te ofrece tu banco o casa de cambio/);
  assert.doesNotMatch(html,/name="numerator"|name="denominator"/);
  const start=ui.indexOf('const exchangeRateRatio='),end=ui.indexOf(';\nconst percentBps',start)+1;
  assert.ok(start>=0&&end>start,'Debe existir el conversor de tasa');
