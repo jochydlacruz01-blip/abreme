@@ -41,3 +41,8 @@ test('el formato monetario conserva cada unidad menor incluso cerca del límite 
  assert.match(C.format(12345,'KWD','en-US'),/12\.345/);
  assert.equal(C.format(12345,'JPY','ja-JP'),'￥12,345');
 });
+
+test('la búsqueda por país incluye monedas supranacionales y zonas monetarias compartidas',()=>{
+ const cases=[['Alemania','EUR'],['Bulgaria','EUR'],['Camerún','XAF'],['Senegal','XOF'],['Dominica','XCD'],['Polinesia Francesa','XPF'],['Curazao','XCG']];
+ for(const [country,code] of cases)assert.ok(C.search(country,'es').some(x=>x.code===code),country+' debe encontrar '+code);
+});
