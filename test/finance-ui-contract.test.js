@@ -24,6 +24,8 @@ test('la pantalla inicial permite restaurar un respaldo sin activar ni crear dat
  assert.ok(start>=0&&end>start);
  const handler=ui.slice(start,end);
  assert.match(handler,/const raw=await readSelectedFile\(file\)/);
+ assert.match(handler,/typeof raw!=='string'\|\|!raw\.trim\(\)/);
+ assert.doesNotMatch(handler,/file\.size===0/,'Android SAF puede reportar size=0 aunque el archivo tenga contenido');
  assert.match(handler,/restoreBackup\(raw\)/);
  assert.doesNotMatch(handler,/localStorage\.getItem\('db'\)/);
  assert.doesNotMatch(handler,/removeItem\('db'\)/);
