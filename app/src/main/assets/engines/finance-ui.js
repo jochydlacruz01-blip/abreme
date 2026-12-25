@@ -245,7 +245,7 @@ function openFirstStep(target){
     const destinationHint=draft.destinationHint||'';
     const sourceMatches=sourceHint?sourcePool.filter(a=>score(a,sourceHint)>0):(draft.operation==='deposit'?sourcePool:[]);
     const destinationMatches=destinationHint?accounts.filter(a=>score(a,destinationHint)>0):[];
-    const source=sourceMatches.length===1?sourceMatches[0].id:(draft.operation==='deposit'&&sourcePool.length===1?sourcePool[0].id:'');
+    const source=sourceMatches.length===1?sourceMatches[0].id:(!sourceHint&&draft.operation==='deposit'&&sourcePool.length===1?sourcePool[0].id:'');
     const destination=destinationMatches.length===1?destinationMatches[0].id:'';
     const sourceAccounts=sourcePool.filter(a=>a.id!==destination);
     const destinationAccounts=accounts;
@@ -260,7 +260,7 @@ function openFirstStep(target){
      '<label>Importe<input id="finance-voice-amount" inputmode="decimal" value="'+esc(draft.amount)+'"></label>'+
      '<label>Moneda<input value="'+esc(draft.currency)+'" readonly aria-label="Moneda principal"></label>'+
      '<label>Nota<input id="finance-voice-note" value="'+esc(draft.description||(draft.operation==='deposit'?'Depósito desde efectivo':'Transferencia entre cuentas'))+'" placeholder="Opcional"></label></div>'+
-     '<p class="voice-draft-safety">Es un movimiento interno entre tus cuentas: no contará como ingreso ni como gasto. Revisa ambas cuentas y el importe. No se guardará hasta que confirmes.</p>'+
+     '<p class="voice-draft-safety">Es una transferencia interna entre tus cuentas: no contará como ingreso ni como gasto. Revisa ambas cuentas y el importe. No se guardará hasta que confirmes.</p>'+
  
      '<div class="voice-draft-actions"><button id="finance-voice-confirm" type="button">'+(draft.operation==='deposit'?'Confirmar y guardar depósito':'Confirmar y guardar transferencia')+'</button><button id="finance-voice-cancel" type="button">Cancelar</button></div>';
     host.hidden=false;
@@ -277,6 +277,7 @@ function openFirstStep(target){
      if(fromAccountId===toAccountId){say('La cuenta de origen y destino deben ser diferentes.');return;}
      const currentState=W.getState(localStorage),from=currentState.accounts.find(a=>a.id===fromAccountId),to=currentState.accounts.find(a=>a.id===toAccountId);
      if(!from||!to||from.currency!==draft.currency||to.currency!==draft.currency){say('Las dos cuentas deben existir y usar '+draft.currency+'. No se guardó nada.');return;}
+     if(draft.operation==='deposit'&&!(from.kind==='cash'||/\\b(efectivo|caja)\\b/i.test(from.name))){say('Un depósito debe salir de una cuenta de efectivo o caja. Selecciona el origen correcto.');return;}
      try{cents(amount,from.currency);}catch(err){say(err.message||'Revisa el importe antes de confirmar.');return;}
      const form=document.querySelector('form[data-finance-action="transfer"]');
      if(!form){say('No está disponible el formulario de transferencias.');return;}
