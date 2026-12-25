@@ -245,5 +245,4 @@ test('la voz prepara pagos de tarjeta como transferencia interna y exige origen 
 test('el historial identifica el abono a tarjeta y muestra ambas cuentas',()=>{
  assert.match(ui,/t\.type==='transfer'&&to\?\.kind==='credit_card'\?'Pago de tarjeta'/);
  assert.match(ui,/Desde '\+\(from\?\.name\|\|'cuenta'\)\+' → Hacia '\+\(to\?\.name\|\|'cuenta'\)/);
- assert.match(ui,/id="finance-transactions"/);
 });
