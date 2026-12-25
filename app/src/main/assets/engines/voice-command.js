@@ -16,7 +16,7 @@ function parse(text,options){
  const raw=String(text||'').trim(),s=normalize(raw);
  if(!s)return {ok:false,reason:'empty'};
  if(/\b(cancelar|cancela|olvidalo|anular)\b/.test(s))return {ok:false,cancel:true,reason:'cancelled'};
- const amountMatches=[...s.matchAll(/(?:^|\s)(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{1,3})?|\d+(?:[.,]\d{1,3})?)(?=\s|$)/g)];
+ const amountMatches=[...s.matchAll(/(?:^|\s)(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{1,3})?|\d+(?:[.,]\d{1,3})?)(?=\s|$|[,;.!?])/g)];
  if(!amountMatches.length)return {ok:false,reason:'amount_missing',message:'¿Qué importe quieres registrar?'};
  if(amountMatches.length>1)return {ok:false,reason:'amount_ambiguous',message:'Dime un solo importe por movimiento para evitar registrar una cantidad equivocada.'};
  const currency=options&&options.primaryCurrency&&C&&C.valid(options.primaryCurrency)?options.primaryCurrency:null;
