@@ -48,3 +48,13 @@ test('la búsqueda por país incluye monedas supranacionales y zonas monetarias 
  const cases=[['Alemania','EUR'],['Bulgaria','EUR'],['Camerún','XAF'],['Senegal','XOF'],['Dominica','XCD'],['Polinesia Francesa','XPF'],['Curazao','XCG']];
  for(const [country,code] of cases)assert.ok(C.search(country,'es').some(x=>x.code===code),country+' debe encontrar '+code);
 });
+
+test('monedas históricas conservan precisión y conversión exacta de unidades menores',()=>{
+ for(const code of ['BGN','ANG','ZWL']){
+  assert.equal(C.toMinorUnits('1234.56',code),123456,code);
+  assert.equal(C.fromMinorUnits(123456,code),'1234.56',code);
+  assert.equal(C.toMinorUnits('0.01',code),1,code);
+  assert.equal(C.fromMinorUnits(1,code),'0.01',code);
+  assert.throws(()=>C.toMinorUnits('1.234',code),/admite 2 decimales/);
+ }
+});
