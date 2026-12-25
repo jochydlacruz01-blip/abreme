@@ -18,8 +18,8 @@ node --test test/*.test.js
 
 ## Compilación de prueba
 
-El workflow **MiSueldo Android CI** ejecuta las pruebas JavaScript, genera un APK Debug y valida la compilación de un AAB Release sin firma.
+El workflow **PrimordiasFinanc Android CI** ejecuta las pruebas JavaScript, genera un APK Debug y valida la compilación de un AAB Release sin firma.
 
-En GitHub, abre **Actions → MiSueldo Android CI** y descarga el artefacto **MiSueldo-debug-apk**.
+En GitHub, abre **Actions → PrimordiasFinanc Android CI** y descarga el artefacto **PrimordiasFinanc-debug-apk**.
 
 **Importante:** el APK Debug es únicamente para pruebas y no está listo para publicarse en Google Play. El AAB generado por CI no está firmado. Antes de actualizar una instalación de prueba, conserva un respaldo de tus datos financieros.
