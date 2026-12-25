@@ -250,31 +250,31 @@ function openFirstStep(target){
     const accountWords=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[^a-z0-9]+/).filter(word=>word.length>2&&!['cuenta','desde','hacia','depositara','depositar','deposito'].includes(word));
     const score=(account,hint)=>{const words=accountWords(hint);return accountWords(account.name).filter(word=>words.includes(word)).length;};
     const isCash=account=>account.kind==='cash'||/\b(efectivo|caja)\b/i.test(account.name);
-    const sourcePool=draft.operation==='deposit'?accounts.filter(isCash):accounts;
-    const destinationPool=draft.operation==='withdraw'?accounts.filter(isCash):accounts;
+    const sourcePool=draft.operation==='deposit'?accounts.filter(isCash):draft.operation==='card_payment'?accounts.filter(a=>a.kind!=='credit_card'):accounts;
+    const destinationPool=draft.operation==='withdraw'?accounts.filter(isCash):draft.operation==='card_payment'?accounts.filter(a=>a.kind==='credit_card'):accounts;
     const sourceHint=draft.sourceHint||'';
     const destinationHint=draft.destinationHint||'';
     const sourceMatches=sourceHint?sourcePool.filter(a=>score(a,sourceHint)>0):(draft.operation==='deposit'?sourcePool:[]);
     const destinationMatches=destinationHint?destinationPool.filter(a=>score(a,destinationHint)>0):[];
     const genericCashHint=/\b(efectivo|caja)\b/.test(sourceHint);
-    const source=sourceMatches.length===1?sourceMatches[0].id:(draft.operation==='deposit'&&sourcePool.length===1&&(!sourceHint||genericCashHint)?sourcePool[0].id:'');
-    const destination=destinationMatches.length===1?destinationMatches[0].id:(draft.operation==='withdraw'&&destinationPool.length===1?destinationPool[0].id:'');
+    const source=sourceMatches.length===1?sourceMatches[0].id:((draft.operation==='deposit'&&sourcePool.length===1&&(!sourceHint||genericCashHint))||(draft.operation==='card_payment'&&sourcePool.length===1)?sourcePool[0].id:'');
+    const destination=destinationMatches.length===1?destinationMatches[0].id:((draft.operation==='withdraw'||draft.operation==='card_payment')&&destinationPool.length===1?destinationPool[0].id:'');
     const sourceAccounts=sourcePool.filter(a=>a.id!==destination);
     const destinationAccounts=destinationPool;
     const sourceOptions=sourceAccounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+' · '+esc(a.currency)+'</option>').join('');
     const destinationOptions=destinationAccounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+' · '+esc(a.currency)+'</option>').join('');
     const amountLabel=money(cents(draft.amount,draft.currency,true),draft.currency);
-    host.innerHTML='<div class="voice-draft-summary"><div><span class="voice-draft-kind">⇄ '+(draft.operation==='deposit'?'Depósito desde efectivo':draft.operation==='withdraw'?'Retiro del banco a efectivo':'Transferencia entre cuentas')+'</span><strong class="voice-draft-amount">'+esc(amountLabel)+'</strong><span class="voice-draft-currency">Moneda principal · '+esc(draft.currency)+'</span></div></div>'+
+    host.innerHTML='<div class="voice-draft-summary"><div><span class="voice-draft-kind">⇄ '+(draft.operation==='deposit'?'Depósito desde efectivo':draft.operation==='withdraw'?'Retiro del banco a efectivo':draft.operation==='card_payment'?'Pago de tarjeta de crédito':'Transferencia entre cuentas')+'</span><strong class="voice-draft-amount">'+esc(amountLabel)+'</strong><span class="voice-draft-currency">Moneda principal · '+esc(draft.currency)+'</span></div></div>'+
      '<div class="voice-draft-transcript"><b>Lo que dijiste</b>«'+esc(spoken)+'»</div>'+
-     '<h3>Confirma el '+(draft.operation==='deposit'?'depósito desde efectivo':draft.operation==='withdraw'?'retiro del banco a efectivo':'traspaso entre cuentas')+'</h3><div class="voice-draft-fields">'+
-     '<label>'+(draft.operation==='deposit'?'Desde efectivo':draft.operation==='withdraw'?'Desde la cuenta bancaria':'Desde la cuenta')+'<select id="finance-voice-from"><option value="">Selecciona la cuenta de origen</option>'+sourceOptions+'</select></label>'+
+     '<h3>Confirma el '+(draft.operation==='deposit'?'depósito desde efectivo':draft.operation==='withdraw'?'retiro del banco a efectivo':draft.operation==='card_payment'?'pago de tarjeta de crédito':'traspaso entre cuentas')+'</h3><div class="voice-draft-fields">'+
+     '<label>'+(draft.operation==='deposit'?'Desde efectivo':draft.operation==='withdraw'?'Desde la cuenta bancaria':draft.operation==='card_payment'?'¿Desde qué cuenta pagarás?':'Desde la cuenta')+'<select id="finance-voice-from"><option value="">Selecciona la cuenta de origen</option>'+sourceOptions+'</select></label>'+
      '<label>Hacia la cuenta de destino<select id="finance-voice-to"><option value="">Selecciona la cuenta de destino</option>'+destinationOptions+'</select></label>'+
      '<label>Importe<input id="finance-voice-amount" inputmode="decimal" value="'+esc(draft.amount)+'"></label>'+
      '<label>Moneda<input value="'+esc(draft.currency)+'" readonly aria-label="Moneda principal"></label>'+
      '<label>Nota<input id="finance-voice-note" value="'+esc(draft.description||(draft.operation==='deposit'?'Depósito desde efectivo':'Transferencia entre cuentas'))+'" placeholder="Opcional"></label></div>'+
-     '<p class="voice-draft-safety">Es una transferencia interna entre tus cuentas: no contará como ingreso ni como gasto. Revisa ambas cuentas y el importe. No se guardará hasta que confirmes.</p>'+
+     '<p class="voice-draft-safety">'+(draft.operation==='card_payment'?'El importe saldrá de la cuenta de origen y se abonará directamente a la tarjeta seleccionada, reduciendo su deuda. No se contará como un gasto adicional.':'Es una transferencia interna entre tus cuentas: no contará como ingreso ni como gasto.')+' Revisa ambas cuentas y el importe. No se guardará hasta que confirmes.</p>'+
  
-     '<div class="voice-draft-actions"><button id="finance-voice-confirm" type="button">'+(draft.operation==='deposit'?'Confirmar y guardar depósito':draft.operation==='withdraw'?'Confirmar y guardar retiro':'Confirmar y guardar transferencia')+'</button><button id="finance-voice-cancel" type="button">Cancelar</button></div>';
+     '<div class="voice-draft-actions"><button id="finance-voice-confirm" type="button">'+(draft.operation==='deposit'?'Confirmar y guardar depósito':draft.operation==='withdraw'?'Confirmar y guardar retiro':draft.operation==='card_payment'?'Confirmar y registrar pago de tarjeta':'Confirmar y guardar transferencia')+'</button><button id="finance-voice-cancel" type="button">Cancelar</button></div>';
     host.hidden=false;
     $('finance-voice-from').value=source;
     $('finance-voice-to').value=destination;
@@ -292,7 +292,7 @@ function openFirstStep(target){
      if(!from||!to||from.currency!==draft.currency||to.currency!==draft.currency){say('Las dos cuentas deben existir y usar '+draft.currency+'. No se guardó nada.');return;}
      if(draft.operation==='deposit'&&!(from.kind==='cash'||/\b(efectivo|caja)\b/i.test(from.name))){say('Un depósito debe salir de una cuenta de efectivo o caja. Selecciona el origen correcto.');return;}
      if(draft.operation==='withdraw'&&!(to.kind==='cash'||/\b(efectivo|caja)\b/i.test(to.name))){say('Un retiro debe llegar a una cuenta de efectivo o caja. Selecciona el destino correcto.');return;}
-     try{cents(amount,from.currency);}catch(err){say(err.message||'Revisa el importe antes de confirmar.');return;}
+     if(draft.operation==='card_payment'&&(to.kind!=='credit_card'||from.kind==='credit_card')){say('Para pagar una tarjeta, elige una cuenta de efectivo, banco o ahorro como origen y una tarjeta de crédito como destino.');return;}\n      try{cents(amount,from.currency);}catch(err){say(err.message||'Revisa el importe antes de confirmar.');return;}
      const form=document.querySelector('form[data-finance-action="transfer"]');
      if(!form){say('No está disponible el formulario de transferencias.');return;}
      form.elements.namedItem('fromAccountId').value=fromAccountId;
@@ -300,9 +300,9 @@ function openFirstStep(target){
      form.elements.namedItem('amount').value=amount;
      const spokenDay=new Date();if(draft.date==='yesterday')spokenDay.setDate(spokenDay.getDate()-1);
      form.elements.namedItem('date').value=[spokenDay.getFullYear(),String(spokenDay.getMonth()+1).padStart(2,'0'),String(spokenDay.getDate()).padStart(2,'0')].join('-');
-     form.elements.namedItem('note').value=note;
+     form.elements.namedItem('note').value=note||(draft.operation==='card_payment'?'Pago de tarjeta de crédito · '+to.name:'');
      host.hidden=true;host.innerHTML='';draft=null;
-     say('Confirmación recibida. Registrando el movimiento como transferencia interna…');
+     say('Confirmación recibida. Registrando el movimiento interno; el saldo de la cuenta de origen bajará y la deuda de la tarjeta se reducirá…');
      form.requestSubmit();
     });
     return 'accepted';
