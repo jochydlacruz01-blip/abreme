@@ -32,7 +32,7 @@ function withdrawGoal(storage,goalId,accountId,amount,txId,date){return mutate(s
 function updateGoal(storage,goalId,target,auditId,date){return mutate(storage,'updateGoalTarget',[goalId,target,auditId,date]);}
 function setBudget(storage,budget,auditId,date){return mutate(storage,'setBudget',[budget,auditId,date]);}
 function removeBudget(storage,category,month,auditId,date,currency){return mutate(storage,'removeBudget',[category,month,auditId,date,currency]);}
-function addRecurrence(storage,rule){return mutate(storage,'addRecurrence',[rule]);}
+function addRecurrence(storage,rule,auditId,date){return mutate(storage,'addRecurrence',[rule,auditId,date]);}
 function removeRecurrence(storage,id,auditId,date){return mutate(storage,'removeRecurrence',[id,auditId,date]);}
 function generateRecurring(storage,month){const {E}=deps();let created=0;const state=update(storage,s=>{const out=E.generateRecurring(s,month);created=out.created;return out.state;});return {state,created};}
 function prepareMonthlyClose(storage,month,currency){const {E}=deps();return E.prepareMonthlyClose(getState(storage),month,currency);}
