@@ -1157,3 +1157,12 @@ test('rechaza respaldos con instantáneas mensuales incompletas o manipuladas',(
  const malformed=JSON.parse(JSON.stringify(state));malformed.monthlyClosures[0].snapshot.transactionIds={};
  assert.throws(()=>E.validateState(malformed),/Identificadores de movimientos del cierre inválidos/);
 });
+
+test('la conciliación de tarjeta incluye la deuda inicial de apertura',()=>{
+ let state=E.createState();
+ state=E.addAccount(state,{id:'opening-debt-card',name:'Tarjeta inicial',currency:'DOP',openingBalance:0,openingDebt:7500,createdAt:'2026-01-01',kind:'credit_card',creditLimit:30000,statementClosingDay:25,paymentDueDay:10});
+ const result=E.reconcile(state,{accountId:'opening-debt-card',reportedBalance:7500,date:'2026-01-31'});
+ assert.equal(result.calculated,7500);
+ assert.equal(result.difference,0);
+ assert.equal(result.matches,true);
+});
