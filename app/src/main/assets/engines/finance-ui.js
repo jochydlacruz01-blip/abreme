@@ -613,18 +613,12 @@ function submit(form){
  case 'recurrence-run':{const x=W.generateRecurring(localStorage,f('month')||month());status(x.created+' movimiento(s) recurrente(s) registrado(s).');break;}
  case 'month-close':{
  const m=f('month')||month(),currency=f('currency').toUpperCase(),preview=W.prepareMonthlyClose(localStorage,m,currency),r=preview.reconciliationStatus||{accounts:[],notChecked:0,needsReview:0};
- const accountLines=preview.accounts.map(a=>a.name+': '+money(a.currentBalance,currency)).join('
-')||'Sin cuentas en esta moneda.';
- const budgetLines=preview.budgets.map(b=>b.category+': '+money(b.spent,currency)+' / '+money(b.limit,currency)).join('
-')||'Sin presupuestos.';
- const debtLines=preview.debts.map(d=>d.name+': pendiente '+money(d.remaining,currency)).join('
-')||'Sin deudas.';
- const goalLines=preview.goals.map(g=>g.name+': '+money(g.saved,currency)+' / '+money(g.target,currency)).join('
-')||'Sin metas de ahorro.';
- const cardLines=preview.cardStatements.map(x=>{const a=preview.accounts.find(v=>v.id===x.accountId);return (a?a.name:x.accountId)+': saldo del corte '+money(x.closingBalance,currency)+' · vence '+x.paymentDueDate;}).join('
-')||'Sin tarjetas de crédito.';
- const reconciliationLines=r.accounts.map(a=>a.name+': '+(a.status==='not_checked'?'sin conciliación registrada':a.status==='needs_review'?'requiere revisión':'revisada')+'; confirmados '+a.confirmed+', pendientes '+a.pending+', ignorados '+a.ignored+', sin correspondencia '+a.unmatchedLedger+a.unmatchedBank).join('
-')||'No hay cuentas bancarias en esta moneda.';
+ const accountLines=preview.accounts.map(a=>a.name+': '+money(a.currentBalance,currency)).join('\n')||'Sin cuentas en esta moneda.';
+ const budgetLines=preview.budgets.map(b=>b.category+': '+money(b.spent,currency)+' / '+money(b.limit,currency)).join('\n')||'Sin presupuestos.';
+ const debtLines=preview.debts.map(d=>d.name+': pendiente '+money(d.remaining,currency)).join('\n')||'Sin deudas.';
+ const goalLines=preview.goals.map(g=>g.name+': '+money(g.saved,currency)+' / '+money(g.target,currency)).join('\n')||'Sin metas de ahorro.';
+ const cardLines=preview.cardStatements.map(x=>{const a=preview.accounts.find(v=>v.id===x.accountId);return (a?a.name:x.accountId)+': saldo del corte '+money(x.closingBalance,currency)+' · vence '+x.paymentDueDate;}).join('\n')||'Sin tarjetas de crédito.';
+ const reconciliationLines=r.accounts.map(a=>a.name+': '+(a.status==='not_checked'?'sin conciliación registrada':a.status==='needs_review'?'requiere revisión':'revisada')+'; confirmados '+a.confirmed+', pendientes '+a.pending+', ignorados '+a.ignored+', sin correspondencia '+a.unmatchedLedger+a.unmatchedBank).join('\n')||'No hay cuentas bancarias en esta moneda.';
  const warnings=[...(preview.historicalWarnings||[])];if(r.notChecked)warnings.push(r.notChecked+' cuenta(s) bancaria(s) sin conciliación comprobada.');if(r.needsReview)warnings.push(r.needsReview+' cuenta(s) bancaria(s) con elementos pendientes, ignorados o sin correspondencia.');if(preview.report.net<0)warnings.push('El resultado neto del mes es negativo.');
  const prompt='RESUMEN PARA CIERRE · '+m+' · '+currency+'
 Ingresos: '+money(preview.report.income,currency)+'
@@ -650,8 +644,7 @@ CONCILIACIÓN BANCARIA
 '+reconciliationLines+'
 
 ADVERTENCIAS
-'+(warnings.join('
-')||'No se detectaron alertas de conciliación con los datos disponibles.')+'
+'+(warnings.join('\n')||'No se detectaron alertas de conciliación con los datos disponibles.')+'
 
 ¿Confirmas el cierre? El periodo quedará bloqueado y la reapertura exigirá motivo y auditoría.'
  if(!confirm(prompt))return;
