@@ -512,3 +512,11 @@ test('la sección de presupuestos se organiza en Organizar aunque el título use
  assert.match(ui,/h\.includes\('presupuesto'\)\|\|/);
  assert.match(ui,/\(panes\[current\|\|'manual'\]\)\.appendChild\(el\)/);
 });
+
+
+test('la corrección de saldos, conciliación bancaria y cambio de moneda se agrupan en Organizar',()=>{
+ assert.match(ui,/h\.includes\('saldo de una cuenta'\)/);
+ assert.match(ui,/h\.includes\('movimientos del banco'\)/);
+ assert.match(ui,/h\.includes\('cambiar dinero entre monedas'\)/);
+ assert.match(ui,/h\.includes\('saldo de una cuenta'\)\|\|h\.includes\('movimientos del banco'\)\|\|/);
+});
