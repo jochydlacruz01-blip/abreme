@@ -52,7 +52,7 @@ test('los selectores de acciones sensibles exigen elegir deuda, meta, movimiento
 
 test('la identidad visual usa superficies nocturnas y mantiene adaptación móvil',()=>{
  assert.match(html,/--ps-bg:#071827/);
- assert.match(html,/--ps-surface:#0d2436/);
+ assert.match(html,/--ps-surface:#0d2436/);\n assert.match(html,/:root\\{color-scheme:dark\\}/);\n assert.match(html,/webkit-calendar-picker-indicator/);
  assert.match(html,/@media\(max-width:620px\)/);
  assert.match(html,/finance-kpi strong\{white-space:normal/);
 });
