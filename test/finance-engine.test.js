@@ -813,6 +813,19 @@ test('conciliación no asigna automáticamente coincidencias ambiguas',()=>{
  assert.equal(result.requiresReview,true);
 });
 
+test('conciliación reserva coincidencias exactas antes que probables sin depender del orden del extracto',()=>{
+ let s=base();
+ s=E.postTransaction(s,{id:'priority-match-tx',type:'expense',accountId:'bank',category:'Compra',amount:5000,date:'2026-05-10',note:'SUPERMERCADO'});
+ const probable={id:'priority-probable',date:'2026-05-11',amount:5000,direction:'debit',description:'SUPERMERCADO',currency:'DOP'};
+ const exact={id:'priority-exact',date:'2026-05-10',amount:5000,direction:'debit',description:'SUPERMERCADO',currency:'DOP'};
+ const first=E.matchBankStatement(s,{accountId:'bank',date:'2026-05-11',movements:[probable,exact]});
+ assert.deepEqual(first.results.map(r=>r.status),['unmatched_bank','exact']);
+ assert.deepEqual(first.results[1].candidates.map(c=>c.id),['priority-match-tx']);
+ const reversed=E.matchBankStatement(s,{accountId:'bank',date:'2026-05-11',movements:[exact,probable]});
+ assert.deepEqual(reversed.results.map(r=>r.status),['exact','unmatched_bank']);
+ assert.equal(first.summary.exact,1);
+ assert.equal(first.summary.unmatchedBank,1);
+});
 test('registro auditado de extracto exige confirmación y selección manual de coincidencias probables',()=>{
  let s=base();
  s=E.postTransaction(s,{id:'stmt-exact-tx',type:'income',accountId:'bank',category:'Sueldo',amount:50000,date:'2026-05-02',note:'NOMINA',reference:'PAY-1'});
