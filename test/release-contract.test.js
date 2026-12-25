@@ -27,3 +27,18 @@ test('las instrucciones identifican el proyecto y diferencian APK de prueba y AA
  assert.match(readme,/PrimordiasFinanc-debug-apk/);
  assert.match(readme,/no está firmado/);
 });
+
+test('el launcher utiliza el icono adaptativo aprobado de PrimordiasFinanc',()=>{
+ const manifest=fs.readFileSync(path.join(root,'app','src','main','AndroidManifest.xml'),'utf8');
+ const icon=fs.readFileSync(path.join(root,'app','src','main','res','mipmap-anydpi-v26','ic_launcher.xml'),'utf8');
+ const foreground=fs.readFileSync(path.join(root,'app','src','main','res','drawable','ic_primordiasfinanc_foreground.xml'),'utf8');
+ const colors=fs.readFileSync(path.join(root,'app','src','main','res','values','colors.xml'),'utf8');
+ assert.match(manifest,/android:icon="@mipmap\/ic_launcher"/);
+ assert.match(manifest,/android:roundIcon="@mipmap\/ic_launcher"/);
+ assert.match(icon,/<adaptive-icon/);
+ assert.match(icon,/@color\/primordiasfinanc_icon_background/);
+ assert.match(icon,/@drawable\/ic_primordiasfinanc_foreground/);
+ assert.match(foreground,/#19C7D8/);
+ assert.match(foreground,/#E7B85D/);
+ assert.match(colors,/#102D4B/);
+});
