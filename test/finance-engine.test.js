@@ -680,6 +680,17 @@ test('las recurrencias admiten frecuencias diaria, semanal, quincenal, mensual e
  assert.deepEqual(march.state.transactions.filter(t=>t.recurrenceKey?.startsWith('monthly-rule@')).map(t=>t.date),['2026-03-15']);
 });
 
+test('los ingresos recurrentes del mismo día se registran antes que los gastos dependientes',()=>{
+ let state=E.createState();
+ state=E.addAccount(state,{id:'same-day-cash',name:'Efectivo',currency:'DOP',openingBalance:0,createdAt:'2026-01-01',kind:'cash'});
+ state=E.addRecurrence(state,{id:'z-income',type:'income',accountId:'same-day-cash',category:'Sueldo',amount:5000,frequency:'daily',startDate:'2026-02-10',interval:1});
+ state=E.addRecurrence(state,{id:'a-expense',type:'expense',accountId:'same-day-cash',category:'Alquiler',amount:3000,frequency:'daily',startDate:'2026-02-10',interval:1});
+ const result=E.generateRecurring(state,'2026-02');
+ assert.equal(result.created,38);
+ const sameDay=result.state.transactions.filter(t=>t.date==='2026-02-10');
+ assert.deepEqual(sameDay.map(t=>t.type),['income','expense']);
+ assert.equal(E.accountBalances(result.state)['same-day-cash'],38000);
+});
 test('la frecuencia personalizada mensual respeta intervalos y ancla sin deriva de fin de mes',()=>{
  let state=E.createState();
  state=E.addAccount(state,{id:'custom-month-cash',name:'Efectivo',currency:'DOP',openingBalance:100000,createdAt:'2026-01-01',kind:'cash'});
