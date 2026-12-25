@@ -450,9 +450,9 @@ test('las transferencias y comparaciones de saldo explican su efecto sin convert
  assert.match(html,/<summary>Corregir un saldo contado o verificado<\/summary>/);
  assert.match(html,/<summary>Comparar con el saldo del banco<\/summary>/);
  assert.match(html,/no agrega ni elimina movimientos/);
- assert.match(ui,/W\.transfer\(localStorage/);
+ assert.match(ui,/type:'transfer'[\s\S]*?W\.postTransaction\(localStorage/);
  assert.match(ui,/W\.adjustBalance\(localStorage/);
- assert.match(ui,/W\.reconcileAccount\(localStorage/);
+ assert.match(ui,/W\.recordReconciliation\(localStorage/);
 });
 
 test('el pago de deuda distingue el capital de los intereses y conserva el registro como opción avanzada',()=>{
