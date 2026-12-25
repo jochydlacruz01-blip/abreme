@@ -92,3 +92,13 @@ test('no elige automáticamente entre varios importes mencionados en una frase',
  const punctuated=parser('DOP')('Gasté 200, y 50 en transporte');
  assert.equal(punctuated.reason,'amount_ambiguous');
 });
+
+test('reconoce depósito hablado desde efectivo hacia una cuenta nómina por su nombre',()=>{
+ const result=parser('DOP')('Que se depositara de efectivo a cuenta nomina 3000 peso');
+ assert.equal(result.ok,true);
+ assert.equal(result.draft.type,'transfer');
+ assert.equal(result.draft.amount,'3000');
+ assert.equal(result.draft.currency,'DOP');
+ assert.match(result.draft.description,/efectivo/);
+ assert.match(result.draft.description,/nomina/);
+});
