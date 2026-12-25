@@ -237,12 +237,14 @@ function openFirstStep(target){
    const chosen=accounts.length===1?accounts[0].id:'';
    const opts=accounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+' · '+esc(a.currency)+'</option>').join('');
    if(draft.type==='transfer'){
-    const accountWords=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[^a-z0-9]+/).filter(word=>word.length>2&&!['cuenta','desde','hacia','efectivo','depositara','depositar','deposito'].includes(word));
+    const accountWords=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[^a-z0-9]+/).filter(word=>word.length>2&&!['cuenta','desde','hacia','depositara','depositar','deposito'].includes(word));
     const spokenWords=accountWords(draft.description);
-    const score=account=>accountWords(account.name).filter(word=>spokenWords.includes(word)).length;
-    const destinationMatches=accounts.filter(a=>score(a)>0);
+    const score=(account,hint)=>accountWords(account.name).filter(word=>accountWords(hint||'').includes(word)).length;
+    const destinationHint=draft.destinationHint||draft.description;
+    const sourceHint=draft.sourceHint||draft.description;
+    const destinationMatches=accounts.filter(a=>score(a,destinationHint)>0);
     const destination=destinationMatches.length===1?destinationMatches[0].id:'';
-    const sourceMatches=accounts.filter(a=>a.id!==destination&&score(a)>0);
+    const sourceMatches=accounts.filter(a=>a.id!==destination&&score(a,sourceHint)>0);
     const source=sourceMatches.length===1?sourceMatches[0].id:(accounts.filter(a=>a.id!==destination).length===1?accounts.find(a=>a.id!==destination)?.id||'':'');
     const sourceAccounts=accounts.filter(a=>a.id!==destination);
     const destinationAccounts=accounts;
