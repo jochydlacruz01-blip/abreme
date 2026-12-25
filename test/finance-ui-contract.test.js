@@ -481,6 +481,13 @@ test('la conciliación acepta encabezados CSV habituales en español sin adivina
 });
 
 
+test('el importador bancario reconoce BOM y delimitadores CSV internacionales',()=>{
+ assert.match(ui,/replace\(\/\^\\uFEFF\//);
+ assert.match(ui,/counts=\{',':0,';':0,'\\t':0\}/);
+ assert.match(ui,/ch===delimiter/);
+ assert.match(ui,/ch==='\\n'/);
+ assert.match(ui,/cell\.replace\(\/\\r\$\//);
+});
 test('los presupuestos explican su propósito y mantienen la eliminación como acción avanzada',()=>{
  assert.match(html,/Define cuánto quieres gastar al mes en cada categoría/);
  assert.match(html,/¿En qué quieres controlar tus gastos\?/);
