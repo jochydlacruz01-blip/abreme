@@ -526,3 +526,11 @@ test('las cifras largas del resumen no se recortan ni se sustituyen por puntos s
  assert.match(html,/\.finance-kpi strong\{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere/);
  assert.match(html,/\.finance-kpi strong\{[^}]*line-height:1\.3/);
 });
+
+
+test('el borrador de voz conserva contraste legible y superficies azul noche sin tarjetas blancas',()=>{
+ assert.match(html,/\.finance-voice-card #finance-voice-preview \.voice-draft-transcript\{\s*background:#102b40!important;color:#d6e7ef!important/);
+ assert.match(html,/\.finance-voice-card #finance-voice-preview \.voice-draft-transcript b\{color:#f0ca7b!important\}/);
+ assert.match(html,/\.finance-voice-card #finance-voice-preview \.voice-draft-fields input,[\s\S]*?background:#0b2031!important;color:#edf7fb!important/);
+ assert.match(html,/\.finance-voice-card #finance-voice-preview \.voice-draft-fields input\[readonly\][\s\S]*?background:#17384d!important/);
+});
