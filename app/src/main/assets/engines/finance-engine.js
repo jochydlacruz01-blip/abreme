@@ -36,7 +36,7 @@ function validateState(s){
  s.debts.forEach(d=>{if(typeof d.name!=='string'||!d.name.trim()||!date(d.createdAt)||d.currency!==undefined&&(typeof d.currency!=='string'||!/^[A-Z]{3}$/.test(d.currency)))fail('Deuda inválida');money(d.principal);money(d.paid);if(d.principal===0||d.paid>d.principal)fail('Pagos superan el principal o principal inválido');const ledgerPaid=s.transactions.filter(t=>t.debtId===d.id).reduce((total,t)=>t.type==='debt_payment'?safeAdd(total,t.principalAmount):t.type==='debt_payment_reversal'?safeAdd(total,-t.principalAmount):total,0),legacyPaid=s.audit.filter(a=>a.action==='debt.payment'&&a.entityId===d.id&&a.principalAmount===undefined).reduce((total,a)=>safeAdd(total,a.amount||0),0);if(safeAdd(ledgerPaid,legacyPaid)!==d.paid)fail('El capital pagado de la deuda no coincide con su historial');const hasSchedule=d.annualRateBps!==undefined||d.installments!==undefined||d.firstDueDate!==undefined;if(hasSchedule&&(!Number.isSafeInteger(d.annualRateBps)||d.annualRateBps<0||d.annualRateBps>100000||!Number.isInteger(d.installments)||d.installments<1||d.installments>600||!date(d.firstDueDate)))fail('Calendario de deuda inválido');});
  s.goals.forEach(g=>{if(typeof g.name!=='string'||!g.name.trim()||!date(g.createdAt)||g.currency!==undefined&&(typeof g.currency!=='string'||!/^[A-Z]{3}$/.test(g.currency)))fail('Meta inválida');money(g.target);money(g.saved);if(g.target===0||g.saved>g.target)fail('Ahorro supera el objetivo o meta inválida');if(g.savingsAccountId!==undefined&&(!accounts.has(g.savingsAccountId)||s.accounts.find(a=>a.id===g.savingsAccountId).name!=='Ahorro: '+g.name||g.currency&&s.accounts.find(a=>a.id===g.savingsAccountId).currency!==g.currency))fail('Cuenta vinculada a la meta inválida');});
  s.budgets.forEach(b=>{if(typeof b.category!=='string'||!validMonth(b.month)||b.currency!==undefined&&(typeof b.currency!=='string'||!/^[A-Z]{3}$/.test(b.currency)))fail('Presupuesto inválido');money(b.limit);if(b.limit===0)fail('Límite de presupuesto inválido');});
- s.recurrences.forEach(r=>{if(!['income','expense'].includes(r.type)||!date(r.startDate)||!Number.isInteger(r.day)||r.day<1||r.day>31||!accounts.has(r.accountId)||typeof r.category!=='string'||!r.category)fail('Regla recurrente inválida');money(r.amount);if(r.amount===0)fail('Importe recurrente inválido');});
+ s.recurrences.forEach(r=>{if(!['income','expense'].includes(r.type)||!date(r.startDate)||!accounts.has(r.accountId)||typeof r.category!=='string'||!r.category)fail('Regla recurrente inválida');if(r.frequency===undefined){if(!Number.isInteger(r.day)||r.day<1||r.day>31)fail('Regla recurrente mensual inválida');}else{if(!['daily','weekly','biweekly','monthly','custom'].includes(r.frequency))fail('Frecuencia recurrente inválida');if(r.frequency==='monthly'&&r.day!==undefined&&(!Number.isInteger(r.day)||r.day<1||r.day>31))fail('Día mensual inválido');if(r.frequency==='custom'&&(!Number.isInteger(r.interval)||r.interval<1||r.interval>365||!['day','week','month'].includes(r.unit)))fail('Intervalo personalizado inválido');if(r.frequency!=='custom'&&r.interval!==undefined&&(!Number.isInteger(r.interval)||r.interval<1||r.interval>365))fail('Intervalo recurrente inválido');}money(r.amount);if(r.amount===0)fail('Importe recurrente inválido');});
  (s.monthlyClosures||[]).forEach(c=>{if(!validMonth(c.month)||typeof c.currency!=='string'||!/^[A-Z]{3}$/.test(c.currency)||!['closed','reopened'].includes(c.status)||!date(c.date)||!c.snapshot||typeof c.snapshot!=='object'||!id(c.id))fail('Cierre mensual inválido');validateMonthlySnapshot(c);if(c.status==='reopened'&&(!c.reopenReason||!c.reopenedAt||!date(c.reopenedAt)))fail('Reapertura mensual sin auditoría');});
  const activeClosures=new Set();(s.monthlyClosures||[]).filter(c=>c.status==='closed').forEach(c=>{const key=c.month+'|'+c.currency;if(activeClosures.has(key))fail('Respaldo inválido: contiene cierres activos duplicados para el mismo periodo y moneda.');activeClosures.add(key);});
  (s.monthlyClosures||[]).filter(c=>c.status==='closed').forEach(c=>{const ids=new Set(s.accounts.filter(a=>a.currency===c.currency).map(a=>a.id));const snapshotIds=new Set(c.snapshot.transactionIds||[]);if(s.transactions.some(t=>(ids.has(t.accountId)||ids.has(t.toAccountId))&&t.date.slice(0,7)===c.month&&!snapshotIds.has(t.id)))fail('El periodo está cerrado; requiere reapertura auditada');});
@@ -187,7 +187,34 @@ function budgetStatus(s,month){
  return s.budgets.filter(b=>b.month===month).map(b=>{const currency=b.currency||s.accounts[0]?.currency;if(!currency)return null;const spent=budgetSpent(s,month,b.category,currency);return {...b,currency,spent,remaining:safeAdd(b.limit,-spent),over:spent>b.limit};}).filter(Boolean);
 }
 function dueDate(month,day){const [y,m]=month.split('-').map(Number),last=new Date(y,m,0).getDate();return month+'-'+String(Math.min(day,last)).padStart(2,'0');}
-function generateRecurring(state,month){if(!validMonth(month))fail('Mes inválido');let s=clone(state),created=0;const due=s.recurrences.map(r=>({rule:r,date:dueDate(month,r.day)})).filter(x=>month>=x.rule.startDate.slice(0,7)&&x.date>=x.rule.startDate).sort((a,b)=>a.date.localeCompare(b.date)||a.rule.id.localeCompare(b.rule.id));for(const item of due){const r=item.rule,key=r.id+'@'+month;if(s.transactions.some(t=>t.recurrenceKey===key))continue;s=postTransaction(s,{id:'rec-'+key,type:r.type,accountId:r.accountId,category:r.category,amount:r.amount,date:item.date,note:r.name||'',recurrenceKey:key});created++;}validateState(s);return {state:s,created};}
+function recurrenceDatesInMonth(rule,month){
+ const first=month+'-01',last=dueDate(month,31),anchor=rule.startDate;
+ if(!rule.frequency){const value=dueDate(month,rule.day);return value>=anchor?[value]:[];}
+ const frequency=rule.frequency,unit=frequency==='custom'?rule.unit:frequency,interval=frequency==='custom'?rule.interval:(rule.interval||1);
+ if(frequency==='monthly'){const value=dueDate(month,rule.day||Number(anchor.slice(-2)));return value>=anchor?[value]:[];}
+ if(unit==='month'){
+  const [ay,am]=anchor.slice(0,7).split('-').map(Number),[my,mm]=month.split('-').map(Number),monthDelta=(my-ay)*12+(mm-am);
+  let step=Math.max(0,Math.ceil(monthDelta/interval)),value=addMonthsClamped(anchor,step*interval),out=[];
+  while(value<=last){if(value>=first&&value>=anchor)out.push(value);step++;value=addMonthsClamped(anchor,step*interval);if(out.length>40)fail('La regla recurrente genera demasiados movimientos en un mes.');}
+  return out;
+ }
+ const daysPer=unit==='week'?7:1,stepDays=daysPer*interval,anchorMs=Date.parse(anchor+'T00:00:00Z'),firstMs=Date.parse(first+'T00:00:00Z'),lastMs=Date.parse(last+'T00:00:00Z');
+ let step=Math.max(0,Math.ceil((firstMs-anchorMs)/(stepDays*86400000))),value=addDays(anchor,step*stepDays),out=[];
+ while(Date.parse(value+'T00:00:00Z')<=lastMs){if(value>=anchor)out.push(value);step++;value=addDays(anchor,step*stepDays);if(out.length>40)fail('La regla recurrente genera demasiados movimientos en un mes.');}
+ return out;
+}
+function generateRecurring(state,month){
+ if(!validMonth(month))fail('Mes inválido');
+ let s=clone(state),created=0;
+ const due=s.recurrences.flatMap(r=>recurrenceDatesInMonth(r,month).map(dateValue=>({rule:r,date:dateValue}))).sort((a,b)=>a.date.localeCompare(b.date)||a.rule.id.localeCompare(b.rule.id));
+ for(const item of due){
+  const r=item.rule,key=r.frequency?r.id+'@'+item.date:r.id+'@'+month,legacyKey=r.id+'@'+month;
+  if(s.transactions.some(t=>t.recurrenceKey===key||(!r.frequency&&t.recurrenceKey===legacyKey)))continue;
+  s=postTransaction(s,{id:'rec-'+key,type:r.type,accountId:r.accountId,category:r.category,amount:r.amount,date:item.date,note:r.name||'',recurrenceKey:key});
+  created++;
+ }
+ validateState(s);return {state:s,created};
+}
 function normalizeMatchText(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();}
 function dayDistance(a,b){return Math.abs((Date.parse(a+'T00:00:00Z')-Date.parse(b+'T00:00:00Z'))/86400000);}
 function matchBankStatement(state,statement){
