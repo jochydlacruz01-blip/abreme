@@ -226,3 +226,10 @@ test('la voz separa depósitos y transferencias, exige origen efectivo y no acep
  assert.match(ui,/draft\.operation==='deposit'\&\&sourcePool\.length===1\&\&\(!sourceHint\|\|genericCashHint\)/);
  assert.match(ui,/transferencia interna entre tus cuentas: no contará como ingreso ni como gasto/i);
 });
+test('la voz registra retiros desde cualquier cuenta hacia una cuenta de efectivo',()=>{
+ assert.match(ui,/draft\.operation==='withdraw'\?accounts\.filter\(isCash\)/);
+ assert.match(ui,/draft\.operation==='withdraw'&&destinationPool\.length===1/);
+ assert.match(ui,/draft\.operation==='withdraw'&&/);
+ assert.match(ui,/Un retiro debe llegar a una cuenta de efectivo o caja/);
+ assert.match(ui,/Confirmar y guardar retiro/);
+});
