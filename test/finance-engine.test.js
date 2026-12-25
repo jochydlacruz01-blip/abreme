@@ -1340,3 +1340,18 @@ test('una transferencia entre tarjetas no se clasifica como pago de tarjeta',()=
  assert.equal(E.creditCardStatus(state,'card-balance-source').owed,5000);
  assert.equal(E.creditCardStatus(state,'card-balance-target').owed,0);
 });
+
+test('revertir una transferencia entre tarjetas tampoco crea un pago de tarjeta',()=>{
+ let state=E.createState();
+ state=E.addAccount(state,{id:'card-reverse-source',name:'Tarjeta origen',currency:'DOP',openingBalance:0,createdAt:'2026-01-01',kind:'credit_card',creditLimit:30000,statementClosingDay:25,paymentDueDay:10});
+ state=E.addAccount(state,{id:'card-reverse-target',name:'Tarjeta destino',currency:'DOP',openingBalance:0,createdAt:'2026-01-01',kind:'credit_card',creditLimit:30000,statementClosingDay:25,paymentDueDay:10});
+ state=E.postTransaction(state,{id:'card-reverse-transfer',type:'transfer',accountId:'card-reverse-source',toAccountId:'card-reverse-target',amount:5000,date:'2026-04-10'});
+ state=E.reverseTransaction(state,'card-reverse-transfer','card-reverse-transfer-undo','2026-04-11');
+ const statement=E.creditCardStatement(state,'card-reverse-target','2026-04');
+ const report=E.monthlyReportByCategory(state,'2026-04','DOP');
+ assert.equal(statement.payments,0);
+ assert.equal(report.cardPayments.length,0);
+ assert.equal(E.creditCardStatus(state,'card-reverse-source').owed,0);
+ assert.equal(E.creditCardStatus(state,'card-reverse-target').owed,0);
+ assert.equal(E.validateState(state),true);
+});
