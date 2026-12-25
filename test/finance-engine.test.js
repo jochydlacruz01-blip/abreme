@@ -22,6 +22,16 @@ test('audita saldos de efectivo, banco, tarjeta y moneda extranjera tras pagos y
  assert.equal(E.creditCardStatus(s,'audit-card').owed,5000);
 });
 test('rechaza importe inseguro, fecha imposible y transferencia a misma cuenta',()=>{const s=base();assert.throws(()=>E.postTransaction(s,{id:'x',type:'expense',accountId:'cash',category:'x',amount:Number.MAX_SAFE_INTEGER+1,date:'2026-01-01'}));assert.throws(()=>E.postTransaction(s,{id:'x',type:'income',accountId:'cash',category:'x',amount:100,date:'2026-02-30'}));assert.throws(()=>E.postTransaction(s,{id:'x',type:'transfer',accountId:'cash',toAccountId:'cash',amount:100,date:'2026-01-01'}));});
+test('impide sobregiros en efectivo y banco al registrar gastos y pagos de deuda',()=>{
+ let s=E.createState();
+ s=E.addAccount(s,{id:'cash-low',name:'Efectivo',currency:'DOP',openingBalance:1000,createdAt:'2026-01-01',kind:'cash'});
+ s=E.createAccount?E.createAccount(s):s;
+ assert.throws(()=>E.postTransaction(s,{id:'over-expense',type:'expense',accountId:'cash-low',category:'Comida',amount:1001,date:'2026-02-01'}),/Fondos insuficientes/);
+ s=E.createDebt(s,{id:'loan-low',name:'Préstamo',principal:5000,createdAt:'2026-01-01',currency:'DOP'});
+ assert.throws(()=>E.payDebtFromAccount(s,'loan-low','cash-low',900,200,'over-debt','2026-02-02'),/Fondos insuficientes/);
+ assert.equal(E.accountBalances(s)['cash-low'],1000);
+ assert.equal(s.debts[0].paid,0);
+});
 test('presupuesto reporta exceso sin alterar movimientos',()=>{let s=base();s.budgets.push({id:'b1',category:'Comida',month:'2026-02',limit:1000});s=E.postTransaction(s,{id:'g',type:'expense',accountId:'cash',category:'Comida',amount:1500,date:'2026-02-02'});assert.equal(E.budgetStatus(s,'2026-02')[0].over,true);assert.equal(E.budgetStatus(s,'2026-02')[0].remaining,-500);});
 test('deuda y meta controlan límites',()=>{let s=base();s.debts.push({id:'d1',name:'Préstamo',principal:10000,paid:0,createdAt:'2026-01-01'});s.goals.push({id:'g1',name:'Ahorro',target:5000,saved:0,createdAt:'2026-01-01'});s=E.addDebtPayment(s,'d1',2000,'p1','2026-02-01');s=E.contribute(s,'g1',1500,'a1','2026-02-01');assert.equal(s.debts[0].paid,2000);assert.equal(s.goals[0].saved,1500);assert.throws(()=>E.addDebtPayment(s,'d1',9000,'p2','2026-02-02'));});
 test('recurrentes no duplican y ajustan fin de mes',()=>{let s=base();s.recurrences.push({id:'r1',type:'expense',accountId:'cash',category:'Alquiler',amount:25000,day:31,startDate:'2026-01-01'});let a=E.generateRecurring(s,'2026-02');assert.equal(a.created,1);assert.equal(a.state.transactions[0].date,'2026-02-28');let b=E.generateRecurring(a.state,'2026-02');assert.equal(b.created,0);});
