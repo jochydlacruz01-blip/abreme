@@ -211,7 +211,7 @@ test('restauración informa fallo crítico cuando no puede limpiar una escritura
  const values=new Map();
  const storage={getItem:k=>values.has(k)?'contenido parcial':null,setItem:(k,v)=>values.set(k,v.slice(0,10)),removeItem:k=>{throw new Error('almacenamiento bloqueado');}};
  const raw=A.exportStorageBackup(A.migrateLegacyDatabase(legacy(),{currency:'DOP'}));
- assert.throws(()=>A.restoreStorageBackup(storage,raw),/no pudo limpiarse/);
+ assert.throws(()=>A.restoreStorageBackup(storage,raw),/no se pudo verificar la limpieza/);
  assert.equal(values.has(A.STORAGE_KEY),true);
 });
 test('migración confirmada elimina la escritura parcial cuando falla su verificación',()=>{
