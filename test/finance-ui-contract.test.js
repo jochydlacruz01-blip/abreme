@@ -546,7 +546,7 @@ test('los estilos de la interfaz permanecen dentro de style y no se imprimen des
 
 
 test('la navegación del espacio financiero mantiene la identidad azul noche, cian y foco accesible',()=>{
- assert.match(html,/#finance-nav\\{[^}]*background:#0b2031/);
- assert.match(html,/#finance-nav button\\[aria-selected="true"\\]\\{[^}]*#087f91/);
- assert.match(html,/#finance-nav button:focus-visible\\{[^}]*outline:3px solid #e0b45e/);
+ assert.match(html,/#finance-nav\{[^}]*background:#0b2031/);
+ assert.match(html,/#finance-nav button\[aria-selected="true"\]\{[^}]*#087f91/);
+ assert.match(html,/#finance-nav button:focus-visible\{[^}]*outline:3px solid #e0b45e/);
 });
