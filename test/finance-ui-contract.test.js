@@ -462,3 +462,17 @@ test('el pago de deuda distingue el capital de los intereses y conserva el regis
  assert.match(html,/solo los intereses se registran como gasto/);
  assert.match(ui,/W\.payDebt\(localStorage/);
 });
+
+
+test('las acciones de mantenimiento y exportación quedan agrupadas sin perder funciones',()=>{
+ assert.match(html,/<summary>Cambiar el nombre de una cuenta<\/summary>/);
+ assert.match(html,/No modifica su saldo ni los movimientos anteriores/);
+ assert.match(html,/<summary>Exportar movimientos a una hoja de cálculo \(CSV\)<\/summary>/);
+ assert.match(html,/Exportar archivo CSV/);
+ assert.match(html,/<summary>Corregir un movimiento registrado por error<\/summary>/);
+ assert.match(html,/movimiento compensatorio/);
+ assert.match(html,/<summary>Corregir el importe pendiente de una deuda<\/summary>/);
+ assert.match(ui,/W\.renameAccount\(localStorage/);
+ assert.match(ui,/W\.reverse\(localStorage/);
+ assert.match(ui,/W\.updateDebtPrincipal\(localStorage/);
+});
