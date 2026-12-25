@@ -1357,6 +1357,27 @@ test('revertir una transferencia entre tarjetas tampoco crea un pago de tarjeta'
 });
 
 
+test('la cuenta vinculada a una meta solo admite aportes y retiros controlados',()=>{
+ let state=base();
+ state=E.createGoal(state,{id:'goal-protected',name:'Ahorro protegido',currency:'DOP',target:30000,createdAt:'2026-01-01'});
+ state=E.contributeFromAccount(state,'goal-protected','cash',8000,'goal-protected-save','2026-04-01');
+ const savingsId='goal-savings-goal-protected';
+ const balances=E.accountBalances(state);
+ assert.throws(()=>E.postTransaction(state,{id:'goal-direct-expense',type:'expense',accountId:savingsId,category:'Compra',amount:1000,date:'2026-04-02'}),/Aportar o Retirar/);
+ assert.throws(()=>E.postTransaction(state,{id:'goal-direct-transfer-out',type:'transfer',accountId:savingsId,toAccountId:'bank',amount:1000,date:'2026-04-02'}),/Aportar o Retirar/);
+ assert.throws(()=>E.postTransaction(state,{id:'goal-direct-transfer-in',type:'transfer',accountId:'cash',toAccountId:savingsId,amount:1000,date:'2026-04-02'}),/Aportar o Retirar/);
+ assert.throws(()=>E.postTransaction(state,{id:'goal-direct-income',type:'income',accountId:savingsId,category:'Ingreso',amount:1000,date:'2026-04-02'}),/Aportar o Retirar/);
+ assert.deepEqual(E.accountBalances(state),balances);
+ assert.equal(state.goals[0].saved,8000);
+ const withdrawn=E.withdrawFromGoal(state,'goal-protected','bank',2500,'goal-protected-withdraw','2026-04-03');
+ assert.equal(withdrawn.goals[0].saved,5500);
+ assert.equal(E.accountBalances(withdrawn)[savingsId],5500);
+ const reversed=E.reverseTransaction(withdrawn,'goal-protected-withdraw','goal-protected-withdraw-reversal','2026-04-04','Retiro duplicado');
+ assert.equal(reversed.goals[0].saved,8000);
+ assert.equal(E.accountBalances(reversed)[savingsId],8000);
+ assert.equal(E.validateState(reversed),true);
+});
+
 test('revertir aportes y retiros de una meta sincroniza saldo, cuenta y auditoría',()=>{
  let state=base();
  state=E.createGoal(state,{id:'goal-reversal',name:'Fondo de emergencia',currency:'DOP',target:30000,createdAt:'2026-01-01'});
