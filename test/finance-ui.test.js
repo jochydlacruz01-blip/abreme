@@ -40,3 +40,5 @@ test('el botón de copiar respaldo solo confirma éxito si el portapapeles lo ac
  assert.match(ui,/const copied=document\.execCommand\('copy'\);if\(copied\)status\('Copia copiada/);
  assert.match(ui,/No se pudo copiar automáticamente\. Selecciona el texto y cópialo manualmente/);
 });
+
+test('los selectores de acciones sensibles exigen elegir deuda, meta, movimiento o cuenta bancaria',()=>{\n assert.match(ui,/Selecciona una cuenta bancaria/);\n assert.match(ui,/Selecciona una deuda/);\n assert.match(ui,/Selecciona una meta/);\n assert.match(ui,/Selecciona un movimiento programado/);\n assert.match(ui,/Selecciona un movimiento/);\n assert.match(ui,/No hay movimientos para corregir/);\n});\n\ntest('la identidad visual usa superficies nocturnas y mantiene adaptación móvil',()=>{\n assert.match(html,/--ps-bg:#071827/);\n assert.match(html,/--ps-surface:#0d2436/);\n assert.match(html,/@media\\(max-width:620px\\)/);\n assert.match(html,/finance-kpi strong\\{white-space:normal/);\n});\n
