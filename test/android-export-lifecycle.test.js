@@ -16,3 +16,10 @@ test('Android relee y compara los bytes del archivo antes de confirmar que se gu
  assert.match(source,/writeAndVerifyDocument\(uri, backupBytes\)/);
  assert.match(source,/writeAndVerifyDocument\(uri, csvBytes\)/);
 });
+
+test('los temporales de exportación usan almacenamiento privado no purgable y limpian huérfanos antiguos',()=>{
+ assert.match(source,/File\.createTempFile\("primordiasfinanc-backup-", "\.json", noBackupFilesDir\)/);
+ assert.match(source,/File\.createTempFile\("primordiasfinanc-csv-", "\.csv", noBackupFilesDir\)/);
+ assert.match(source,/cleanupStaleExportFiles\(\)/);
+ assert.match(source,/24L \* 60L \* 60L \* 1000L/);
+});
