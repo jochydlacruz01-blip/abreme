@@ -89,7 +89,8 @@ test('el resumen visible usa indicadores calculados desde el libro financiero y 
  assert.match(ui,/Object\.entries\(v\.totals\)/);
  assert.match(ui,/finance-dashboard-month'\)\.addEventListener\('change',refresh\)/);
  assert.match(ui,/finance-account-card/);
- assert.match(ui,/Deuda '\+money\(card\.owed,a\.currency\)/,'Las tarjetas deben mostrar la deuda como importe adeudado positivo');
+ assert.match(ui,/const status=W\.creditCardStatus\(localStorage,a\.id\)/,'El resumen obtiene deuda y disponible desde el estado calculado de la tarjeta');
+ assert.match(ui,/Deuda '\+money\(status\.owed,a\.currency\)/,'Las tarjetas deben mostrar la deuda como importe adeudado positivo');
  assert.match(html,/Ingresos del periodo|finance-dashboard-kpis/);
 });
 
@@ -139,7 +140,7 @@ test('la interfaz registra deuda inicial de tarjetas y presenta su estado de cue
  assert.match(html,/name="creditLimit"/);
  assert.match(html,/name="statementClosingDay"/);
  assert.match(html,/name="paymentDueDay"/);
- assert.match(ui,/W\.creditCardStatement\(localStorage,a\.id,statementMonth\)/);
+ assert.match(ui,/W\.creditCardStatement\(localStorage,a\.id,statementMonth\|\|month\(\)\)/);
 });
 test('la interfaz audita cambios de presupuesto y permite consultar meses anteriores',()=>{
  assert.match(html,/id="finance-budget-month"/);
