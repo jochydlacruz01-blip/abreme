@@ -13,6 +13,8 @@ import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.speech.RecognizerIntent
 import android.util.Log
+import android.util.Base64
+import java.io.ByteArrayOutputStream
 import android.net.Uri
 import android.os.Bundle
 import android.webkit.JavascriptInterface
@@ -29,6 +31,7 @@ import java.io.File
 
 class MainActivity : FragmentActivity() {
     private var pendingFileChooser: ValueCallback<Array<Uri>>? = null
+    @Volatile private var selectedDocumentUri: Uri? = null
     private var financeWebView: WebView? = null
     private var reportPrintWebView: WebView? = null
     @Volatile private var pendingBackupFile: File? = null
@@ -233,6 +236,7 @@ class MainActivity : FragmentActivity() {
             ): Boolean {
                 if (filePathCallback == null) return false
                 pendingFileChooser?.onReceiveValue(null)
+                selectedDocumentUri = null
                 pendingFileChooser = filePathCallback
                 val chooser = try {
                     fileChooserParams?.createIntent() ?: Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
@@ -347,6 +351,7 @@ class MainActivity : FragmentActivity() {
             val results = if (resultCode == RESULT_OK) {
                 WebChromeClient.FileChooserParams.parseResult(resultCode, data)
             } else null
+            selectedDocumentUri = results?.firstOrNull()
             callback?.onReceiveValue(results)
             return
         }
@@ -466,6 +471,35 @@ class MainActivity : FragmentActivity() {
     }
 
     inner class Puente {
+        @JavascriptInterface
+        fun leerArchivoSeleccionado(): String {
+            val uri = selectedDocumentUri ?: return "ERROR:No se recibió la ubicación del archivo seleccionado."
+            return try {
+                val output = ByteArrayOutputStream()
+                val input = contentResolver.openInputStream(uri)
+                    ?: throw IllegalStateException("Android no pudo abrir el documento seleccionado.")
+                input.use { stream ->
+                    val buffer = ByteArray(8192)
+                    var total = 0
+                    while (true) {
+                        val count = stream.read(buffer)
+                        if (count < 0) break
+                        total += count
+                        if (total > 10 * 1024 * 1024) {
+                            throw IllegalStateException("El archivo supera el tamaño permitido de 10 MB.")
+                        }
+                        output.write(buffer, 0, count)
+                    }
+                }
+                val bytes = output.toByteArray()
+                if (bytes.isEmpty()) throw IllegalStateException("Android abrió el documento, pero no encontró contenido.")
+                "OK:" + Base64.encodeToString(bytes, Base64.NO_WRAP)
+            } catch (error: Exception) {
+                Log.e("PrimordiasFinancBackup", "No se pudo leer el documento SAF seleccionado", error)
+                "ERROR:" + (error.message ?: "No se pudo leer el documento seleccionado.")
+            }
+        }
+
         @JavascriptInterface
         fun reconocerVoz() {
             // Abrir directamente el reconocimiento del sistema, sin un aviso
