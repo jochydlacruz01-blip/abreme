@@ -21,6 +21,7 @@ test('audita saldos de efectivo, banco, tarjeta y moneda extranjera tras pagos y
  assert.equal(s.debts[0].paid,0);
  assert.equal(E.creditCardStatus(s,'audit-card').owed,5000);
 });
+test('rechaza reversiones retroactivas para preservar saldos historicos y cierres',()=>{let s=base();s=E.postTransaction(s,{id:'income-to-reverse',type:'income',accountId:'cash',category:'Ventas',amount:2500,date:'2026-02-10'});const before=E.accountBalances(s);assert.throws(()=>E.reverseTransaction(s,'income-to-reverse','income-backdated-reversal','2026-02-09'),/no puede preceder/);assert.deepEqual(E.accountBalances(s),before);assert.equal(s.transactions.some(t=>t.id==='income-backdated-reversal'),false);});
 test('rechaza importe inseguro, fecha imposible y transferencia a misma cuenta',()=>{const s=base();assert.throws(()=>E.postTransaction(s,{id:'x',type:'expense',accountId:'cash',category:'x',amount:Number.MAX_SAFE_INTEGER+1,date:'2026-01-01'}));assert.throws(()=>E.postTransaction(s,{id:'x',type:'income',accountId:'cash',category:'x',amount:100,date:'2026-02-30'}));assert.throws(()=>E.postTransaction(s,{id:'x',type:'transfer',accountId:'cash',toAccountId:'cash',amount:100,date:'2026-01-01'}));});
 test('impide sobregiros en efectivo y banco al registrar gastos y pagos de deuda',()=>{
  let s=E.createState();
