@@ -21,7 +21,7 @@ function parse(transcript,context={}){
  const type=/\b(recibi|recibi dinero|cobre|me pagaron|ingreso|gane|depositaron)\b/.test(text)?'income':/\b(gaste|pague|compre|consumi|use|registre gasto|registra)\b/.test(text)?'expense':null;
  const amountMatch=text.match(/(?:\$\s*)?(\d+(?:[.,]\d{1,2})?)/);
  const amount=amountMatch?amountMatch[1].replace(',','.'):null;
- const currency=/\b(dolares|dolar|usd|us\$)\b|\$/.test(text)?'USD':/\b(euros|euro|eur)\b/.test(text)?'EUR':/\b(pesos dominicanos|peso dominicano|dop|rd\$)\b/.test(text)?'DOP':null;
+ const currency=typeof context.primaryCurrency==='string'&&context.primaryCurrency.trim()?context.primaryCurrency.trim().toUpperCase():null;
  let category=null;
  for(const item of categories){if(item.terms.some(term=>text.includes(normalize(term)))){category=item.name;break;}}
  if(!category&&type==='income')category='Otros ingresos';
