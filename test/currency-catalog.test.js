@@ -31,3 +31,11 @@ test('búsqueda por código o nombre y formato conservan moneda explícita',()=>
  assert.throws(()=>C.toMinorUnits('1.00','XXX'),/no admitida/);
  assert.throws(()=>C.format(100,'XXX'),/no admitida/);
 });
+
+test('el formato monetario conserva cada unidad menor incluso cerca del límite entero seguro',()=>{
+ assert.equal(C.format(Number.MAX_SAFE_INTEGER,'DOP','es'),'RD$90,071,992,547,409.91');
+ assert.equal(C.format(Number.MAX_SAFE_INTEGER-1,'DOP','es'),'RD$90,071,992,547,409.90');
+ assert.equal(C.format(-1,'DOP','es'),'-RD$0.01');
+ assert.match(C.format(12345,'KWD','en-US'),/12\.345/);
+ assert.equal(C.format(12345,'JPY','ja-JP'),'￥12,345');
+});
