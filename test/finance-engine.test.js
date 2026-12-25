@@ -1120,6 +1120,15 @@ test('impide cierres mensuales activos duplicados y permite cerrar de nuevo tras
 });
 
 
+test('el reporte mensual incluye pagos de deuda desglosados y saldos pendientes sin duplicar capital como gasto',()=>{
+ let state=base();
+ state=E.createDebt(state,{id:'report-debt',name:'Préstamo equipo',currency:'DOP',principal:20000,createdAt:'2026-03-01'});
+ state=E.payDebtFromAccount(state,'report-debt','bank',4000,500,'report-debt-payment','2026-04-10');
+ const report=E.monthlyReportByCategory(state,'2026-04','DOP');
+ assert.equal(report.expense,500);
+ assert.deepEqual(report.debtPayments,[{date:'2026-04-10',debtId:'report-debt',debtName:'Préstamo equipo',accountName:'Banco',principalAmount:4000,interestAmount:500,amount:4500,reversal:false,transactionId:'report-debt-payment'}]);
+ assert.deepEqual(report.debtBalances,[{id:'report-debt',name:'Préstamo equipo',principal:20000,paid:4000,remaining:16000}]);
+});
 test('el reporte mensual identifica pagos de tarjeta por separado y no duplica el gasto de compra',()=>{
  let state=base();
  state=E.addAccount(state,{id:'report-card',name:'Visa principal',currency:'DOP',openingBalance:0,createdAt:'2026-01-01',kind:'credit_card',creditLimit:50000,statementClosingDay:25,paymentDueDay:10});
