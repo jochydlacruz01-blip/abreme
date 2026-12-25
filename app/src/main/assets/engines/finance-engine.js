@@ -47,7 +47,7 @@ function setPrimaryCurrency(state,currency){if(typeof currency!=='string'||!/^[A
 function addAccount(state,a){const s=clone(state);if((s.monthlyClosures||[]).some(c=>c.status==='closed'&&c.month===String(a.createdAt||'').slice(0,7)&&c.currency===a.currency))fail('El periodo está cerrado; reabre el mes con auditoría antes de crear la cuenta.');const isCard=a.kind==='credit_card',row={id:a.id,name:a.name.trim(),currency:a.currency,openingBalance:money(isCard?0:(a.openingBalance??0)),createdAt:a.createdAt};if(a.kind!==undefined)row.kind=a.kind;if(isCard){row.openingDebt=money(a.openingDebt??0);row.creditLimit=money(a.creditLimit);row.statementClosingDay=a.statementClosingDay;row.paymentDueDay=a.paymentDueDay;}s.accounts.push(row);validateState(s);return s;}
 function postTransaction(state,t){
  const s=clone(state);const row={...t};
- const managedSource=s.goals.find(g=>g.savingsAccountId===row.accountId),managedDestination=s.goals.find(g=>g.savingsAccountId===row.toAccountId);
+ const managedSource=s.goals.find(g=>g.savingsAccountId&&g.savingsAccountId===row.accountId),managedDestination=s.goals.find(g=>g.savingsAccountId&&g.savingsAccountId===row.toAccountId);
  if(managedSource||managedDestination){
   const operation=row.goalOperation,goalId=row.goalId;
   const isContribution=operation==='contribution'&&managedDestination&&managedDestination.id===goalId&&row.type==='transfer'&&row.toAccountId===managedDestination.savingsAccountId;
