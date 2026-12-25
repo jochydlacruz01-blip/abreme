@@ -1,6 +1,11 @@
 package com.isaias.misueldo
 
-import android.app.Activity
+import android.app.AlertDialog
+import android.app.KeyguardManager
+import android.os.Build
+import androidx.biometric.BiometricManager
+import androidx.biometric.BiometricPrompt
+import androidx.fragment.app.FragmentActivity
 import android.app.AlertDialog
 import android.content.Context
 import android.print.PrintAttributes
@@ -21,7 +26,7 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.Toast
 
-class MainActivity : Activity() {
+class MainActivity : FragmentActivity() {
     private var pendingFileChooser: ValueCallback<Array<Uri>>? = null
     private var financeWebView: WebView? = null
     private var reportPrintWebView: WebView? = null
@@ -31,16 +36,137 @@ class MainActivity : Activity() {
     private var pendingVoiceError: String? = null
     private var voiceDeliveryAttempts = 0
     private var voiceDeliveryInFlight = false
+    private var workspaceOpened = false
+    private var deviceCredentialPrompt: BiometricPrompt? = null
 
     companion object {
         private const val FILE_CHOOSER_REQUEST_CODE = 4102
         private const val VOICE_REQUEST_CODE = 4103
         private const val BACKUP_CREATE_REQUEST_CODE = 4104
+        private const val DEVICE_CREDENTIAL_REQUEST_CODE = 4105
     }
 
-    @Suppress("DEPRECATION")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // La información financiera no se carga hasta validar la identidad con
+        // la biometría o el bloqueo de pantalla que el usuario ya configuró.
+        authenticateBeforeOpening()
+    }
+
+    private fun authenticateBeforeOpening() {
+        if (workspaceOpened || isFinishing) return
+        val manager = BiometricManager.from(this)
+        when (manager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_WEAK)) {
+            BiometricManager.BIOMETRIC_SUCCESS -> showBiometricPrompt()
+            else -> authenticateWithPhoneCredential()
+        }
+    }
+
+    private fun showBiometricPrompt() {
+        val executor = java.util.concurrent.Executor { command -> runOnUiThread(command) }
+        val prompt = BiometricPrompt(this, executor, object : BiometricPrompt.AuthenticationCallback() {
+            override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                super.onAuthenticationSucceeded(result)
+                openFinancialWorkspace()
+            }
+
+            override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                super.onAuthenticationError(errorCode, errString)
+                if (errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON) {
+                    authenticateWithPhoneCredential()
+                } else {
+                    showAuthenticationRetry("No se pudo confirmar tu identidad. Usa la seguridad de tu teléfono para entrar.")
+                }
+            }
+        })
+        val promptInfo = BiometricPrompt.PromptInfo.Builder()
+            .setTitle("Desbloquear PrimordiasFinanc")
+            .setSubtitle("Confirma tu identidad con el teléfono")
+            .setNegativeButtonText("Usar PIN, patrón o contraseña")
+            .build()
+        prompt.authenticate(promptInfo)
+    }
+
+    private fun authenticateWithPhoneCredential() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            val manager = BiometricManager.from(this)
+            if (manager.canAuthenticate(BiometricManager.Authenticators.DEVICE_CREDENTIAL) != BiometricManager.BIOMETRIC_SUCCESS) {
+                requirePhoneScreenLock()
+                return
+            }
+            val executor = java.util.concurrent.Executor { command -> runOnUiThread(command) }
+            deviceCredentialPrompt = BiometricPrompt(this, executor, object : BiometricPrompt.AuthenticationCallback() {
+                override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) {
+                    super.onAuthenticationSucceeded(result)
+                    openFinancialWorkspace()
+                }
+
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                    super.onAuthenticationError(errorCode, errString)
+                    showAuthenticationRetry("No se desbloqueó la aplicación. Inténtalo de nuevo.")
+                }
+            })
+            val promptInfo = BiometricPrompt.PromptInfo.Builder()
+                .setTitle("Desbloquear PrimordiasFinanc")
+                .setSubtitle("Usa el PIN, patrón o contraseña de tu teléfono")
+                .setAllowedAuthenticators(BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+                .build()
+            deviceCredentialPrompt?.authenticate(promptInfo)
+            return
+        }
+
+        @Suppress("DEPRECATION")
+        val keyguard = getSystemService(KEYGUARD_SERVICE) as KeyguardManager
+        if (!keyguard.isKeyguardSecure) {
+            requirePhoneScreenLock()
+            return
+        }
+        @Suppress("DEPRECATION")
+        val intent = keyguard.createConfirmDeviceCredentialIntent(
+            "Desbloquear PrimordiasFinanc",
+            "Confirma el PIN, patrón o contraseña de tu teléfono"
+        )
+        if (intent == null) {
+            requirePhoneScreenLock()
+            return
+        }
+        try {
+            startActivityForResult(intent, DEVICE_CREDENTIAL_REQUEST_CODE)
+        } catch (_: Exception) {
+            requirePhoneScreenLock()
+        }
+    }
+
+    private fun requirePhoneScreenLock() {
+        AlertDialog.Builder(this)
+            .setTitle("Activa el bloqueo de tu teléfono")
+            .setMessage("PrimordiasFinanc utiliza la seguridad que ya tiene tu teléfono. Configura un PIN, patrón o contraseña (y, si quieres, huella o reconocimiento facial) en los ajustes de seguridad para proteger tus finanzas.")
+            .setCancelable(false)
+            .setPositiveButton("Abrir ajustes") { _, _ ->
+                try {
+                    startActivity(Intent(android.provider.Settings.ACTION_SECURITY_SETTINGS))
+                } catch (_: Exception) {
+                    finish()
+                }
+            }
+            .setNegativeButton("Salir") { _, _ -> finish() }
+            .show()
+    }
+
+    private fun showAuthenticationRetry(message: String) {
+        if (isFinishing || workspaceOpened) return
+        AlertDialog.Builder(this)
+            .setTitle("Aplicación protegida")
+            .setMessage(message)
+            .setCancelable(false)
+            .setPositiveButton("Intentar de nuevo") { _, _ -> authenticateBeforeOpening() }
+            .setNegativeButton("Salir") { _, _ -> finish() }
+            .show()
+    }
+
+    private fun openFinancialWorkspace() {
+        if (workspaceOpened || isFinishing) return
+        workspaceOpened = true
         val web = WebView(this)
         financeWebView = web
         web.settings.javaScriptEnabled = true
@@ -56,8 +182,7 @@ class MainActivity : Activity() {
             }
 
             override fun shouldOverrideUrlLoading(
-                view: WebView?,
-                request: android.webkit.WebResourceRequest?
+                view: WebView?, request: android.webkit.WebResourceRequest?
             ): Boolean {
                 val uri = request?.url ?: return true
                 return uri.scheme != "file" || !uri.path.orEmpty().startsWith("/android_asset/")
@@ -71,10 +196,7 @@ class MainActivity : Activity() {
         }
         web.webChromeClient = object : WebChromeClient() {
             override fun onJsConfirm(
-                view: WebView?,
-                url: String?,
-                message: String?,
-                result: JsResult?
+                view: WebView?, url: String?, message: String?, result: JsResult?
             ): Boolean {
                 AlertDialog.Builder(this@MainActivity)
                     .setMessage(message.orEmpty())
@@ -86,8 +208,7 @@ class MainActivity : Activity() {
             }
 
             override fun onShowFileChooser(
-                webView: WebView?,
-                filePathCallback: ValueCallback<Array<Uri>>?,
+                webView: WebView?, filePathCallback: ValueCallback<Array<Uri>>?,
                 fileChooserParams: FileChooserParams?
             ): Boolean {
                 if (filePathCallback == null) return false
@@ -118,10 +239,8 @@ class MainActivity : Activity() {
         root.addView(web)
         root.setOnApplyWindowInsetsListener { v, i ->
             v.setPadding(
-                i.systemWindowInsetLeft,
-                i.systemWindowInsetTop,
-                i.systemWindowInsetRight,
-                i.systemWindowInsetBottom
+                i.systemWindowInsetLeft, i.systemWindowInsetTop,
+                i.systemWindowInsetRight, i.systemWindowInsetBottom
             )
             i
         }
@@ -131,6 +250,11 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Android API")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == DEVICE_CREDENTIAL_REQUEST_CODE) {
+            if (resultCode == RESULT_OK) openFinancialWorkspace()
+            else showAuthenticationRetry("No se desbloqueó la aplicación. Inténtalo de nuevo.")
+            return
+        }
         if (requestCode == VOICE_REQUEST_CODE) {
             val results = if (resultCode == RESULT_OK) {
                 data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)
