@@ -1,6 +1,7 @@
 const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const vm=require('node:vm');
 const source=fs.readFileSync(require('node:path').join(__dirname,'../app/src/main/assets/engines/voice-command.js'),'utf8');
-function parser(primaryCurrency='DOP'){const context={MiSueldoCurrencyCatalog:{valid:x=>/^[A-Z]{3}$/.test(String(x).toUpperCase())}};vm.runInNewContext(source,context);return text=>context.MiSueldoVoiceCommand.parse(text,{primaryCurrency});}
+const currencyCatalog=require('../app/src/main/assets/engines/currency-catalog.js');
+function parser(primaryCurrency='DOP'){const context={MiSueldoCurrencyCatalog:currencyCatalog};vm.runInNewContext(source,context);return text=>context.MiSueldoVoiceCommand.parse(text,{primaryCurrency});}
 test('interpreta gastos cotidianos por voz sin guardar movimientos',()=>{
  const parse=parser();
  const result=parse('Registra 50 pesos dominicanos de pasaje');
@@ -61,4 +62,12 @@ test('registra por voz solo importe y concepto usando la moneda principal sin pe
  assert.equal(expense.ok,true);assert.equal(expense.draft.amount,'18.50');assert.equal(expense.draft.category,'Transporte');assert.equal(expense.draft.currency,'EUR');
  const income=parser('USD')('Recibí 900 de sueldo');
  assert.equal(income.ok,true);assert.equal(income.draft.amount,'900');assert.equal(income.draft.category,'Sueldo');assert.equal(income.draft.currency,'USD');
+});
+
+test('valida importes de voz con la precisión ISO 4217 sin redondear ni perder exactitud',()=>{
+ const dop=parser('DOP')('Gasté 18.501 en transporte');assert.equal(dop.ok,false);assert.equal(dop.reason,'amount_invalid');
+ const jpy=parser('JPY')('Gasté 18.5 en transporte');assert.equal(jpy.ok,false);assert.equal(jpy.reason,'amount_invalid');
+ const bhd=parser('BHD')('Gasté 18.501 en transporte');assert.equal(bhd.ok,true);assert.equal(bhd.draft.amount,'18.501');
+ const zero=parser('DOP')('Gasté 0 en transporte');assert.equal(zero.ok,false);assert.equal(zero.reason,'amount_invalid');
+ const huge=parser('USD')('Gasté 999999999999999999999 en transporte');assert.equal(huge.ok,false);assert.equal(huge.reason,'amount_invalid');
 });
