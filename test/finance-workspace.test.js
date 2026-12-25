@@ -155,7 +155,7 @@ test('workspace detecta rollback silencioso que no restaura el estado financiero
  const {storage}=activated(),before=storage.map.get(A.STORAGE_KEY);
  let writes=0;
  const unstable={getItem:k=>storage.getItem(k),setItem:(k,v)=>{writes++;if(writes===1)storage.setItem(k,v+'contenido-corrupto');},removeItem:k=>storage.removeItem(k)};
- assert.throws(()=>W.adjustBalance(unstable,'legacy-cash',90000,'rollback-silent','2026-04-06','Prueba'),/no se pudo verificar la restauración/i);
+ assert.throws(()=>W.adjustBalance(unstable,'legacy-cash',85000,'rollback-silent','2026-04-06','Prueba'),/no se pudo verificar la restauración/i);
  assert.notEqual(storage.map.get(A.STORAGE_KEY),before);
  assert.equal(writes,2);
 });
