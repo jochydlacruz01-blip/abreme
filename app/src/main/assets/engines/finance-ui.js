@@ -292,7 +292,7 @@ function openFirstStep(target){
      if(!from||!to||from.currency!==draft.currency||to.currency!==draft.currency){say('Las dos cuentas deben existir y usar '+draft.currency+'. No se guardó nada.');return;}
      if(draft.operation==='deposit'&&!(from.kind==='cash'||/\b(efectivo|caja)\b/i.test(from.name))){say('Un depósito debe salir de una cuenta de efectivo o caja. Selecciona el origen correcto.');return;}
      if(draft.operation==='withdraw'&&!(to.kind==='cash'||/\b(efectivo|caja)\b/i.test(to.name))){say('Un retiro debe llegar a una cuenta de efectivo o caja. Selecciona el destino correcto.');return;}
-     if(draft.operation==='card_payment'&&(to.kind!=='credit_card'||from.kind==='credit_card')){say('Para pagar una tarjeta, elige una cuenta de efectivo, banco o ahorro como origen y una tarjeta de crédito como destino.');return;}\n      try{cents(amount,from.currency);}catch(err){say(err.message||'Revisa el importe antes de confirmar.');return;}
+     if(draft.operation==='card_payment'&&(to.kind!=='credit_card'||from.kind==='credit_card')){say('Para pagar una tarjeta, elige una cuenta de efectivo, banco o ahorro como origen y una tarjeta de crédito como destino.');return;}\n      if(draft.operation==='card_payment'&&(to.kind!=='credit_card'||from.kind==='credit_card')){say('Para pagar una tarjeta, elige una cuenta de efectivo, banco o ahorro como origen y una tarjeta de crédito como destino.');return;}try{cents(amount,from.currency);}catch(err){say(err.message||'Revisa el importe antes de confirmar.');return;}
      const form=document.querySelector('form[data-finance-action="transfer"]');
      if(!form){say('No está disponible el formulario de transferencias.');return;}
      form.elements.namedItem('fromAccountId').value=fromAccountId;
@@ -342,7 +342,7 @@ function openFirstStep(target){
     form.elements.namedItem('category').value=category;
     form.elements.namedItem('amount').value=amount;
     const spokenDay=new Date();if(draft.date==='yesterday')spokenDay.setDate(spokenDay.getDate()-1);const movementDate=[spokenDay.getFullYear(),String(spokenDay.getMonth()+1).padStart(2,'0'),String(spokenDay.getDate()).padStart(2,'0')].join('-');form.elements.namedItem('date').value=movementDate;
-    form.elements.namedItem('note').value=note;
+    form.elements.namedItem('note').value=note||(draft.operation==='card_payment'?'Pago de tarjeta de crédito · '+to.name:'');
     host.hidden=true;host.innerHTML='';draft=null;
     say('Confirmación recibida. Guardando mediante el registro financiero habitual…');
     form.requestSubmit();
