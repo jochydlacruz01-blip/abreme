@@ -267,7 +267,7 @@ function openFirstStep(target){
     host.hidden=false;
     $('finance-voice-from').value=source;
     $('finance-voice-to').value=destination;
-    if(!sourcePool.length)say(draft.operation==='deposit'?'No existe una cuenta de efectivo o caja. Créala para registrar un depósito.':'Primero crea las cuentas de origen y destino.');
+    if(!sourcePool.length)say('No hay una cuenta de origen disponible en '+draft.currency+'.');\n    else if(!destinationPool.length)say(draft.operation==='withdraw'?'No existe una cuenta de efectivo o caja donde recibir el retiro. Créala primero.':'No hay una cuenta de destino disponible.');
     else if(source&&destination)say('Reconocí las cuentas indicadas. Revisa los datos y confirma para guardar.');
     else say('No pude identificar con certeza una de las cuentas por su nombre. Selecciónala antes de guardar.');
     $('finance-voice-cancel').addEventListener('click',cancel);
@@ -279,7 +279,7 @@ function openFirstStep(target){
      const currentState=W.getState(localStorage),from=currentState.accounts.find(a=>a.id===fromAccountId),to=currentState.accounts.find(a=>a.id===toAccountId);
      if(!from||!to||from.currency!==draft.currency||to.currency!==draft.currency){say('Las dos cuentas deben existir y usar '+draft.currency+'. No se guardó nada.');return;}
      if(draft.operation==='deposit'&&!(from.kind==='cash'||/\b(efectivo|caja)\b/i.test(from.name))){say('Un depósito debe salir de una cuenta de efectivo o caja. Selecciona el origen correcto.');return;}
-     if(draft.operation==='withdraw'&&!(to.kind==='cash'||/\\b(efectivo|caja)\\b/i.test(to.name))){say('Un retiro debe llegar a una cuenta de efectivo o caja. Selecciona el destino correcto.');return;}\n     try{cents(amount,from.currency);}catch(err){say(err.message||'Revisa el importe antes de confirmar.');return;}
+     if(draft.operation==='withdraw'&&!(to.kind==='cash'||/\b(efectivo|caja)\b/i.test(to.name))){say('Un retiro debe llegar a una cuenta de efectivo o caja. Selecciona el destino correcto.');return;}\n     try{cents(amount,from.currency);}catch(err){say(err.message||'Revisa el importe antes de confirmar.');return;}
      const form=document.querySelector('form[data-finance-action="transfer"]');
      if(!form){say('No está disponible el formulario de transferencias.');return;}
      form.elements.namedItem('fromAccountId').value=fromAccountId;
