@@ -1275,6 +1275,7 @@ test('revertir un pago de tarjeta restaura la deuda inicial y respeta el límite
  assert.equal(E.validateState(s),true);
 });
 
+test('validateState rechaza cierres con referencias a movimientos inexistentes o ajenos',()=>{let s=base();s=E.postTransaction(s,{id:'close-valid-income',type:'income',accountId:'cash',category:'Sueldo',amount:5000,date:'2026-05-10'});const closed=E.closeMonth(s,'2026-05','DOP','close-reference-check','2026-05-31');const phantom=structuredClone(closed);phantom.monthlyClosures[0].snapshot.transactionIds.push('transaction-does-not-exist');assert.throws(()=>E.validateState(phantom),/movimientos inexistentes o ajenos/);const wrongPeriod=structuredClone(closed);wrongPeriod.monthlyClosures[0].snapshot.transactionIds.push('close-reference-outside');wrongPeriod.transactions.push({id:'close-reference-outside',type:'income',accountId:'cash',category:'Sueldo',amount:100,date:'2026-04-10'});assert.throws(()=>E.validateState(wrongPeriod),/movimientos inexistentes o ajenos/);const valid=E.importBackup(E.exportBackup(closed));assert.deepEqual(valid.monthlyClosures[0].snapshot.transactionIds,['close-valid-income']);});
 test('validateState rechaza respaldos con dos cierres activos para el mismo mes y moneda',()=>{
  const s=base();
  const first=E.closeMonth(s,'2026-05','DOP','backup-active-close-one','2026-05-31');
