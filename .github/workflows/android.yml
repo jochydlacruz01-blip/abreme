@@ -56,6 +56,9 @@ jobs:
       - name: Build Release Android App Bundle (unsigned CI build)
         run: gradle bundleRelease
 
+      - name: Run Android Lint
+        run: gradle lint
+
       - name: Validate AAB and generated universal APK with Bundletool
         shell: bash
         run: |
