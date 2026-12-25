@@ -1,6 +1,8 @@
 const test=require('node:test');const assert=require('node:assert/strict');
 const E=require('../app/src/main/assets/engines/finance-engine.js');
+const C=require('../app/src/main/assets/engines/currency-catalog.js');
 global.MiSueldoFinance=E;
+global.MiSueldoCurrencyCatalog=C;
 const A=require('../app/src/main/assets/engines/storage-adapter.js');
 const legacy=()=>({movs:[
 {id:'m1',tipo:'i',cat:'Sueldo',monto:125000,fecha:'2026-02-01',nota:'Nómina'},
@@ -241,4 +243,12 @@ test('la migración registra la moneda principal elegida sin imponer DOP',()=>{
  const result=A.migrateLegacyDatabase(legacy(),{currency:'EUR',migrationDate:'2026-06-01'});
  assert.equal(result.data.settings.primaryCurrency,'EUR');
  assert.equal(result.data.accounts[0].currency,'EUR');
+});
+
+test('rechaza códigos de moneda con formato válido pero no incluidos en ISO 4217',()=>{
+ assert.throws(()=>A.migrateLegacyDatabase(legacy(),{currency:'ZZZ'}),/ISO 4217/);
+ assert.throws(()=>A.migrateLegacyDatabase(legacy(),{currency:'XXX'}),/ISO 4217/);
+ const envelope=A.migrateLegacyDatabase(legacy(),{currency:'DOP'});
+ envelope.data.accounts[0].currency='ZZZ';
+ assert.throws(()=>A.importStorageBackup(envelope),/ISO 4217/);
 });
