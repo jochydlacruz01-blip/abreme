@@ -3,7 +3,7 @@ test('catálogo incluye monedas internacionales y excluye códigos históricos o
  for(const code of ['DOP','USD','EUR','GBP','JPY','KRW','KWD','BHD','XOF','XCG','ZWG'])assert.equal(C.valid(code),true,code);
  for(const code of ['BGN','ANG','ZWL'])assert.equal(C.valid(code),true,code);
  for(const code of ['XAU','XTS','XXX'])assert.equal(C.valid(code),false,code);
- for(const code of ['BGN','ANG','ZWL'])assert.equal(C.list().some(x=>x.code===code),false,'no debe ofrecer '+code para nuevas cuentas);
+ for(const code of ['BGN','ANG','ZWL'])assert.equal(C.list().some(x=>x.code===code),false,'no debe ofrecer '+code+' para nuevas cuentas);
  assert.equal(new Set(C.CODES).size,C.CODES.length);
 });
 test('precisión ISO respeta monedas sin decimales, con dos y tres',()=>{
