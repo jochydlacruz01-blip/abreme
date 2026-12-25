@@ -4,13 +4,24 @@
 const fail=m=>{throw new Error(m)};
 const validDate=s=>{if(typeof s!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(s))return false;const d=new Date(s+'T00:00:00Z');return !Number.isNaN(d.valueOf())&&d.toISOString().slice(0,10)===s;};
 const validMonth=s=>{if(typeof s!=='string'||!/^\d{4}-\d{2}$/.test(s))return false;const [y,m]=s.split('-').map(Number);return y>=1&&m>=1&&m<=12;};
+function validateCurrencies(state){
+ const C=root.MiSueldoCurrencyCatalog;
+ if(!C||typeof C.valid!=='function')fail('Catálogo de monedas no disponible para validar los datos financieros');
+ const check=code=>{if(code!==undefined&&code!==null&&!C.valid(code))fail('Código de moneda ISO 4217 no admitido: '+code);};
+ check(state.settings?.primaryCurrency);
+ (state.accounts||[]).forEach(x=>check(x.currency));
+ (state.debts||[]).forEach(x=>check(x.currency));
+ (state.goals||[]).forEach(x=>check(x.currency));
+ (state.budgets||[]).forEach(x=>check(x.currency));
+ (state.monthlyClosures||[]).forEach(x=>check(x.currency));
+}
 function migrateLegacyDatabase(legacy,options={}){
  const E=root.MiSueldoFinance;
  if(!E)fail('Motor financiero no disponible');
  if(!legacy||typeof legacy!=='object'||!Array.isArray(legacy.movs)||!Array.isArray(legacy.fijos)||!legacy.pres||typeof legacy.pres!=='object'||Array.isArray(legacy.pres))fail('Base heredada inválida');
  if(options.migrationDate!==undefined&&!validDate(options.migrationDate))fail('Fecha de migración inválida');
  const currency=options.currency;
- if(!/^[A-Z]{3}$/.test(currency))fail('Moneda inválida');
+ if(!root.MiSueldoCurrencyCatalog?.valid(currency))fail('Moneda ISO 4217 no admitida');
  for(const [category,limit] of Object.entries(legacy.pres)){
   if(typeof category!=='string'||!category.trim()||!Number.isSafeInteger(limit)||limit<=0)fail('Presupuesto heredado inválido');
  }
@@ -43,7 +54,7 @@ function loadOrMigrate(storage,legacy,options={}){
  if(existing!==null){
   let envelope;try{envelope=JSON.parse(existing)}catch(e){fail('Los datos financieros nuevos están dañados; no se sobrescribirán');}
   if(!envelope||envelope.app!=='MiSueldo'||envelope.storageSchema!==1||!envelope.data)fail('Versión de almacenamiento no compatible');
-  root.MiSueldoFinance.validateState(envelope.data);root.MiSueldoFinance.accountBalances(envelope.data);
+  root.MiSueldoFinance.validateState(envelope.data);validateCurrencies(envelope.data);root.MiSueldoFinance.accountBalances(envelope.data);
   return {state:envelope.data,migrated:false};
  }
  const envelope=migrateLegacyDatabase(legacy,options),serialized=JSON.stringify(envelope);
@@ -80,7 +91,7 @@ function validatePreservedBudgets(preserved){
 }
 function exportStorageBackup(envelope){
  if(!envelope||envelope.app!=='MiSueldo'||envelope.storageSchema!==1||!envelope.data)fail('Respaldo financiero inválido');
- root.MiSueldoFinance.validateState(envelope.data);root.MiSueldoFinance.accountBalances(envelope.data);
+ root.MiSueldoFinance.validateState(envelope.data);validateCurrencies(envelope.data);root.MiSueldoFinance.accountBalances(envelope.data);
  const preserved=validatePreservedBudgets(envelope.legacyPreserved||{pres:{}});
  return JSON.stringify({app:'MiSueldo',storageSchema:1,migratedFrom:envelope.migratedFrom||'unknown',data:envelope.data,legacyPreserved:preserved});
 }
@@ -107,7 +118,7 @@ function replaceStorageBackup(storage,raw,expectedCurrentRaw){
 function importStorageBackup(raw){
  let envelope;try{envelope=typeof raw==='string'?JSON.parse(raw):raw}catch(e){fail('Respaldo ilegible');}
  if(!envelope||envelope.app!=='MiSueldo'||envelope.storageSchema!==1||!envelope.data)fail('Respaldo incompatible');
- root.MiSueldoFinance.validateState(envelope.data);root.MiSueldoFinance.accountBalances(envelope.data);
+ root.MiSueldoFinance.validateState(envelope.data);validateCurrencies(envelope.data);root.MiSueldoFinance.accountBalances(envelope.data);
  const preserved=validatePreservedBudgets(envelope.legacyPreserved||{pres:{}});
  return JSON.parse(JSON.stringify({app:'MiSueldo',storageSchema:1,migratedFrom:envelope.migratedFrom||'unknown',data:envelope.data,legacyPreserved:preserved}));
 }
