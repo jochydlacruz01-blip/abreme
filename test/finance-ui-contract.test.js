@@ -374,6 +374,25 @@ test('la restauración lee archivos con FileReader compatible con WebView y repo
  assert.match(ui,/No se seleccionó ningún respaldo/);
 });
 
+test('la restauración y el reemplazo escriben el respaldo validado en el almacenamiento real',()=>{
+ const sandbox={console};
+ vm.createContext(sandbox);
+ for(const file of ['engines/currency-catalog.js','engines/finance-engine.js','engines/storage-adapter.js']){
+  vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),sandbox,{filename:file});
+ }
+ const adapter=sandbox.MiSueldoStorageAdapter,engine=sandbox.MiSueldoFinance;
+ const makeBackup=currency=>{const state=engine.createState();state.settings.primaryCurrency=currency;return adapter.exportStorageBackup({app:'MiSueldo',storageSchema:1,data:state,legacyPreserved:{pres:{}}});};
+ const store=()=>{const values=new Map();return {getItem:key=>values.has(key)?values.get(key):null,setItem:(key,value)=>values.set(key,String(value)),removeItem:key=>values.delete(key)};};
+ const storage=store(),usd=makeBackup('USD'),eur=makeBackup('EUR');
+ const restored=adapter.restoreStorageBackup(storage,usd);
+ assert.equal(restored.restored,true);
+ assert.equal(adapter.importStorageBackup(storage.getItem(adapter.STORAGE_KEY)).data.settings.primaryCurrency,'USD');
+ const replaced=adapter.replaceStorageBackup(storage,eur,storage.getItem(adapter.STORAGE_KEY));
+ assert.equal(replaced.replaced,true);
+ assert.equal(adapter.importStorageBackup(storage.getItem(adapter.STORAGE_KEY)).data.settings.primaryCurrency,'EUR');
+ assert.throws(()=>adapter.restoreStorageBackup(storage,usd),/Ya existen datos financieros/);
+});
+
 test('las copias de seguridad se explican con tres acciones claras y conservan recuperación avanzada',()=>{
  assert.match(html,/Copias de seguridad/);
  assert.match(html,/Guardar copia de seguridad/);
