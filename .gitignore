@@ -1,0 +1,35 @@
+# Android / Gradle outputs
+.gradle/
+**/build/
+local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Android Studio / IDE
+.idea/
+*.iml
+*.hprof
+
+# Generated Android packages and reports
+*.apk
+*.aab
+*.apks
+*.mapping
+*.log
+
+# Signing material and private configuration
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.pem
+*.key
+key.properties
+secrets.properties
+.env
+.env.*.local
+
+# OS metadata
+.DS_Store
+Thumbs.db
