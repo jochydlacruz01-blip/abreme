@@ -272,12 +272,12 @@ test('la pantalla de inicio ofrece accesos directos a las tareas cotidianas',()=
 
 test('el dashboard incluye evolución mensual y distribución de gastos por moneda',()=>{
  assert.match(html,/id="finance-dashboard-insights"/);
- assert.match(ui,/function renderDashboardInsights\(state,selectedMonth\)/);
+ assert.match(ui,/function renderDashboardInsights\\(state,selectedMonth\\)/);
  assert.match(ui,/Evolución de ingresos y gastos/);
  assert.match(ui,/Gastos por categoría/);
- assert.match(ui,/W\.reportByCategory\(localStorage,key,currency\)/);\n assert.match(ui,/expenseCategories/);
+ assert.match(ui,/W\\.reportByCategory\\(localStorage,key,currency\\)/);
+ assert.match(ui,/expenseCategories/);
 });
-
 
 test('la navegación separa movimientos de solo lectura, registro manual y reportes',()=>{
  const groups=[...ui.matchAll(/\{id:'([^']+)',label:'([^']+)'\}/g)].map(m=>m[2]);
