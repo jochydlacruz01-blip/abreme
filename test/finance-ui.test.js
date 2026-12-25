@@ -2,6 +2,7 @@ const test=require('node:test');const assert=require('node:assert/strict');const
 const ui=fs.readFileSync('app/src/main/assets/engines/finance-ui.js','utf8');
 const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
 test('el controlador financiero de interfaz tiene sintaxis JavaScript válida',()=>{assert.doesNotThrow(()=>new vm.Script(ui));});
+test('el primer paso de crear cuenta abre la pestaña Organizar existente',()=>{assert.match(ui,/target==='account'\?\{tab:'management',selector:'form\\\[data-finance-action="account"\\\]',field:'input\\\[name="name"\\\]'\}/);});
 test('la pantalla conserva el modo heredado y carga el espacio financiero después de sus servicios',()=>{
  assert.match(html,/id="finance-activate"/);
  assert.match(html,/data-finance-action="transaction"/);
