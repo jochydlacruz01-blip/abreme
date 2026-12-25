@@ -1,4 +1,6 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
+
+dependencies { implementation("androidx.biometric:biometric:1.1.0") }
 val uploadStoreFile = providers.environmentVariable("MISUELDO_UPLOAD_STORE_FILE").orNull
 val uploadStorePassword = providers.environmentVariable("MISUELDO_UPLOAD_STORE_PASSWORD").orNull
 val uploadKeyAlias = providers.environmentVariable("MISUELDO_UPLOAD_KEY_ALIAS").orNull
