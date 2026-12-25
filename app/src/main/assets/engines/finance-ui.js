@@ -516,7 +516,7 @@ $('finance-activate').addEventListener('click',()=>{
  const legacy=JSON.parse(localStorage.getItem('db')||'{"movs":[],"fijos":[],"pres":{}}');
  const selectedCurrency=$('finance-onboarding-currency').value;if(!C.valid(selectedCurrency))throw Error('Selecciona primero tu moneda principal.');const preview=MiSueldoStorageAdapter.previewLegacyMigration(legacy,{currency:selectedCurrency,migrationDate:today()});
  const summary=preview.summary,hasLegacyData=Number(summary.transactions||0)+Number(summary.recurrences||0)+Number(summary.preservedBudgets||0)>0;
- if(hasLegacyData&&!confirm('Encontramos información de tu versión anterior. Se copiará al nuevo espacio sin borrar el registro original. ¿Quieres continuar?'))return;
+ if(hasLegacyData&&!confirm('Encontramos información de tu versión anterior. Sus importes históricos se conservarán en DOP, sin convertirlos. Tu moneda principal elegida se guardará por separado. Se copiarán los datos sin borrar el registro original. ¿Quieres continuar?'))return;
  W.activate(localStorage,preview.envelope);savePrimaryCurrency(selectedCurrency);status(hasLegacyData?'Tus datos anteriores se conservaron y se copiaron al nuevo espacio.':'Tu espacio está listo. Vamos a crear tu primera cuenta.');refresh();
  }catch(e){status(e.message,true);}
 });
