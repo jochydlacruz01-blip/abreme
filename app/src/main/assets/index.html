@@ -955,7 +955,7 @@ body{
   <label class="finance-field">Categoría<input name="category" data-category-field list="finance-expense-categories" required placeholder="Ej. Vivienda o salario"></label>
   <label class="finance-field">Importe de cada vez<input name="amount" required inputmode="decimal" placeholder="Importe"></label>
   <label class="finance-field">Frecuencia<select name="frequency"><option value="monthly">Mensual</option><option value="daily">Diaria</option><option value="weekly">Semanal</option><option value="biweekly">Quincenal (cada 14 días)</option><option value="custom">Personalizada</option></select></label>
-  <label class="finance-field">Cada cuánto se repite<input name="interval" type="number" min="1" max="365" value="1"></label>
+  <label class="finance-field">Intervalo (diaria, semanal, mensual o personalizada)<input name="interval" type="number" min="1" max="365" value="1"></label>
   <label class="finance-field">Unidad para frecuencia personalizada<select name="unit"><option value="day">Días</option><option value="week">Semanas</option><option value="month">Meses</option></select></label>
   <label class="finance-field">Día del mes (solo para frecuencia mensual)<input name="day" type="number" min="1" max="31" placeholder="Vacío: mismo día de inicio"></label>
   <button>Guardar movimiento programado</button>
