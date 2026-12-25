@@ -9,7 +9,9 @@ test('la pantalla inicial permite restaurar un respaldo sin activar ni crear dat
  assert.match(html,/id="finance-onboarding-restore"/);
  assert.match(html,/id="finance-onboarding-backup-file" type="file"/);
  assert.match(ui,/finance-onboarding-backup-file.*?\.click\(\)/s);
+ assert.match(ui,/const input=e\.currentTarget,file=input\.files\?\.\[0\]/);
  assert.match(ui,/if\(restoreBackup\(raw\)\)\{refresh\(\)/);
+ assert.match(ui,/finally\{input\.value='';\}/);
  assert.match(ui,/function restoreBackup\(raw\)/);
 });
 const actions=[...new Set([...html.matchAll(/data-finance-action="([^"]+)"/g)].map(m=>m[1]))];
