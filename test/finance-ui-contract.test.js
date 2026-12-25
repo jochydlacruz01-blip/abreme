@@ -391,3 +391,18 @@ test('los presupuestos explican su propósito y mantienen la eliminación como a
  assert.match(ui,/W\.setBudget\(localStorage/);
  assert.match(ui,/W\.removeBudget\(localStorage/);
 });
+
+
+test('los movimientos recurrentes explican su programación y protegen el historial al quitarlos',()=>{
+ assert.match(html,/Programa ingresos o gastos que se repiten/);
+ assert.match(html,/¿Qué movimiento se repite\?/);
+ assert.match(html,/¿Es un ingreso o un gasto\?/);
+ assert.match(html,/¿En qué cuenta se registra\?/);
+ assert.match(html,/¿Qué día del mes se repite\?/);
+ assert.match(html,/<summary>Administrar movimientos programados<\/summary>/);
+ assert.match(html,/Los movimientos ya generados no se duplican/);
+ assert.match(html,/no elimina los movimientos que ya se registraron/);
+ assert.match(ui,/W\.addRecurrence\(localStorage/);
+ assert.match(ui,/W\.generateRecurring\(localStorage/);
+ assert.match(ui,/W\.removeRecurrence\(localStorage/);
+});
