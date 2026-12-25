@@ -85,7 +85,7 @@ test('interpreta tres decimales según la precisión de la moneda principal',()=
 });
 
 test('no elige automáticamente entre varios importes mencionados en una frase',()=>{
- const result=parse('Gasté 200 en comida y 50 en transporte',{primaryCurrency:'DOP'});
+ const result=parser('DOP')('Gasté 200 en comida y 50 en transporte');
  assert.equal(result.ok,false);
  assert.equal(result.reason,'amount_ambiguous');
  assert.match(result.message,/un solo importe/);
