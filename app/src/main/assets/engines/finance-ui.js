@@ -437,11 +437,11 @@ function normalizeBankAmount(value,currency){
 function parseBankCsv(text,accountId){
  const currency=accountCurrency(accountId),rows=parseCsv(text);
  if(rows.length<2)throw Error('El extracto no contiene movimientos.');if(rows.length>5001)throw Error('El extracto supera el máximo de 5.000 movimientos por importación. Divide el archivo por periodos.');
- const normalizeHeader=value=>value.trim().toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[\\s_-]+/g,'');
+ const normalizeHeader=value=>value.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[\s_-]+/g,'');
  const aliases={
   date:['date','fecha','fechamovimiento','fechavalor'],
   amount:['amount','importe','monto','valor'],
-  direction:['direction','direccion','tipo','movimiento'],
+  direction:['direction','direccion','tipo','movimiento','tipodemovimiento','tipodetransaccion'],
   reference:['reference','referencia','ref','numerooperacion','nrooperacion'],
   description:['description','descripcion','concepto','detalle'],
   currency:['currency','moneda','divisa']
@@ -455,7 +455,7 @@ function parseBankCsv(text,accountId){
  for(const required of ['date','amount','direction'])if(columns[required]<0)throw Error('No identificamos las columnas necesarias. El archivo debe incluir Fecha, Importe y Tipo de movimiento (débito o crédito).');
  return rows.map((r,i)=>{
   const get=name=>columns[name]<0?'':(r[columns[name]]||'').trim();
-  const rawDirection=get('direction').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'');
+  const rawDirection=get('direction').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
   const direction=({debit:'debit',debito:'debit',cargo:'debit',retiro:'debit',egreso:'debit',credit:'credit',credito:'credit',abono:'credit',deposito:'credit',ingreso:'credit'})[rawDirection];
   if(!direction)throw Error('No reconocemos el tipo de movimiento de la fila '+(i+2)+'. Usa débito/cargo o crédito/abono.');
   const rowCurrency=(get('currency')||currency).toUpperCase();
