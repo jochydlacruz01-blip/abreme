@@ -706,6 +706,9 @@ test('registro auditado de extracto exige confirmación y selección manual de c
  assert.equal(out.record.action,'bank.statement.reconciled');
  assert.equal(out.record.confirmed.length,2);
  assert.equal(out.record.entityId,'bank');
+ assert.deepEqual(out.record.unmatchedLedger,[]);
+ assert.equal(out.record.summary.unmatchedLedger,0);
+ assert.equal(out.analysis.unmatchedLedger.length,0);
  assert.deepEqual(E.accountBalances(out.state),before);
  assert.equal(E.bankStatementHistory(out.state,'bank').length,1);
  assert.equal(E.bankStatementHistory(out.state,'cash').length,0);
