@@ -41,6 +41,19 @@ function populateCurrencySelects(){
 }
 function savePrimaryCurrency(code){if(!C.valid(code))throw Error('Selecciona una moneda ISO 4217 válida.');if(active())W.setPrimaryCurrency(localStorage,code);const p=preferences();p.primaryCurrency=code;localStorage.setItem(PREF_KEY,JSON.stringify(p));document.querySelectorAll('[data-currency-options]').forEach(el=>el.value=code);const onboarding=$('finance-onboarding-currency');if(onboarding)onboarding.value=code;}
 function readSelectedFile(file){
+ // En Android, leer directamente el Uri SAF evita depender del File proxy de WebView,
+ // que en algunos proveedores puede entregar un FileReader vacío aunque el documento tenga datos.
+ if(window.Android&&typeof window.Android.leerArchivoSeleccionado==='function'){
+  try{
+   const result=window.Android.leerArchivoSeleccionado();
+   if(typeof result==='string'&&result.startsWith('OK:')){
+    const binary=atob(result.slice(3)),bytes=new Uint8Array(binary.length);
+    for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+    return Promise.resolve(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+   }
+   if(typeof result==='string'&&result.startsWith('ERROR:'))return Promise.reject(new Error(result.slice(6)||'No se pudo leer el documento seleccionado.'));
+  }catch(error){return Promise.reject(error);}
+ }
  return new Promise((resolve,reject)=>{
   if(typeof FileReader==='function'){
    const reader=new FileReader();
