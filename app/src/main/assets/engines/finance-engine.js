@@ -265,7 +265,8 @@ function recordBankStatementReconciliation(state,statement,decisions,auditId){
   }else if(d.action==='ignore'&&row.status==='exact')fail('Una coincidencia exacta requiere confirmación o dejarse pendiente');
   if(row.status==='probable'&&d.action==='confirm'&&!d.transactionId)fail('La coincidencia probable requiere selección manual');
  }
- const remainingLedger=analysis.unmatchedLedger.filter(x=>!confirmedTransactions.has(x.transactionId));
+ const account=state.accounts.find(a=>a.id===analysis.accountId);
+ const remainingLedger=state.transactions.filter(t=>t.date<=analysis.statementDate&&(t.accountId===account.id||((t.type==='transfer'||t.type==='exchange')&&t.toAccountId===account.id))&&!confirmedTransactions.has(t.id)).map(t=>({transactionId:t.id,date:t.date,amount:t.accountId===account.id?(['income','debt_payment_reversal'].includes(t.type)?t.amount:-t.amount):(t.type==='exchange'?t.toAmount:t.amount),description:t.note||t.category||''}));
  const finalizedAnalysis={...analysis,unmatchedLedger:remainingLedger,summary:{...analysis.summary,unmatchedLedger:remainingLedger.length}};
  const s=clone(state);
  const record={id:auditId,action:'bank.statement.reconciled',entityId:analysis.accountId,date:analysis.statementDate,amount:confirmed.length,fingerprint,currency:analysis.currency,statementDate:analysis.statementDate,summary:finalizedAnalysis.summary,confirmed,pending:analysis.results.filter(r=>decisionMap.get(r.statementId).action==='pending').map(r=>({statementId:r.statementId,status:r.status})),ignored:analysis.results.filter(r=>decisionMap.get(r.statementId).action==='ignore').map(r=>r.statementId),unmatchedLedger:remainingLedger.map(x=>x.transactionId)};
