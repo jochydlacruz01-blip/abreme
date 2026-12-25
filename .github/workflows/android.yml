@@ -72,6 +72,24 @@ jobs:
           universal_apk="$RUNNER_TEMP/primordiasfinanc-universal.apk"
           unzip -p "$apks" universal.apk > "$universal_apk"
           sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          aapt="$(find "$sdk_root/build-tools" -type f -name aapt -perm -u+x | sort -V | tail -n1)"
+          if [[ -z "$aapt" ]]; then
+            echo "::error::Android aapt was not found in the installed build tools."
+            exit 1
+          fi
+          badging="$("$aapt" dump badging "$universal_apk")"
+          if grep -q "application-debuggable" <<< "$badging"; then
+            echo "::error::The release AAB produced a debuggable APK."
+            exit 1
+          fi
+          if ! grep -q "package: name='com.isaias.misueldo' versionCode='1' versionName='1.0'" <<< "$badging"; then
+            echo "::error::The generated release APK has an unexpected package or version."
+            exit 1
+          fi
+          if ! grep -q "targetSdkVersion:'36'" <<< "$badging"; then
+            echo "::error::The generated release APK does not target API 36."
+            exit 1
+          fi
           zipalign="$(find "$sdk_root/build-tools" -type f -name zipalign -perm -u+x | sort -V | tail -n1)"
           if [[ -z "$zipalign" ]]; then
             echo "::error::Android zipalign was not found in the installed build tools."
