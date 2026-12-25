@@ -657,6 +657,40 @@ test('el reporte mensual desglosa categorías y refleja reversión en la categor
 });
 
 
+test('las recurrencias admiten frecuencias diaria, semanal, quincenal, mensual e intervalo personalizado',()=>{
+ let state=E.createState();
+ state=E.addAccount(state,{id:'recurrence-schedule-cash',name:'Efectivo',currency:'DOP',openingBalance:100000,createdAt:'2026-01-01',kind:'cash'});
+ const rules=[
+  {id:'daily-rule',type:'expense',accountId:'recurrence-schedule-cash',category:'Diario',amount:100,frequency:'daily',interval:3,startDate:'2026-02-01'},
+  {id:'weekly-rule',type:'expense',accountId:'recurrence-schedule-cash',category:'Semanal',amount:100,frequency:'weekly',interval:1,startDate:'2026-02-02'},
+  {id:'biweekly-rule',type:'expense',accountId:'recurrence-schedule-cash',category:'Quincenal',amount:100,frequency:'biweekly',startDate:'2026-02-01'},
+  {id:'monthly-rule',type:'expense',accountId:'recurrence-schedule-cash',category:'Mensual',amount:100,frequency:'monthly',interval:2,day:15,startDate:'2026-01-15'},
+  {id:'custom-rule',type:'expense',accountId:'recurrence-schedule-cash',category:'Personalizada',amount:100,frequency:'custom',interval:2,unit:'week',startDate:'2026-02-01'}
+ ];
+ for(const rule of rules)state=E.addRecurrence(state,rule);
+ const feb=E.generateRecurring(state,'2026-02');
+ const dates=(id)=>feb.state.transactions.filter(t=>t.recurrenceKey?.startsWith(id+'@')).map(t=>t.date);
+ assert.deepEqual(dates('daily-rule'),['2026-02-01','2026-02-04','2026-02-07','2026-02-10','2026-02-13','2026-02-16','2026-02-19','2026-02-22','2026-02-25','2026-02-28']);
+ assert.deepEqual(dates('weekly-rule'),['2026-02-02','2026-02-09','2026-02-16','2026-02-23']);
+ assert.deepEqual(dates('biweekly-rule'),['2026-02-01','2026-02-15']);
+ assert.deepEqual(dates('monthly-rule'),[]);
+ assert.deepEqual(dates('custom-rule'),['2026-02-01','2026-02-15']);
+ assert.equal(E.generateRecurring(feb.state,'2026-02').created,0);
+ const march=E.generateRecurring(feb.state,'2026-03');
+ assert.deepEqual(march.state.transactions.filter(t=>t.recurrenceKey?.startsWith('monthly-rule@')).map(t=>t.date),['2026-03-15']);
+});
+
+test('la frecuencia personalizada mensual respeta intervalos y ancla sin deriva de fin de mes',()=>{
+ let state=E.createState();
+ state=E.addAccount(state,{id:'custom-month-cash',name:'Efectivo',currency:'DOP',openingBalance:100000,createdAt:'2026-01-01',kind:'cash'});
+ state=E.addRecurrence(state,{id:'custom-month-rule',type:'expense',accountId:'custom-month-cash',category:'Mantenimiento',amount:100,frequency:'custom',interval:2,unit:'month',startDate:'2026-01-31'});
+ const feb=E.generateRecurring(state,'2026-02');
+ assert.equal(feb.created,0);
+ const mar=E.generateRecurring(feb.state,'2026-03');
+ assert.deepEqual(mar.state.transactions.map(t=>t.date),['2026-03-31']);
+ const may=E.generateRecurring(mar.state,'2026-05');
+ assert.deepEqual(may.state.transactions.map(t=>t.date),['2026-05-31']);
+});
 test('las reglas recurrentes no generan movimientos anteriores a su fecha real de inicio',()=>{
  let s=base();
  s=E.addRecurrence(s,{id:'midmonth-rule',type:'income',accountId:'cash',category:'Trabajo independiente',amount:25000,day:5,startDate:'2026-06-20',name:'Primer cobro'});
