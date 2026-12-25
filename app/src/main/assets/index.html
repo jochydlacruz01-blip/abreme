@@ -35,7 +35,7 @@ button:focus-visible{outline:3px solid #d6a94d;outline-offset:2px}
 .i{border:1px solid #e1ebe5;border-radius:12px;margin:7px 0;padding:12px;background:#fff;box-shadow:0 3px 12px #173f2b08;align-items:center;flex-wrap:wrap}
 .i b{color:#075b43}
 #finance-totals,#finance-accounts,#finance-debts,#finance-goals,#finance-budgets,#finance-rules,#finance-audit,#finance-transactions{margin:10px 0}
-#finance-status{position:sticky;bottom:10px;z-index:5;margin-top:16px;padding:10px 14px;border-radius:12px;background:#073e32;color:#fff;box-shadow:0 8px 24px #073e3230}
+#finance-status{position:static;bottom:auto;z-index:auto;margin-top:16px;padding:10px 14px;border-radius:12px;background:#073e32;color:#fff;box-shadow:0 8px 24px #073e3230}
 #finance-status:empty{display:none}
 #legacy-panel{background:#ffffffb8;border:1px solid #dce9e3;border-radius:20px;padding:clamp(12px,2vw,20px);box-shadow:0 8px 28px #173f2b0a}
 #finance-activate{margin:14px 0;background:linear-gradient(135deg,#b58a36,#8c6723)}
@@ -938,7 +938,7 @@ body{
  <details><summary>Quitar un presupuesto</summary>
   <p>Esto elimina el límite seleccionado, no borra tus movimientos ni gastos anteriores.</p>
   <form data-finance-action="budget-remove">
-   <label class="finance-field">Categoría que quieres quitar<input name="category" list="finance-expense-categories" required placeholder="Categoría de gasto"></label>
+   <label class="finance-field">Categoría que quieres quitar<select name="category" id="finance-budget-remove-category" required><option value="">Selecciona un presupuesto existente</option></select></label>
    <label class="finance-field">Mes del presupuesto<input name="month" type="month" aria-label="Mes del presupuesto que quieres quitar"></label>
    <label class="finance-field">Moneda<select name="currency" data-currency-options required></select></label>
    <button>Quitar este límite</button>
