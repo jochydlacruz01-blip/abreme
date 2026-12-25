@@ -16,10 +16,11 @@ function parse(text,options){
  const raw=String(text||'').trim(),s=normalize(raw);
  if(!s)return {ok:false,reason:'empty'};
  if(/\b(cancelar|cancela|olvidalo|anular)\b/.test(s))return {ok:false,cancel:true,reason:'cancelled'};
- const amountMatch=s.match(/(?:^|\s)(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{1,3})?|\d+(?:[.,]\d{1,3})?)(?=\s|$)/);
- if(!amountMatch)return {ok:false,reason:'amount_missing',message:'¿Qué importe quieres registrar?'};
+ const amountMatches=[...s.matchAll(/(?:^|\s)(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{1,3})?|\d+(?:[.,]\d{1,3})?)(?=\s|$)/g)];
+ if(!amountMatches.length)return {ok:false,reason:'amount_missing',message:'¿Qué importe quieres registrar?'};
+ if(amountMatches.length>1)return {ok:false,reason:'amount_ambiguous',message:'Dime un solo importe por movimiento para evitar registrar una cantidad equivocada.'};
  const currency=options&&options.primaryCurrency&&C&&C.valid(options.primaryCurrency)?options.primaryCurrency:null;
- let amount=amountMatch[1];
+ let amount=amountMatches[0][1];
  if(amount.includes(',')&&amount.includes('.'))amount=amount.lastIndexOf(',')>amount.lastIndexOf('.')?amount.replace(/\./g,'').replace(',','.'):amount.replace(/,/g,'');
  else if((amount.match(/[.,]/g)||[]).length>1)amount=amount.replace(/[.,]/g,'');
  else if(/[.,]\d{3}$/.test(amount)&&(!currency||C.digits(currency)!==3))amount=amount.replace(/[.,]/g,'');
