@@ -980,7 +980,22 @@ test('cierre mensual conserva snapshot, bloquea el periodo y exige motivo para r
  assert.equal(E.monthlyCloseHistory(restored,'2026-05')[0].reopenReason,'Corrección de movimiento omitido');
 });
 
-test('la validación de cierres exige auditoría íntegra de cierre y reapertura',()=>{\n let s=base();\n const closed=E.closeMonth(s,'2026-05','DOP','audit-integrity-may','2026-06-01');\n const missingCloseAudit=structuredClone(closed);\n missingCloseAudit.audit=missingCloseAudit.audit.filter(a=>a.id!=='audit-audit-integrity-may');\n assert.throws(()=>E.validateState(missingCloseAudit),/Cierre mensual sin registro de auditoría íntegro/);\n const reopened=E.reopenMonth(closed,'audit-integrity-may','Corrección auditada','audit-integrity-reopen','2026-06-02');\n const missingReopenAudit=structuredClone(reopened);\n missingReopenAudit.audit=missingReopenAudit.audit.filter(a=>a.id!=='audit-integrity-reopen');\n assert.throws(()=>E.validateState(missingReopenAudit),/Reapertura mensual sin auditoría íntegra/);\n const alteredReopenAudit=structuredClone(reopened);\n alteredReopenAudit.audit.find(a=>a.id==='audit-integrity-reopen').reason='Motivo alterado';\n assert.throws(()=>E.validateState(alteredReopenAudit),/Reapertura mensual sin auditoría íntegra/);\n});\n\ntest('el cierre bloquea movimientos recurrentes y cambios de presupuesto del periodo',()=>{
+test('la validación de cierres exige auditoría íntegra de cierre y reapertura',()=>{
+ let s=base();
+ const closed=E.closeMonth(s,'2026-05','DOP','audit-integrity-may','2026-06-01');
+ const missingCloseAudit=structuredClone(closed);
+ missingCloseAudit.audit=missingCloseAudit.audit.filter(a=>a.id!=='audit-audit-integrity-may');
+ assert.throws(()=>E.validateState(missingCloseAudit),/Cierre mensual sin registro de auditoría íntegro/);
+ const reopened=E.reopenMonth(closed,'audit-integrity-may','Corrección auditada','audit-integrity-reopen','2026-06-02');
+ const missingReopenAudit=structuredClone(reopened);
+ missingReopenAudit.audit=missingReopenAudit.audit.filter(a=>a.id!=='audit-integrity-reopen');
+ assert.throws(()=>E.validateState(missingReopenAudit),/Reapertura mensual sin auditoría íntegra/);
+ const alteredReopenAudit=structuredClone(reopened);
+ alteredReopenAudit.audit.find(a=>a.id==='audit-integrity-reopen').reason='Motivo alterado';
+ assert.throws(()=>E.validateState(alteredReopenAudit),/Reapertura mensual sin auditoría íntegra/);
+});
+
+test('el cierre bloquea movimientos recurrentes y cambios de presupuesto del periodo',()=>{
  let s=base();
  s=E.setBudget(s,{id:'budget-closed',category:'Comida',month:'2026-05',currency:'DOP',limit:50000});
  s=E.addRecurrence(s,{id:'rec-closed',type:'expense',accountId:'cash',category:'Comida',amount:1000,day:15,startDate:'2026-01-01'});
