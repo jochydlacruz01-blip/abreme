@@ -424,7 +424,7 @@ function populateBudgetRemovalCategories(state){
 }
 function refresh(){
  const panel=$('finance-panel'),enabled=active();$('legacy-panel').hidden=enabled;
- const nameField=$('finance-user-display-name');if(nameField)nameField.value=reportUserName();
+ const nameField=$('finance-user-display-name');if(nameField)nameField.value=reportUserName();const settingsNameField=$('finance-user-display-name-settings');if(settingsNameField)settingsNameField.value=reportUserName();
  if(!enabled){panel.hidden=true;$('finance-onboarding').hidden=false;$('finance-activate').hidden=false;return;}
  panel.hidden=false;$('finance-onboarding').hidden=true;$('finance-activate').hidden=true;
  const reportMonth=panel.querySelector('form[data-finance-action="report"] input[name="month"]');
