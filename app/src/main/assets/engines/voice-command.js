@@ -23,7 +23,9 @@ function parse(text,options){
  else if((amount.match(/[.,]/g)||[]).length>1)amount=amount.replace(/[.,]/g,'');
  else if(/[.,]\d{3}$/.test(amount))amount=amount.replace(/[.,]/g,'');
  else amount=amount.replace(',','.');
- if(!/^\d+(?:\.\d{1,3})?$/.test(amount)||Number(amount)<=0)return {ok:false,reason:'amount_invalid'};
+ if(!/^\d+(?:\.\d{1,3})?$/.test(amount))return {ok:false,reason:'amount_invalid',message:'El importe no tiene un formato válido.'};
+ const amountParts=amount.split('.'),whole=amountParts[0].replace(/^0+(?=\d)/,''),fraction=amountParts[1]||'';
+ if(BigInt(whole||'0')===0n&&BigInt(fraction||'0')===0n)return {ok:false,reason:'amount_invalid',message:'El importe debe ser mayor que cero.'};
  const transferIntent=/\b(deposito|deposite|depositar|deposita|transferencia|transferi|transferir|pase|movi|ahorre|ahorrar)\b/.test(s);
  const savingsTarget=/\b(ahorro|ahorros|ahorrar|cuenta de ahorro)\b/.test(s);
  const category=categories.find(([,words])=>words.some(w=>new RegExp('\\b'+normalize(w)+'\\b').test(s)));
@@ -36,6 +38,7 @@ function parse(text,options){
  // La voz nunca decide la moneda: se usa exclusivamente la moneda principal elegida en el onboarding.
  const currency=options&&options.primaryCurrency&&C&&C.valid(options.primaryCurrency)?options.primaryCurrency:null;
  if(!currency)return {ok:false,reason:'currency_missing',message:'Primero selecciona tu moneda principal en la configuración inicial.'};
+ try{C.toMinorUnits(amount,currency);}catch(error){return {ok:false,reason:'amount_invalid',message:error.message||'El importe no es válido para la moneda principal.'};}
  if(type==='transfer'){
   const description=s.replace(amountMatch[0],' ').replace(/\b(deposito|deposite|depositar|deposita|transferencia|transferi|transferir|pase|movi|ahorre|ahorrar|dinero|a|al|la|mi|mis|el|en|de|cuenta|banco|bancaria|bancario|hoy|ayer|pesos?|dolares?|dollars?|euros?|yenes?|jpy|usd|dop|eur|mxn|cop|ars|ahorro|ahorros)\b/g,' ').replace(/\s+/g,' ').trim();
   return {ok:true,draft:{type,amount,currency,category:'',description,date:/\bayer\b/.test(s)?'yesterday':'today',accountId:null,toAccountId:null,transferTarget:savingsTarget?'savings':null},needs:['fromAccountId','toAccountId']};
