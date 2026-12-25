@@ -1,5 +1,5 @@
 const test=require('node:test');const assert=require('node:assert/strict');const C=require('../app/src/main/assets/engines/currency-catalog.js');
-test('catálogo incluye monedas internacionales y excluye códigos históricos o de prueba',()=>{
+test('catálogo ofrece monedas actuales y conserva monedas retiradas solo para compatibilidad histórica',()=>{
  for(const code of ['DOP','USD','EUR','GBP','JPY','KRW','KWD','BHD','XOF','XCG','ZWG'])assert.equal(C.valid(code),true,code);
  for(const code of ['BGN','ANG','ZWL'])assert.equal(C.valid(code),true,code);
  for(const code of ['XAU','XTS','XXX'])assert.equal(C.valid(code),false,code);
