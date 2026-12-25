@@ -141,7 +141,7 @@ function setupFinanceNavigation(){
  });
  if(guide)panel.insertBefore(nav,guide.nextSibling);else panel.insertBefore(nav,panel.firstChild);
  groups.forEach(g=>panel.appendChild(panes[g.id]));
- const manualVoiceShortcut=document.createElement('button');
+ const originalVoiceButton=$('finance-voice-start');\n if(originalVoiceButton&&!$('finance-voice-floating')){\n  const floatingVoice=originalVoiceButton.cloneNode(true);\n  floatingVoice.id='finance-voice-floating';\n  floatingVoice.classList.add('finance-voice-floating');\n  floatingVoice.setAttribute('aria-label','Abrir registro por voz');\n  floatingVoice.title='Registrar movimiento por voz';\n  panel.appendChild(floatingVoice);\n  floatingVoice.addEventListener('click',()=>originalVoiceButton.click());\n }\n const manualVoiceShortcut=document.createElement('button');
  manualVoiceShortcut.type='button';
  manualVoiceShortcut.dataset.openHomeVoice='true';
  manualVoiceShortcut.textContent='Abrir registro por voz en Inicio';
