@@ -25,7 +25,6 @@ test('rechaza importe inseguro, fecha imposible y transferencia a misma cuenta',
 test('impide sobregiros en efectivo y banco al registrar gastos y pagos de deuda',()=>{
  let s=E.createState();
  s=E.addAccount(s,{id:'cash-low',name:'Efectivo',currency:'DOP',openingBalance:1000,createdAt:'2026-01-01',kind:'cash'});
- s=E.createAccount?E.createAccount(s):s;
  assert.throws(()=>E.postTransaction(s,{id:'over-expense',type:'expense',accountId:'cash-low',category:'Comida',amount:1001,date:'2026-02-01'}),/Fondos insuficientes/);
  s=E.createDebt(s,{id:'loan-low',name:'Préstamo',principal:5000,createdAt:'2026-01-01',currency:'DOP'});
  assert.throws(()=>E.payDebtFromAccount(s,'loan-low','cash-low',900,200,'over-debt','2026-02-02'),/Fondos insuficientes/);
