@@ -312,7 +312,7 @@ test('detecta rollback silencioso fallido durante la recuperación',()=>{
 test('restaurar o reemplazar un respaldo financiero conserva intactas las preferencias personales',()=>{
  const source=A.migrateLegacyDatabase(legacy(),{currency:'DOP'});
  const raw=A.exportStorageBackup(source);
- const preferenceKey='finance.preferences.v1';
+ const preferenceKey='misueldo.preferences.v1';
  const personalPreferences=JSON.stringify({userDisplayName:'Isaias',primaryCurrency:'DOP'});
  const values=new Map([[preferenceKey,personalPreferences]]);
  const storage={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
