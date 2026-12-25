@@ -118,3 +118,14 @@ test('la importación de respaldo usa una variable reasignable al preparar el mo
  assert.match(handler,/else\{raw=MiSueldoStorageAdapter\.prepareStorageBackup\(raw/);
  assert.doesNotMatch(handler,/const raw=await readSelectedFile\(file\)[\s\S]*?else\{raw=/);
 });
+
+test('la restauración inicial no bloquea un respaldo válido por conservar la base heredada',()=>{
+ const start=ui.indexOf("$('finance-onboarding-backup-file').addEventListener('change'");
+ const end=ui.indexOf("$('finance-activate').addEventListener",start);
+ assert.ok(start>=0&&end>start,'Debe existir el flujo de restauración inicial');
+ const handler=ui.slice(start,end);
+ assert.match(handler,/const raw=await readSelectedFile\(file\)/);
+ assert.match(handler,/restoreBackup\(raw\)/);
+ assert.doesNotMatch(handler,/localStorage\.getItem\('db'\)/);
+ assert.doesNotMatch(handler,/legacy\.movs\.length/);
+});
