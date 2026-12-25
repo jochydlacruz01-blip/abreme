@@ -543,6 +543,8 @@ button:focus-visible,#finance-nav button:focus-visible{outline-color:#e8bd69!imp
 .finance-backup-advanced form{margin-top:10px}
 .finance-backup-advanced textarea,.finance-backup-advanced input{width:100%;min-width:0}
 @media(min-width:760px){.finance-backup-steps{grid-template-columns:repeat(3,minmax(0,1fr))}.finance-backup-steps article{grid-template-columns:32px minmax(0,1fr)}}
+/* Los importes del resumen nunca se ocultan con puntos suspensivos: pueden ocupar varias líneas. */
+.finance-kpi strong{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:normal;line-height:1.3}
 /* Reapertura guiada: seleccionar un periodo por nombre, no memorizar identificadores. */
 .finance-pane form[data-finance-action="month-reopen"] label{display:block;color:var(--ms-muted);font-size:13px;font-weight:650}
 </style></head><body>
