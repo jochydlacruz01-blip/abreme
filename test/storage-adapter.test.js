@@ -308,3 +308,23 @@ test('detecta rollback silencioso fallido durante la recuperación',()=>{
  assert.throws(()=>A.replaceStorageBackup(storage,replacement,current),/no se pudo verificar la restauración/);
  assert.notEqual(values.get(A.STORAGE_KEY),current);
 });
+
+test('restaurar o reemplazar un respaldo financiero conserva intactas las preferencias personales',()=>{
+ const source=A.migrateLegacyDatabase(legacy(),{currency:'DOP'});
+ const raw=A.exportStorageBackup(source);
+ const preferenceKey='finance.preferences.v1';
+ const personalPreferences=JSON.stringify({userDisplayName:'Isaias',primaryCurrency:'DOP'});
+ const values=new Map([[preferenceKey,personalPreferences]]);
+ const storage={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
+ const restored=A.restoreStorageBackup(storage,raw);
+ assert.equal(restored.restored,true);
+ assert.equal(values.get(preferenceKey),personalPreferences);
+ const current=values.get(A.STORAGE_KEY);
+ const replacement=structuredClone(source);
+ replacement.data.transactions[0].amount+=100;
+ const replacementRaw=A.exportStorageBackup(replacement);
+ const replaced=A.replaceStorageBackup(storage,replacementRaw,current);
+ assert.equal(replaced.replaced,true);
+ assert.equal(values.get(preferenceKey),personalPreferences);
+ assert.equal(JSON.parse(values.get(preferenceKey)).userDisplayName,'Isaias');
+});
