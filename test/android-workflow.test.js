@@ -17,3 +17,7 @@ test('el workflow de publicación valida el AAB firmado antes de subirlo',()=>{
  assert.match(release,/validate --bundle="app\/build\/outputs\/bundle\/release\/app-release\.aab"/);
  assert.ok(release.indexOf('Validate signed AAB with Bundletool')<release.indexOf('Upload signed AAB artifact'));
 });
+
+test('CI usa una versión de Node.js con soporte vigente para las pruebas',()=>{
+ assert.match(workflow,/node-version: '24'/);
+});
