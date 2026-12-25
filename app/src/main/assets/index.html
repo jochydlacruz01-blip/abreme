@@ -637,9 +637,9 @@ button:focus-visible,#finance-nav button:focus-visible{outline-color:#e8bd69!imp
   <button>Guardar mi cuenta</button>
   <small>Podrás añadir otras cuentas después. No necesitas configurar todo ahora.</small>
  </form>
- <form data-finance-action="rename-account"><select name="accountId" data-account-options required></select><input name="name" required placeholder="Nuevo nombre de cuenta"><input name="date" type="date"><button>Renombrar cuenta conservando historial</button></form>
+ <details><summary>Cambiar el nombre de una cuenta</summary><p>Esto solo cambia cómo aparece el nombre. No modifica su saldo ni los movimientos anteriores.</p><form data-finance-action="rename-account"><label class="finance-field">¿Qué cuenta deseas renombrar?<select name="accountId" data-account-options required></select></label><label class="finance-field">¿Qué nombre quieres usar?<input name="name" required placeholder="Nuevo nombre de cuenta"></label><button>Guardar nuevo nombre</button></form></details>
  <h2>Tarjetas de crédito</h2><p>Consulta deuda, crédito disponible, utilización y fecha de pago por tarjeta.</p><div id="finance-card-accounts" class="finance-account-grid"></div>
- <h2>Historial de movimientos</h2><input id="finance-tx-search" placeholder="Buscar en el historial"><input id="finance-tx-month" type="month"><div id="finance-transactions"></div><form data-finance-action="csv"><input name="month" type="month"><button>Exportar CSV del mes</button></form>
+ <h2>Historial de movimientos</h2><input id="finance-tx-search" placeholder="Buscar en el historial"><input id="finance-tx-month" type="month"><div id="finance-transactions"></div><details><summary>Exportar movimientos a una hoja de cálculo (CSV)</summary><p>El archivo CSV contiene los movimientos del mes y puedes abrirlo con una hoja de cálculo.</p><form data-finance-action="csv"><label class="finance-field">¿De qué mes quieres exportar los movimientos?<input name="month" type="month"></label><button>Exportar archivo CSV</button></form></details>
  <h2>Ingresos y gastos</h2>
  <p>Anota el dinero que recibiste o gastaste. Puedes dejar la nota en blanco.</p>
  <form data-finance-action="transaction" class="finance-simple-form">
@@ -704,7 +704,7 @@ button:focus-visible,#finance-nav button:focus-visible{outline-color:#e8bd69!imp
   <label class="finance-field">Referencia (opcional)<input name="note" placeholder="Ej. Cambio de efectivo"></label>
   <button>Guardar cambio de moneda</button>
  </form>
- <h2>Revertir movimiento</h2><form data-finance-action="reverse"><select name="transactionId" data-tx-options required></select><input name="date" type="date"><input name="note" placeholder="Motivo de reversión"><button>Registrar movimiento compensatorio</button></form>
+ <details><summary>Corregir un movimiento registrado por error</summary><p>La aplicación no borra el historial: registra un movimiento compensatorio para dejar constancia de la corrección.</p><form data-finance-action="reverse"><label class="finance-field">¿Qué movimiento necesitas corregir?<select name="transactionId" data-tx-options required></select></label><label class="finance-field">Motivo de la corrección<input name="note" placeholder="Explica brevemente qué ocurrió"></label><button>Registrar corrección</button></form></details>
  <h2>Deudas</h2>
  <p>Registra el dinero que debes y, si lo deseas, prepara un calendario estimado de pagos.</p>
  <form data-finance-action="debt">
@@ -721,7 +721,7 @@ button:focus-visible,#finance-nav button:focus-visible{outline-color:#e8bd69!imp
   <button>Guardar deuda</button>
   <small>El calendario es una estimación: no incluye comisiones, seguros ni cargos externos. Los pagos reales deben compararse con las condiciones de tu préstamo.</small>
  </form>
- <div id="finance-debts"></div><form data-finance-action="debt-update"><select name="debtId" data-debt-options required></select><input name="principal" required inputmode="decimal" placeholder="Nuevo principal"><input name="date" type="date"><button>Actualizar principal sin reducir lo pagado</button></form><details><summary>Registrar un pago de deuda</summary>
+ <div id="finance-debts"></div><details><summary>Corregir el importe pendiente de una deuda</summary><p>Usa esta opción si el saldo pendiente cambió fuera de la aplicación. No puede reducirse por debajo del capital que ya has pagado.</p><form data-finance-action="debt-update"><label class="finance-field">¿Qué deuda deseas corregir?<select name="debtId" data-debt-options required></select></label><label class="finance-field">¿Cuánto queda pendiente?<input name="principal" required inputmode="decimal" placeholder="Importe pendiente actualizado"></label><button>Actualizar importe pendiente</button></form></details><details><summary>Registrar un pago de deuda</summary>
   <form data-finance-action="debt-pay">
    <label class="finance-field">¿Qué deuda estás pagando?<select name="debtId" data-debt-options required></select></label>
    <label class="finance-field">¿De qué cuenta sale el pago?<select name="accountId" data-account-options required></select></label>
