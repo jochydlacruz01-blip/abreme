@@ -678,7 +678,7 @@ test('el formulario conecta frecuencias recurrentes con el motor y conserva regl
  assert.match(ui,/frequency=f\('frequency'\)\|\|'monthly'/);
  assert.match(ui,/rule\.unit=f\('unit'\)\|\|'day'/);
  assert.match(ui,/rule\.interval=interval\?Number\(interval\):1/);
- assert.match(ui,/W\.addRecurrence\(localStorage,rule\)/);
+ assert.match(ui,/W\.addRecurrence\(localStorage,rule,'audit-'\+id,date\(form\)\)/);
  assert.match(ui,/const recurrenceLabel=r=>/);
  assert.match(ui,/Cada 14 días/);
  assert.match(ui,/desde '\+esc\(r\.startDate\)/);
