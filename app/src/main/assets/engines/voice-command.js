@@ -18,10 +18,11 @@ function parse(text,options){
  if(/\b(cancelar|cancela|olvidalo|anular)\b/.test(s))return {ok:false,cancel:true,reason:'cancelled'};
  const amountMatch=s.match(/(?:^|\s)(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{1,3})?|\d+(?:[.,]\d{1,3})?)(?=\s|$)/);
  if(!amountMatch)return {ok:false,reason:'amount_missing',message:'¿Qué importe quieres registrar?'};
+ const currency=options&&options.primaryCurrency&&C&&C.valid(options.primaryCurrency)?options.primaryCurrency:null;
  let amount=amountMatch[1];
  if(amount.includes(',')&&amount.includes('.'))amount=amount.lastIndexOf(',')>amount.lastIndexOf('.')?amount.replace(/\./g,'').replace(',','.'):amount.replace(/,/g,'');
  else if((amount.match(/[.,]/g)||[]).length>1)amount=amount.replace(/[.,]/g,'');
- else if(/[.,]\d{3}$/.test(amount))amount=amount.replace(/[.,]/g,'');
+ else if(/[.,]\d{3}$/.test(amount)&&(!currency||C.digits(currency)!==3))amount=amount.replace(/[.,]/g,'');
  else amount=amount.replace(',','.');
  if(!/^\d+(?:\.\d{1,3})?$/.test(amount))return {ok:false,reason:'amount_invalid',message:'El importe no tiene un formato válido.'};
  const amountParts=amount.split('.'),whole=amountParts[0].replace(/^0+(?=\d)/,''),fraction=amountParts[1]||'';
@@ -36,7 +37,6 @@ function parse(text,options){
  if(!type&&explicitIncome===explicitExpense&&genericRegistration&&category)type=category[0]==='Sueldo'||category[0]==='Trabajo independiente'?'income':'expense';
  if(!type)return {ok:false,reason:'type_ambiguous',message:'¿Es un ingreso o un gasto? Si estás moviendo dinero a otra cuenta, di «transferencia» o «depósito a mi cuenta de ahorro».'};
  // La voz nunca decide la moneda: se usa exclusivamente la moneda principal elegida en el onboarding.
- const currency=options&&options.primaryCurrency&&C&&C.valid(options.primaryCurrency)?options.primaryCurrency:null;
  if(!currency)return {ok:false,reason:'currency_missing',message:'Primero selecciona tu moneda principal en la configuración inicial.'};
  try{C.toMinorUnits(amount,currency);}catch(error){return {ok:false,reason:'amount_invalid',message:error.message||'El importe no es válido para la moneda principal.'};}
  if(type==='transfer'){
