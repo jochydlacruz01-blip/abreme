@@ -141,7 +141,17 @@ function setupFinanceNavigation(){
  });
  if(guide)panel.insertBefore(nav,guide.nextSibling);else panel.insertBefore(nav,panel.firstChild);
  groups.forEach(g=>panel.appendChild(panes[g.id]));
- const originalVoiceButton=$('finance-voice-start');\n if(originalVoiceButton&&!$('finance-voice-floating')){\n  const floatingVoice=originalVoiceButton.cloneNode(true);\n  floatingVoice.id='finance-voice-floating';\n  floatingVoice.classList.add('finance-voice-floating');\n  floatingVoice.setAttribute('aria-label','Abrir registro por voz');\n  floatingVoice.title='Registrar movimiento por voz';\n  panel.appendChild(floatingVoice);\n  floatingVoice.addEventListener('click',()=>originalVoiceButton.click());\n }\n const manualVoiceShortcut=document.createElement('button');
+ const originalVoiceButton=$('finance-voice-start');
+ if(originalVoiceButton&&!$('finance-voice-floating')){
+  const floatingVoice=originalVoiceButton.cloneNode(true);
+  floatingVoice.id='finance-voice-floating';
+  floatingVoice.classList.add('finance-voice-floating');
+  floatingVoice.setAttribute('aria-label','Abrir registro por voz');
+  floatingVoice.title='Registrar movimiento por voz';
+  panel.appendChild(floatingVoice);
+  floatingVoice.addEventListener('click',()=>originalVoiceButton.click());
+ }
+ const manualVoiceShortcut=document.createElement('button');
  manualVoiceShortcut.type='button';
  manualVoiceShortcut.dataset.openHomeVoice='true';
  manualVoiceShortcut.textContent='Abrir registro por voz en Inicio';
@@ -442,9 +452,32 @@ function refresh(){
   const closeRows=W.monthlyCloseHistory(localStorage);const reopenSelect=document.querySelector('form[data-finance-action="month-reopen"] select[name="closeId"]');if(reopenSelect){const previous=reopenSelect.value;const eligible=closeRows.filter(c=>c.status==='closed');reopenSelect.innerHTML='<option value="">'+(eligible.length?'Selecciona un cierre mensual':'No hay periodos cerrados para reabrir')+'</option>'+eligible.slice().reverse().map(c=>'<option value="'+esc(c.id)+'">'+esc(c.month)+' · '+esc(c.currency)+' · '+esc(c.status)+'</option>').join('');if(eligible.some(c=>c.id===previous))reopenSelect.value=previous;reopenSelect.disabled=eligible.length===0;}$('finance-month-close-history').innerHTML=closeRows.length?'<h3>Historial de cierres</h3>'+closeRows.slice().reverse().map(c=>{const snap=c.snapshot||{},rec=snap.reconciliationStatus||{};return '<div class=\"i\"><b>'+esc(c.month)+' · '+esc(c.currency)+' · '+esc(c.status)+'</b><p>'+esc(c.date)+' · Ingresos '+money(snap.report.income,c.currency)+' · Gastos '+money(snap.report.expense,c.currency)+' · Neto '+money(snap.report.net,c.currency)+'</p><p>Cuentas: '+(snap.accounts||[]).length+' · Presupuestos: '+(snap.budgets||[]).length+' · Deudas: '+(snap.debts||[]).length+' · Metas: '+(snap.goals||[]).length+' · Tarjetas: '+(snap.cardStatements||[]).length+'</p><small>Conciliación: '+(rec.notChecked||0)+' cuenta(s) sin comprobar · '+(rec.needsReview||0)+' requieren revisión · Advertencias históricas: '+(snap.historicalWarnings||[]).length+' · ID: '+esc(c.id)+(c.reopenReason?' · Reapertura: '+esc(c.reopenReason):'')+'</small></div>'}).join(''):'<p>Aún no hay cierres mensuales.</p>';
  }catch(e){status(e.message,true);}
 }
-function parseCsv(text){const source=String(text).replace(/^\uFEFF/,''),counts={',':0,';':0,'\t':0};let headerQuoted=false;for(let i=0;i<source.length&&source[i]!=='
-';i++){const ch=source[i];if(ch==='"'&&source[i+1]==='"'&&headerQuoted){i++;continue;}if(ch==='"')headerQuoted=!headerQuoted;else if(!headerQuoted&&Object.prototype.hasOwnProperty.call(counts,ch))counts[ch]++;}const delimiter=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];const rows=[];let row=[],cell='',quoted=false;for(let i=0;i<source.length;i++){const ch=source[i];if(quoted){if(ch==='"'&&source[i+1]==='"'){cell+='"';i++;}else if(ch==='"')quoted=false;else cell+=ch;}else if(ch==='"')quoted=true;else if(ch===delimiter){row.push(cell);cell='';}else if(ch==='
-'){row.push(cell.replace(/\r$/,''));rows.push(row);row=[];cell='';}else cell+=ch;}if(quoted)throw Error('El CSV contiene comillas sin cerrar.');if(cell.length||row.length){row.push(cell.replace(/\r$/,''));rows.push(row);}return rows.filter(r=>r.some(v=>v.trim()!==''));}
+function parseCsv(text){
+ const source=String(text).replace(/^\uFEFF/,''),counts={',':0,';':0,'\t':0};
+ let headerQuoted=false;
+ for(let i=0;i<source.length&&source[i]!=='\n';i++){
+  const ch=source[i];
+  if(ch==='"'&&source[i+1]==='"'&&headerQuoted){i++;continue;}
+  if(ch==='"')headerQuoted=!headerQuoted;
+  else if(!headerQuoted&&Object.prototype.hasOwnProperty.call(counts,ch))counts[ch]++;
+ }
+ const delimiter=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];
+ const rows=[];let row=[],cell='',quoted=false;
+ for(let i=0;i<source.length;i++){
+  const ch=source[i];
+  if(quoted){
+   if(ch==='"'&&source[i+1]==='"'){cell+='"';i++;}
+   else if(ch==='"')quoted=false;
+   else cell+=ch;
+  }else if(ch==='"')quoted=true;
+  else if(ch===delimiter){row.push(cell);cell='';}
+  else if(ch==='\n'){row.push(cell.replace(/\r$/,''));rows.push(row);row=[];cell='';}
+  else cell+=ch;
+ }
+ if(quoted)throw Error('El CSV contiene comillas sin cerrar.');
+ if(cell.length||row.length){row.push(cell.replace(/\r$/,''));rows.push(row);}
+ return rows.filter(r=>r.some(v=>v.trim()!==''));
+}
 function normalizeBankAmount(value,currency){
  let raw=String(value??'').replace(/[\s\u00a0]/g,'');
  if(raw.includes(',')&&raw.includes('.')){
