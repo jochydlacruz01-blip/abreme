@@ -66,11 +66,11 @@ test('la identidad visual usa superficies nocturnas y mantiene adaptación móvi
 });
 
 test('el resumen agrupa más de dos cuentas bancarias y mantiene los totales separados por moneda',()=>{
- const start=ui.indexOf('function renderAccountOverview(accounts,balances){');
+ const start=ui.indexOf('function renderAccountOverview(accounts,balances,statementMonth){');
  const end=ui.indexOf('function populateBudgetRemovalCategories',start);
  assert.ok(start>=0&&end>start,'Debe existir el renderizador de cuentas');
  const source=ui.slice(start,end);
- const context={esc:value=>String(value),money:(value,currency)=>value+' '+currency,moneyBigInt:(value,currency)=>value.toString()+' '+currency};
+ const context={esc:value=>String(value),money:(value,currency)=>value+' '+currency,moneyBigInt:(value,currency)=>value.toString()+' '+currency,localStorage:{},month:()=> '2026-12',W:{creditCardStatus:()=>({owed:5000,available:15000,creditLimit:20000,utilizationBps:2500}),creditCardStatement:()=>({paymentDueDate:'2026-12-30'})}};
  const render=vm.runInNewContext('('+source.replace(/^function renderAccountOverview/,'function')+')',context);
  const html=render([
   {id:'b1',kind:'bank',name:'Banco Uno',currency:'DOP'},
@@ -86,8 +86,21 @@ test('el resumen agrupa más de dos cuentas bancarias y mantiene los totales sep
  assert.match(html,/Efectivo/);
  assert.doesNotMatch(html,/DOP · 42000/);
 });
+test('las tarjetas de crédito aparecen dentro del resumen de cuentas con deuda, disponible y vencimiento',()=>{
+ const start=ui.indexOf('function renderAccountOverview(accounts,balances,statementMonth){');
+ const end=ui.indexOf('function populateBudgetRemovalCategories',start);
+ assert.ok(start>=0&&end>start,'Debe existir el renderizador de cuentas');
+ const source=ui.slice(start,end);
+ const context={esc:value=>String(value),money:(value,currency)=>value+' '+currency,moneyBigInt:(value,currency)=>value.toString()+' '+currency,localStorage:{},month:()=> '2026-12',W:{creditCardStatus:()=>({owed:5000,available:15000,creditLimit:20000,utilizationBps:2500}),creditCardStatement:()=>({paymentDueDate:'2026-12-30'})}};
+ const render=vm.runInNewContext('('+source.replace(/^function renderAccountOverview/,'function')+')',context);
+ const html=render([{id:'card',kind:'credit_card',name:'Visa principal',currency:'USD'}],{card:-5000},'2026-12');
+ assert.match(html,/Visa principal/);
+ assert.match(html,/Deuda 5000 USD/);
+ assert.match(html,/Disponible 15000 USD/);
+ assert.match(html,/Vence 2026-12-30/);
+});
 test('con una o dos cuentas bancarias se muestran directamente sin desplegable',()=>{
- const start=ui.indexOf('function renderAccountOverview(accounts,balances){');
+ const start=ui.indexOf('function renderAccountOverview(accounts,balances,statementMonth){');
  const end=ui.indexOf('function populateBudgetRemovalCategories',start);
  const source=ui.slice(start,end);
  const context={esc:value=>String(value),money:(value,currency)=>value+' '+currency,moneyBigInt:(value,currency)=>value.toString()+' '+currency};
@@ -166,4 +179,10 @@ test('la importación bancaria reconoce encabezados y débitos con acentos y esp
  assert.equal(rows[0].reference,'REF-1');
  assert.equal(rows[0].description,'Compra café');
  assert.equal(rows[0].currency,'DOP');
+});
+
+test('las tarjetas se integran en el resumen y no se repiten en otra sección',()=>{
+ assert.match(html,/<div id="finance-accounts" class="finance-account-grid"><\/div>/);
+ assert.doesNotMatch(html,/id="finance-card-accounts"/);
+ assert.doesNotMatch(html,/<h2>Tarjetas de crédito<\/h2>/);
 });
