@@ -710,8 +710,32 @@ button:focus-visible,#finance-nav button:focus-visible{outline-color:#e8bd69!imp
    <button>Quitar este límite</button>
   </form>
  </details>
- <h2>Movimientos recurrentes</h2><form data-finance-action="recurrence"><input name="name" placeholder="Descripción"><select name="type"><option value="expense">Gasto</option><option value="income">Ingreso</option></select><select name="accountId" data-account-options required></select><input name="category" list="finance-expense-categories" required placeholder="Categoría o categoría personalizada"><input name="amount" required inputmode="decimal" placeholder="Importe"><input name="day" required type="number" min="1" max="31" placeholder="Día del mes"><input name="date" type="date"><button>Crear regla recurrente</button></form>
- <div id="finance-rules"></div><form data-finance-action="recurrence-remove"><select name="ruleId" data-rule-options required></select><input name="date" type="date"><button>Quitar regla recurrente (sin borrar movimientos históricos)</button></form><form data-finance-action="recurrence-run"><input name="month" type="month"><button>Generar movimientos del mes (sin duplicados)</button></form>
+ <h2>Movimientos recurrentes</h2>
+ <p>Programa ingresos o gastos que se repiten, como alquiler, salario, internet o servicios. La aplicación puede crear los movimientos del mes sin duplicarlos.</p>
+ <form data-finance-action="recurrence">
+  <h3>Programar un movimiento</h3>
+  <label class="finance-field">¿Qué movimiento se repite?<input name="name" required placeholder="Ej. Pago de internet"></label>
+  <label class="finance-field">¿Es un ingreso o un gasto?<select name="type"><option value="expense">Gasto</option><option value="income">Ingreso</option></select></label>
+  <label class="finance-field">¿En qué cuenta se registra?<select name="accountId" data-account-options required></select></label>
+  <label class="finance-field">Categoría<input name="category" data-category-field list="finance-expense-categories" required placeholder="Ej. Vivienda o salario"></label>
+  <label class="finance-field">Importe de cada vez<input name="amount" required inputmode="decimal" placeholder="Importe"></label>
+  <label class="finance-field">¿Qué día del mes se repite?<input name="day" required type="number" min="1" max="31" placeholder="Ej. 5"></label>
+  <button>Guardar movimiento programado</button>
+  <small>La fecha de inicio se registra automáticamente. Revisa los movimientos generados antes de usarlos como referencia de tus finanzas.</small>
+ </form>
+ <div id="finance-rules"></div>
+ <details><summary>Administrar movimientos programados</summary>
+  <form data-finance-action="recurrence-run">
+   <label class="finance-field">Mes en el que quieres generar los movimientos<input name="month" type="month"></label>
+   <button>Generar movimientos de ese mes</button>
+   <small>Los movimientos ya generados no se duplican.</small>
+  </form>
+  <form data-finance-action="recurrence-remove">
+   <label class="finance-field">Movimiento programado que deseas quitar<select name="ruleId" data-rule-options required></select></label>
+   <button>Quitar programación</button>
+   <small>Quitar la programación no elimina los movimientos que ya se registraron.</small>
+  </form>
+ </details>
  <h2>Centro de reportes</h2>
  <p class="finance-report-intro">Consulta un resumen de tus ingresos y gastos por mes y moneda. Cada reporte se calcula con los movimientos guardados; puedes revisarlo aquí y guardarlo como PDF.</p>
  <div class="finance-report-guide"><article><b>Reporte financiero mensual</b><span>Ingresos, gastos, balance neto y desglose por categoría.</span></article><article><b>Exportación PDF</b><span>Documento A4 para guardar, imprimir o compartir desde Android.</span></article></div>
