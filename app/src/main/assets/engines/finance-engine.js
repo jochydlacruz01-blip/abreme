@@ -206,7 +206,7 @@ function recurrenceDatesInMonth(rule,month){
 function generateRecurring(state,month){
  if(!validMonth(month))fail('Mes inválido');
  let s=clone(state),created=0;
- const due=s.recurrences.flatMap(r=>recurrenceDatesInMonth(r,month).map(dateValue=>({rule:r,date:dateValue}))).sort((a,b)=>a.date.localeCompare(b.date)||a.rule.id.localeCompare(b.rule.id));
+ const due=s.recurrences.flatMap(r=>recurrenceDatesInMonth(r,month).map(dateValue=>({rule:r,date:dateValue}))).sort((a,b)=>a.date.localeCompare(b.date)||(a.rule.type==='income'?0:1)-(b.rule.type==='income'?0:1)||a.rule.id.localeCompare(b.rule.id));
  for(const item of due){
   const r=item.rule,key=r.frequency?r.id+'@'+item.date:r.id+'@'+month,legacyKey=r.id+'@'+month;
   if(s.transactions.some(t=>t.recurrenceKey===key||(!r.frequency&&t.recurrenceKey===legacyKey)))continue;
