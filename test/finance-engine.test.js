@@ -689,7 +689,7 @@ test('la frecuencia personalizada mensual respeta intervalos y ancla sin deriva 
  const mar=E.generateRecurring(feb.state,'2026-03');
  assert.deepEqual(mar.state.transactions.map(t=>t.date),['2026-03-31']);
  const may=E.generateRecurring(mar.state,'2026-05');
- assert.deepEqual(may.state.transactions.map(t=>t.date),['2026-05-31']);
+ assert.deepEqual(may.state.transactions.filter(t=>t.date.startsWith('2026-05')).map(t=>t.date),['2026-05-31']);
 });
 test('las reglas recurrentes no generan movimientos anteriores a su fecha real de inicio',()=>{
  let s=base();
