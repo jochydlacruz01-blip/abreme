@@ -595,6 +595,16 @@ test('el rediseño unifica la pantalla inicial y el espacio financiero con super
 });
 
 
+test('el reporte mensual muestra pagos y saldos de deudas, y CSV conserva el desglose financiero',()=>{
+ assert.match(ui,/Pagos de deudas/);
+ assert.match(ui,/payment\.principalAmount/);
+ assert.match(ui,/payment\.interestAmount/);
+ assert.match(ui,/Deudas pendientes al cierre del mes/);
+ assert.match(ui,/debt\.remaining/);
+ assert.match(ui,/Cuenta_origen/);
+ assert.match(ui,/Capital_unidades_menores/);
+ assert.match(ui,/Importe_destino_unidades_menores/);
+});
 test('el reporte mensual muestra los pagos de tarjetas por separado y también en el PDF',()=>{
  assert.match(ui,/Pagos de tarjetas de crédito/);
  assert.match(ui,/x\.cardPayments\|\|\[\]/);
