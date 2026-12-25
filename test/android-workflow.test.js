@@ -29,3 +29,10 @@ test('los workflows fijan Actions por SHA completo y documentan la versión',()=
  assert.ok(workflow.includes('8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'));
  assert.match(workflow,/node-version: '24'/);
 });
+
+test('CI verifica que el APK universal de release no sea debuggable y mantenga el package esperado',()=>{
+ assert.match(workflow,/aapt dump badging "\$universal_apk"/);
+ assert.match(workflow,/application-debuggable/);
+ assert.match(workflow,/package: name='com\.isaias\.misueldo' versionCode='1' versionName='1\.0'/);
+ assert.match(workflow,/targetSdkVersion:'36'/);
+});
