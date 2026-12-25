@@ -258,7 +258,7 @@ function openFirstStep(target){
     const destinationMatches=destinationHint?destinationPool.filter(a=>score(a,destinationHint)>0):[];
     const genericCashHint=/\b(efectivo|caja)\b/.test(sourceHint);
     const source=sourceMatches.length===1?sourceMatches[0].id:((draft.operation==='deposit'&&sourcePool.length===1&&(!sourceHint||genericCashHint))||(draft.operation==='card_payment'&&sourcePool.length===1)?sourcePool[0].id:'');
-    const destination=destinationMatches.length===1?destinationMatches[0].id:((draft.operation==='withdraw'||draft.operation==='card_payment')&&destinationPool.length===1?destinationPool[0].id:'');
+    const destination=destinationMatches.length===1?destinationMatches[0].id:(draft.operation==='withdraw'&&destinationPool.length===1?destinationPool[0].id:draft.operation==='card_payment'&&destinationPool.length===1?destinationPool[0].id:'');
     const sourceAccounts=sourcePool.filter(a=>a.id!==destination);
     const destinationAccounts=destinationPool;
     const sourceOptions=sourceAccounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+' · '+esc(a.currency)+'</option>').join('');
