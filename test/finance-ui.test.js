@@ -61,7 +61,7 @@ test('la identidad visual usa superficies nocturnas y mantiene adaptación móvi
 
 test('el panel calcula tendencias y categorías con el reporte neto, incluidas reversiones',()=>{
  const start=ui.indexOf('function renderDashboardInsights(state,selectedMonth){');
- const end=ui.indexOf('\\nfunction populateBudgetRemovalCategories',start);
+ const end=ui.indexOf('function populateBudgetRemovalCategories',start);
  assert.ok(start>=0&&end>start,'Debe existir el renderizador del panel');
  const source=ui.slice(start,end);
  const host={innerHTML:''},calls=[];
