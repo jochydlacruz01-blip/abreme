@@ -58,6 +58,7 @@ class MainActivity : FragmentActivity() {
         pendingCsvFile = savedInstanceState?.getString(STATE_PENDING_CSV_FILE)?.let(::File)?.takeIf { it.isFile }
         pendingBackupFilename = savedInstanceState?.getString(STATE_PENDING_BACKUP_FILENAME)
             ?: "PrimordiasFinanc-respaldo.json"
+        cleanupStaleExportFiles()
         // Oculta información financiera en capturas y vistas previas de aplicaciones recientes.
         window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         // La información financiera no se carga hasta validar la identidad con
@@ -352,6 +353,16 @@ class MainActivity : FragmentActivity() {
         super.onActivityResult(requestCode, resultCode, data)
     }
 
+    private fun cleanupStaleExportFiles() {
+        val active = setOfNotNull(pendingBackupFile?.absolutePath, pendingCsvFile?.absolutePath)
+        val cutoff = System.currentTimeMillis() - 24L * 60L * 60L * 1000L
+        noBackupFilesDir.listFiles()?.forEach { file ->
+            val isExport = file.name.startsWith("primordiasfinanc-backup-") ||
+                file.name.startsWith("primordiasfinanc-csv-")
+            if (isExport && file.absolutePath !in active && file.lastModified() < cutoff) file.delete()
+        }
+    }
+
     private fun writeAndVerifyDocument(uri: Uri, expectedBytes: ByteArray) {
         if (expectedBytes.isEmpty() || expectedBytes.size > 10 * 1024 * 1024) {
             throw IllegalStateException("El archivo está vacío o supera el tamaño permitido.")
@@ -513,7 +524,7 @@ class MainActivity : FragmentActivity() {
             }
             try {
                 val bytes = contenido.toByteArray(Charsets.UTF_8)
-                val temporary = File.createTempFile("primordiasfinanc-backup-", ".json", cacheDir)
+                val temporary = File.createTempFile("primordiasfinanc-backup-", ".json", noBackupFilesDir)
                 temporary.writeBytes(bytes)
                 pendingBackupFile?.delete()
                 pendingBackupFile = temporary
@@ -547,7 +558,7 @@ class MainActivity : FragmentActivity() {
                 return
             }
             try {
-                val temporary = File.createTempFile("primordiasfinanc-csv-", ".csv", cacheDir)
+                val temporary = File.createTempFile("primordiasfinanc-csv-", ".csv", noBackupFilesDir)
                 temporary.writeBytes(csvBytes)
                 pendingCsvFile?.delete()
                 pendingCsvFile = temporary
