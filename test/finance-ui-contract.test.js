@@ -6,11 +6,9 @@ const workspace=fs.readFileSync(path.join(root,'engines','finance-workspace.js')
 const mainActivity=fs.readFileSync(path.join(__dirname,'..','app','src','main','java','com','isaias','misueldo','MainActivity.kt'),'utf8');
 
 test('budget removal uses a native select and status does not overlay content', () => {
-  const html = read('app/src/main/assets/index.html');
   assert.match(html, /id="finance-budget-remove-category"[^>]*required/);
   assert.doesNotMatch(html, /name="category" list="finance-expense-categories"[^>]*placeholder="Categoría de gasto"/);
   assert.match(html, /#finance-status\\{position:static;bottom:auto;z-index:auto;/);
-  const ui = read('app/src/main/assets/engines/finance-ui.js');
   assert.match(ui, /function populateBudgetRemovalCategories\\(state\\)/);
   assert.match(ui, /populateBudgetRemovalCategories\\(s\\)/);
 });
