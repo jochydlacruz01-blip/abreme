@@ -479,6 +479,16 @@ function submit(form){
  }
  if(result!==undefined)status('Operación guardada y verificada.');refresh();
 }
+$('finance-onboarding-restore').addEventListener('click',()=>{$('finance-onboarding-backup-file').click();});
+$('finance-onboarding-backup-file').addEventListener('change',async e=>{
+ const file=e.currentTarget.files?.[0];if(!file)return;
+ try{
+  if(file.size>10*1024*1024)throw Error('El archivo supera el tamaño permitido para una copia.');
+  const raw=await file.text();
+  if(restoreBackup(raw)){refresh();window.scrollTo({top:0,behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}
+ }catch(error){status(error.message||'No se pudo recuperar la copia. No se modificó ningún dato.',true);}
+ finally{e.currentTarget.value='';}
+});
 $('finance-activate').addEventListener('click',()=>{
  try{
  const legacy=JSON.parse(localStorage.getItem('db')||'{"movs":[],"fijos":[],"pres":{}}');
