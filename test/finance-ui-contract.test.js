@@ -672,7 +672,7 @@ test('el reporte mensual muestra los pagos de tarjetas por separado y también e
 });
 
 test('el formulario conecta frecuencias recurrentes con el motor y conserva reglas mensuales heredadas',()=>{
- assert.match(html,/name="frequency"[\s\S]*?value="daily"[\s\S]*?value="weekly"[\s\S]*?value="biweekly"[\s\S]*?value="monthly"[\s\S]*?value="custom"/);
+ assert.match(html,/name="frequency"[\s\S]*?value="monthly"[\s\S]*?value="daily"[\s\S]*?value="weekly"[\s\S]*?value="biweekly"[\s\S]*?value="custom"/);
  assert.match(html,/name="interval"/);
  assert.match(html,/name="unit"/);
  assert.match(ui,/frequency=f\('frequency'\)\|\|'monthly'/);
