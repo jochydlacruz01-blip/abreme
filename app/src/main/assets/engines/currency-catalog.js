@@ -5,12 +5,13 @@
 (function(root){
 'use strict';
 const CODES=('AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF CHF CLP CNY COP CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SVC SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD UYU UZS VED VES VND VUV WST XAF XCD XCG XOF XPF YER ZAR ZMW ZWG').split(' ');
+const HISTORICAL=new Set('ANG BGN HRK LTL LVL MTL CYP EEK SIT SKK STD SLL MRO BYR ZWL'.split(' '));
 const ZERO=new Set('BIF CLP DJF GNF ISK JPY KMF KRW PYG RWF UGX VND VUV XAF XOF XPF'.split(' '));
 const THREE=new Set('BHD IQD JOD KWD LYD OMR TND'.split(' '));
 const digits=code=>{const normalized=String(code||'').toUpperCase();if(!valid(normalized))throw new Error('Moneda ISO 4217 no admitida');return ZERO.has(normalized)?0:THREE.has(normalized)?3:2;};
 const COUNTRY_REGIONS={EUR:'AT BE BG HR CY EE FI FR DE GR IE IT LV LT LU MT NL PT SK SI ES'.split(' '),XAF:'CM CF TD CG GQ GA'.split(' '),XOF:'BJ BF CI GW ML NE SN TG'.split(' '),XCD:'AI AG DM GD MS KN LC VC'.split(' '),XPF:'PF NC WF'.split(' '),XCG:'CW SX'.split(' ')};
 const supported=new Set(CODES);
-function valid(code){return typeof code==='string'&&supported.has(code.toUpperCase());}
+function valid(code){return typeof code==='string'&&(supported.has(code.toUpperCase())||HISTORICAL.has(code.toUpperCase()));}
 function name(code,locale='es'){if(!valid(code))throw new Error('Moneda ISO 4217 no admitida');try{return new Intl.DisplayNames([locale],{type:'currency'}).of(code.toUpperCase())||code.toUpperCase();}catch(_){return code.toUpperCase();}}
 function symbol(code,locale='es-DO'){if(!valid(code))throw new Error('Moneda ISO 4217 no admitida');if(code.toUpperCase()==='DOP')return 'RD$';try{return new Intl.NumberFormat(locale,{style:'currency',currency:code.toUpperCase()}).formatToParts(0).find(x=>x.type==='currency')?.value||code.toUpperCase();}catch(_){return code.toUpperCase();}}
 function region(code,locale='es'){const normalized=String(code||'').toUpperCase();if(!valid(normalized))return '';const regions=COUNTRY_REGIONS[normalized]||[normalized.slice(0,2)];try{return regions.map(regionCode=>new Intl.DisplayNames([locale],{type:'region'}).of(regionCode)).filter(value=>value&&!/^unknown region$/i.test(value)).join(' · ');}catch(_){return '';}}
