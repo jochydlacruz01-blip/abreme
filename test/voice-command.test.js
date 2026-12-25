@@ -124,3 +124,12 @@ test('reconoce retiros hablados desde una cuenta bancaria hacia efectivo',()=>{
  assert.equal(alternate.ok,true);assert.equal(alternate.draft.operation,'withdraw');
  assert.equal(alternate.draft.sourceHint,'nomina');assert.equal(alternate.draft.destinationHint,'efectivo');
 });
+
+test('reconoce el pago de una tarjeta de crédito como transferencia hacia la tarjeta',()=>{
+ const result=parser('DOP')('Realizar pago de tarjeta de crédito 2500');
+ assert.equal(result.ok,true);
+ assert.equal(result.draft.type,'transfer');
+ assert.equal(result.draft.operation,'card_payment');
+ assert.equal(result.draft.amount,'2500');
+ assert.equal(result.draft.currency,'DOP');
+});
