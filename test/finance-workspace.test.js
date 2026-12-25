@@ -1,6 +1,8 @@
 const test=require('node:test');const assert=require('node:assert/strict');
 const E=require('../app/src/main/assets/engines/finance-engine.js');
+const C=require('../app/src/main/assets/engines/currency-catalog.js');
 global.MiSueldoFinance=E;
+global.MiSueldoCurrencyCatalog=C;
 const A=require('../app/src/main/assets/engines/storage-adapter.js');
 global.MiSueldoStorageAdapter=A;
 const W=require('../app/src/main/assets/engines/finance-workspace.js');
