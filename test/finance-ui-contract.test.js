@@ -543,3 +543,10 @@ test('los estilos de la interfaz permanecen dentro de style y no se imprimen des
  assert.ok(html.indexOf('Registro por voz: mantener el borrador legible')<styleClose,'Los ajustes visuales deben estar dentro de style');
  assert.doesNotMatch(html.slice(htmlClose+7),/\.finance-voice-card|background:#0b2031/);
 });
+
+
+test('la navegación del espacio financiero mantiene la identidad azul noche, cian y foco accesible',()=>{
+ assert.match(html,/#finance-nav\\{[^}]*background:#0b2031/);
+ assert.match(html,/#finance-nav button\\[aria-selected="true"\\]\\{[^}]*#087f91/);
+ assert.match(html,/#finance-nav button:focus-visible\\{[^}]*outline:3px solid #e0b45e/);
+});
