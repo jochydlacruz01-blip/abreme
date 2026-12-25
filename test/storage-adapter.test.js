@@ -328,3 +328,17 @@ test('restaurar o reemplazar un respaldo financiero conserva intactas las prefer
  assert.equal(values.get(preferenceKey),personalPreferences);
  assert.equal(JSON.parse(values.get(preferenceKey)).userDisplayName,'Isaias');
 });
+
+
+test('respaldos conservan monedas históricas ISO sin ofrecerlas para cuentas nuevas',()=>{
+ for(const currency of ['BGN','ANG','ZWL']){
+  const envelope=A.migrateLegacyDatabase(legacy(),{currency:'DOP'});
+  envelope.data.accounts[0].currency=currency;
+  const raw=A.exportStorageBackup(envelope);
+  const restored=A.importStorageBackup(raw);
+  assert.equal(restored.data.accounts[0].currency,currency);
+  assert.equal(C.valid(currency),true);
+  assert.equal(C.list().some(item=>item.code===currency),false);
+  assert.equal(C.digits(currency),2);
+ }
+});
