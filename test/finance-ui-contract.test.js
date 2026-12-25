@@ -407,3 +407,36 @@ test('los movimientos recurrentes explican su programación y protegen el histor
  assert.match(ui,/W\.generateRecurring\(localStorage/);
  assert.match(ui,/W\.removeRecurrence\(localStorage/);
 });
+
+
+test('el cambio de moneda explica cuentas, importes y tasa sin inventar conversiones',()=>{
+ assert.match(html,/<h2>Cambiar dinero entre monedas<\/h2>/);
+ assert.match(html,/¿De qué cuenta sale el dinero\?/);
+ assert.match(html,/¿A qué cuenta llegará\?/);
+ assert.match(html,/¿Cuánto dinero vas a cambiar\?/);
+ assert.match(html,/¿Cuánto recibirás\?/);
+ assert.match(html,/Tasa de cambio \(cuánto recibes por cada 1 unidad\)/);
+ assert.match(html,/No se calcula ni se inventa una tasa automáticamente/);
+ assert.match(ui,/exchangeRateRatio\(f\('rate'\),fromCurrency,toCurrency\)/);
+});
+
+test('las metas de ahorro presentan la creación como objetivo y mantienen aportes y retiros avanzados',()=>{
+ assert.match(html,/¿Para qué quieres ahorrar\?/);
+ assert.match(html,/¿Cuánto quieres reunir\?/);
+ assert.match(html,/<summary>Administrar metas y registrar aportes o retiros<\/summary>/);
+ assert.match(html,/¿De qué cuenta saldrá el dinero\?/);
+ assert.match(html,/¿A qué cuenta irá el dinero\?/);
+ assert.match(ui,/W\.createGoal\(localStorage/);
+ assert.match(ui,/W\.contribute\(localStorage/);
+ assert.match(ui,/W\.withdrawGoal\(localStorage/);
+});
+
+test('el cierre mensual explica el bloqueo y mantiene la reapertura auditada como acción avanzada',()=>{
+ assert.match(html,/Al cerrar un mes, sus movimientos quedan protegidos/);
+ assert.match(html,/¿Qué mes deseas cerrar\?/);
+ assert.match(html,/<summary>Reabrir un mes cerrado<\/summary>/);
+ assert.match(html,/¿Por qué necesitas reabrirlo\?/);
+ assert.match(ui,/W\.prepareMonthlyClose\(localStorage/);
+ assert.match(ui,/W\.closeMonth\(localStorage/);
+ assert.match(ui,/W\.reopenMonth\(localStorage/);
+});
