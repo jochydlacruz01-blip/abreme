@@ -114,3 +114,13 @@ test('distingue depósito desde efectivo hacia una cuenta personalizada de trans
  assert.equal(transfer.ok,true);assert.equal(transfer.draft.operation,'transfer');
  assert.equal(transfer.draft.sourceHint,'nomina');assert.equal(transfer.draft.destinationHint,'ahorros');
 });
+test('reconoce retiros hablados desde una cuenta bancaria hacia efectivo',()=>{
+ const result=parser('DOP')('Retira 3000 de Banco a Efectivo');
+ assert.equal(result.ok,true);assert.equal(result.draft.type,'transfer');
+ assert.equal(result.draft.operation,'withdraw');assert.equal(result.draft.amount,'3000');
+ assert.equal(result.draft.currency,'DOP');assert.equal(result.draft.sourceHint,'banco');
+ assert.equal(result.draft.destinationHint,'efectivo');
+ const alternate=parser('DOP')('Saca 750 de cuenta Nómina para efectivo');
+ assert.equal(alternate.ok,true);assert.equal(alternate.draft.operation,'withdraw');
+ assert.equal(alternate.draft.sourceHint,'nomina');assert.equal(alternate.draft.destinationHint,'efectivo');
+});
