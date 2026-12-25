@@ -277,7 +277,7 @@ function openFirstStep(target){
      if(fromAccountId===toAccountId){say('La cuenta de origen y destino deben ser diferentes.');return;}
      const currentState=W.getState(localStorage),from=currentState.accounts.find(a=>a.id===fromAccountId),to=currentState.accounts.find(a=>a.id===toAccountId);
      if(!from||!to||from.currency!==draft.currency||to.currency!==draft.currency){say('Las dos cuentas deben existir y usar '+draft.currency+'. No se guardó nada.');return;}
-     if(draft.operation==='deposit'&&!(from.kind==='cash'||/\\b(efectivo|caja)\\b/i.test(from.name))){say('Un depósito debe salir de una cuenta de efectivo o caja. Selecciona el origen correcto.');return;}
+     if(draft.operation==='deposit'&&!(from.kind==='cash'||/\b(efectivo|caja)\b/i.test(from.name))){say('Un depósito debe salir de una cuenta de efectivo o caja. Selecciona el origen correcto.');return;}
      try{cents(amount,from.currency);}catch(err){say(err.message||'Revisa el importe antes de confirmar.');return;}
      const form=document.querySelector('form[data-finance-action="transfer"]');
      if(!form){say('No está disponible el formulario de transferencias.');return;}
