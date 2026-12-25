@@ -7,7 +7,7 @@
 const CODES=('AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BHD BIF BMD BND BOB BRL BSD BTN BWP BYN BZD CAD CDF CHF CLP CNY COP CRC CUP CVE CZK DJF DKK DOP DZD EGP ERN ETB EUR FJD FKP GBP GEL GHS GIP GMD GNF GTQ GYD HKD HNL HTG HUF IDR ILS INR IQD IRR ISK JMD JOD JPY KES KGS KHR KMF KPW KRW KWD KYD KZT LAK LBP LKR LRD LSL LYD MAD MDL MGA MKD MMK MNT MOP MRU MUR MVR MWK MXN MYR MZN NAD NGN NIO NOK NPR NZD OMR PAB PEN PGK PHP PKR PLN PYG QAR RON RSD RUB RWF SAR SBD SCR SDG SEK SGD SHP SLE SOS SRD SSP STN SVC SYP SZL THB TJS TMT TND TOP TRY TTD TWD TZS UAH UGX USD UYU UZS VED VES VND VUV WST XAF XCD XCG XOF XPF YER ZAR ZMW ZWG').split(' ');
 const ZERO=new Set('BIF CLP DJF GNF ISK JPY KMF KRW PYG RWF UGX VND VUV XAF XOF XPF'.split(' '));
 const THREE=new Set('BHD IQD JOD KWD LYD OMR TND'.split(' '));
-const digits=code=>{const normalized=String(code||'').toUpperCase();return ZERO.has(normalized)?0:THREE.has(normalized)?3:2;};
+const digits=code=>{const normalized=String(code||'').toUpperCase();if(!valid(normalized))throw new Error('Moneda ISO 4217 no admitida');return ZERO.has(normalized)?0:THREE.has(normalized)?3:2;};
 const COUNTRY_REGIONS={EUR:'AT BE BG HR CY EE FI FR DE GR IE IT LV LT LU MT NL PT SK SI ES'.split(' '),XAF:'CM CF TD CG GQ GA'.split(' '),XOF:'BJ BF CI GW ML NE SN TG'.split(' '),XCD:'AI AG DM GD MS KN LC VC'.split(' '),XPF:'PF NC WF'.split(' '),XCG:'CW SX'.split(' ')};
 const supported=new Set(CODES);
 function valid(code){return typeof code==='string'&&supported.has(code.toUpperCase());}
