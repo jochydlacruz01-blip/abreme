@@ -39,12 +39,12 @@ function parse(text,options){
  const genericRegistration=/\b(registra|registrar|anota|anotar)\b/.test(s);
  let type=movementIntent?'transfer':explicitIncome&&!explicitExpense?'income':explicitExpense&&!explicitIncome?'expense':null;
  if(!type&&explicitIncome===explicitExpense&&genericRegistration&&category)type=category[0]==='Sueldo'||category[0]==='Trabajo independiente'?'income':'expense';
- if(!type)return {ok:false,reason:'type_ambiguous',message:'¿Es un ingreso o un gasto? Para mover dinero entre cuentas, di transferencia, depósito o retirar dinero del banco a efectivo.'};
+ if(!type)return {ok:false,reason:'type_ambiguous',message:'¿Es un ingreso o un gasto? Para mover dinero entre cuentas, di transferencia, depósito, retiro o pago de tarjeta de crédito.'};
  // La voz nunca decide la moneda: se usa exclusivamente la moneda principal elegida en el onboarding.
  if(!currency)return {ok:false,reason:'currency_missing',message:'Primero selecciona tu moneda principal en la configuración inicial.'};
  try{C.toMinorUnits(amount,currency);}catch(error){return {ok:false,reason:'amount_invalid',message:error.message||'El importe no es válido para la moneda principal.'};}
  if(type==='transfer'){
-  const operation=withdrawalIntent?'withdraw':depositIntent?'deposit':'transfer';
+  const operation=cardPaymentIntent?'card_payment':withdrawalIntent?'withdraw':depositIntent?'deposit':'transfer';
   const description=s.replace(amountMatches[0][0],' ').replace(/\b(deposito|deposite|depositar|depositara|deposita|retirar|retira|retire|retiro|retirada|sacar|saca|saque|extraccion|extraer|transferencia|transferi|transferir|pase|movi|ahorre|ahorrar|dinero|a|al|la|mi|mis|el|en|de|cuenta|banco|bancaria|bancario|hoy|ayer|pesos?|peso|dolares?|dollars?|euros?|yenes?|jpy|usd|dop|eur|mxn|cop|ars|ahorro|ahorros)\b/g,' ').replace(/\s+/g,' ').trim();
   const routeText=s.replace(amountMatches[0][0],' ').replace(/\b(pesos?|dolares?|dollars?|euros?|yenes?|jpy|usd|dop|eur|mxn|cop|ars|deposito|deposite|depositar|depositara|deposita|retirar|retira|retire|retiro|retirada|sacar|saca|saque|extraccion|extraer|transferencia|transferi|transferir|transfiere|dinero|hoy|ayer)\b/g,' ').replace(/\s+/g,' ').trim();
   const direction=routeText.match(/\b(?:de|desde)\s+(.+?)\s+(?:a|hacia|para)\s+(?:mi\s+)?(?:la\s+)?(?:cuenta\s+)?(.+)$/);
