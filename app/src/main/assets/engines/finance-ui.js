@@ -486,6 +486,7 @@ function exportMonthlyReportPdf(){
 }
 document.addEventListener('click',e=>{const button=e.target.closest('[data-export-finance-pdf]');if(!button)return;try{exportMonthlyReportPdf();}catch(error){status(error.message||'No se pudo preparar el PDF.',true);}});
 function restoreBackup(raw){
+ raw=MiSueldoStorageAdapter.prepareStorageBackup(raw,{currency:primaryCurrency()||$('finance-onboarding-currency')?.value||'DOP',migrationDate:today()});
  const current=localStorage.getItem(KEY);
  if(current!==null){
   if(!confirm('Ya existe información financiera en este teléfono. Para recuperar esta copia, se reemplazarán los datos actuales por los del archivo. La aplicación verificará el respaldo y conservará los datos actuales si algo falla. ¿Deseas continuar?')){status('Restauración cancelada. Tus datos actuales siguen intactos.',false,true);return false;}
