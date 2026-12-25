@@ -115,6 +115,19 @@ test('la interfaz audita cambios de presupuesto y permite consultar meses anteri
 });
 
 
+test('la interfaz explica privacidad local, reconocimiento de voz, respaldos y eliminación de datos',()=>{
+ assert.match(html,/Privacidad y protección de tus datos/);
+ assert.match(html,/no ofrece sincronización automática en la nube/);
+ assert.match(html,/servicio de reconocimiento de voz disponible en tu dispositivo/);
+ assert.match(html,/debes revisarlo y confirmarlo antes de guardarlo/);
+ assert.match(html,/Borrar datos/);
+ assert.match(html,/no elimina archivos de respaldo/);
+});
+test('Android impide capturas y vistas previas de pantallas financieras',()=>{
+ assert.match(mainActivity,/WindowManager\.LayoutParams\.FLAG_SECURE/);
+ assert.match(mainActivity,/setFlags\(WindowManager\.LayoutParams\.FLAG_SECURE, WindowManager\.LayoutParams\.FLAG_SECURE\)/);
+ assert.match(fs.readFileSync(path.join(__dirname,'..','app','src','main','AndroidManifest.xml'),'utf8'),/android:allowBackup="false"/);
+});
 test('los valores dinámicos insertados en HTML se escapan antes de renderizarse',()=>{
  assert.match(ui,/esc\(a\.currency\)/);
  assert.match(ui,/esc\(r\.type\)/);
