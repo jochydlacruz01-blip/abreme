@@ -510,5 +510,5 @@ test('Android abre directamente el reconocimiento de voz sin mostrar un aviso in
 
 test('la sección de presupuestos se organiza en Organizar aunque el título use singular',()=>{
  assert.match(ui,/h\.includes\('presupuesto'\)\|\|/);
- assert.match(ui,/panes\[current\|\|'manual'\]\.appendChild\(el\)/);
+ assert.match(ui,/\(panes\[current\|\|'manual'\]\)\.appendChild\(el\)/);
 });
