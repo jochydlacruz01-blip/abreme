@@ -517,6 +517,29 @@ test('estado de cuenta de tarjeta delimita ciclo, separa compras, pagos y crédi
  assert.equal(E.monthlyReport(s,'2026-04','DOP').expense,29000);
 });
 
+test('tarjeta conecta compras, presupuesto, estado de cuenta, pago y reversión sin duplicar gastos',()=>{
+ let s=base();
+ s=E.addAccount(s,{id:'card-integrated',name:'Visa integrada',currency:'DOP',openingBalance:0,createdAt:'2026-04-01',kind:'credit_card',creditLimit:50000,statementClosingDay:25,paymentDueDay:10});
+ s=E.setBudget(s,{id:'budget-card-integrated',category:'Compras',month:'2026-04',currency:'DOP',limit:20000},'audit-budget-card-integrated','2026-04-01');
+ s=E.postTransaction(s,{id:'card-integrated-purchase',type:'expense',accountId:'card-integrated',category:'Compras',amount:12000,date:'2026-04-05',note:'Compra con Visa'});
+ assert.equal(E.budgetStatus(s,'2026-04').find(x=>x.category==='Compras').spent,12000);
+ assert.equal(E.monthlyReport(s,'2026-04','DOP').expense,12000);
+ s=E.postTransaction(s,{id:'card-integrated-payment',type:'transfer',accountId:'cash',toAccountId:'card-integrated',amount:5000,date:'2026-04-12',note:'Pago Visa'});
+ let statement=E.creditCardStatement(s,'card-integrated','2026-04');
+ assert.equal(statement.purchases,12000);
+ assert.equal(statement.payments,5000);
+ assert.equal(statement.closingBalance,7000);
+ assert.equal(E.budgetStatus(s,'2026-04').find(x=>x.category==='Compras').spent,12000);
+ assert.equal(E.monthlyReport(s,'2026-04','DOP').expense,12000);
+ s=E.reverseTransaction(s,'card-integrated-payment','card-integrated-payment-reversal','2026-04-13','Reversión de pago duplicado');
+ statement=E.creditCardStatement(s,'card-integrated','2026-04');
+ assert.equal(statement.payments,0);
+ assert.equal(statement.closingBalance,12000);
+ assert.equal(E.budgetStatus(s,'2026-04').find(x=>x.category==='Compras').spent,12000);
+ assert.equal(E.monthlyReport(s,'2026-04','DOP').expense,12000);
+ assert.equal(E.accountBalances(s)['card-integrated'],-12000);
+});
+
 test('estado de cuenta ajusta cortes de día 31 en febrero y vencimiento al mes siguiente',()=>{
  let s=E.createState();
  s=E.addAccount(s,{id:'card-feb',name:'Mastercard',currency:'DOP',openingBalance:0,createdAt:'2026-01-01',kind:'credit_card',creditLimit:50000,statementClosingDay:31,paymentDueDay:5});
