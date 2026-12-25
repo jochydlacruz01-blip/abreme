@@ -481,6 +481,16 @@ test('la conciliación acepta encabezados CSV habituales en español sin adivina
 });
 
 
+test('el importador bancario normaliza decimales internacionales y rechaza separadores ambiguos',()=>{
+ assert.match(ui,/normalizeBankAmount\(get\('amount'\),currency\)/);
+ const start=ui.indexOf('function normalizeBankAmount('),end=ui.indexOf('function parseBankCsv',start),sandbox={C:{digits:code=>code==='KWD'?3:2}};
+ vm.runInNewContext(ui.slice(start,end)+'globalThis.normalizeBankAmount=normalizeBankAmount;',sandbox);
+ assert.equal(sandbox.normalizeBankAmount('1.234,56','DOP'),'1234.56');
+ assert.equal(sandbox.normalizeBankAmount('1,234.56','USD'),'1234.56');
+ assert.equal(sandbox.normalizeBankAmount('1234,56','DOP'),'1234.56');
+ assert.throws(()=>sandbox.normalizeBankAmount('1,234','USD'),/ambiguo/);
+ assert.equal(sandbox.normalizeBankAmount('1,234','KWD'),'1.234');
+});
 test('el importador bancario reconoce BOM y delimitadores CSV internacionales',()=>{
  assert.match(ui,/replace\(\/\^\\uFEFF\//);
  assert.match(ui,/counts=\{',':0,';':0,'\\t':0\}/);
