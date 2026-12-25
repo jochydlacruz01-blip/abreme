@@ -53,8 +53,31 @@ jobs:
           fi
           "$zipalign" -c -P 16 -v 4 app/build/outputs/apk/debug/app-debug.apk
 
-      - name: Validate Release Android App Bundle (unsigned CI build)
+      - name: Build Release Android App Bundle (unsigned CI build)
         run: gradle bundleRelease
+
+      - name: Validate AAB and generated universal APK with Bundletool
+        shell: bash
+        run: |
+          set -euo pipefail
+          bundletool_version='1.18.3'
+          bundletool_sha256='a099cfa1543f55593bc2ed16a70a7c67fe54b1747bb7301f37fdfd6d91028e29'
+          bundletool="$RUNNER_TEMP/bundletool-all-${bundletool_version}.jar"
+          curl -fsSL "https://github.com/google/bundletool/releases/download/${bundletool_version}/bundletool-all-${bundletool_version}.jar" -o "$bundletool"
+          echo "${bundletool_sha256}  ${bundletool}" | sha256sum --check --status
+          aab='app/build/outputs/bundle/release/app-release.aab'
+          java -jar "$bundletool" validate --bundle="$aab"
+          apks="$RUNNER_TEMP/primordiasfinanc-universal.apks"
+          java -jar "$bundletool" build-apks --bundle="$aab" --output="$apks" --mode=universal --overwrite
+          universal_apk="$RUNNER_TEMP/primordiasfinanc-universal.apk"
+          unzip -p "$apks" universal.apk > "$universal_apk"
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          zipalign="$(find "$sdk_root/build-tools" -type f -name zipalign -perm -u+x | sort -V | tail -n1)"
+          if [[ -z "$zipalign" ]]; then
+            echo "::error::Android zipalign was not found in the installed build tools."
+            exit 1
+          fi
+          "$zipalign" -c -P 16 -v 4 "$universal_apk"
 
       - name: Verify native libraries use 16 KB ELF page alignment
         shell: bash
