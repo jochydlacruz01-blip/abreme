@@ -10,7 +10,7 @@ El espacio financiero se guarda localmente en el dispositivo. Cuando la persona 
 
 ## Pruebas
 
-Con Node.js 20:
+Con Node.js 24:
 
 ```bash
 node --test test/*.test.js
