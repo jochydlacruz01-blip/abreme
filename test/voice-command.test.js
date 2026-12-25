@@ -89,4 +89,6 @@ test('no elige automáticamente entre varios importes mencionados en una frase',
  assert.equal(result.ok,false);
  assert.equal(result.reason,'amount_ambiguous');
  assert.match(result.message,/un solo importe/);
+ const punctuated=parser('DOP')('Gasté 200, y 50 en transporte');
+ assert.equal(punctuated.reason,'amount_ambiguous');
 });
