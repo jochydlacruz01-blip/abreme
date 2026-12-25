@@ -59,9 +59,16 @@ function syncAccountKind(){
  for(const name of ['creditLimit','statementClosingDay','paymentDueDay']){const field=form.elements.namedItem(name);if(field)field.required=card;}
  const label=opening?.firstChild;if(label&&label.nodeType===Node.TEXT_NODE)label.textContent=card?'Deuda actual (opcional)':'¿Cuánto dinero tienes ahora? (opcional)';
 }
+function syncTransactionAccountLabel(){
+ const form=document.querySelector('form[data-finance-action="transaction"]');
+ const type=form?.elements.namedItem('type'),label=form?.querySelector('[data-transaction-account-label]');
+ if(!type||!label)return;
+ label.textContent=type.value==='expense'?'¿De qué cuenta salió el dinero?':'¿A qué cuenta llegó el dinero?';
+}
 function setupAccountForm(){
  const kind=document.querySelector('form[data-finance-action="account"] select[name="kind"]');if(kind)kind.addEventListener('change',syncAccountKind);
- syncAccountKind();
+ const type=document.querySelector('form[data-finance-action="transaction"] select[name="type"]');if(type)type.addEventListener('change',syncTransactionAccountLabel);
+ syncAccountKind();syncTransactionAccountLabel();
 }
 function setupFinanceNavigation(){
  const panel=$('finance-panel');
@@ -137,7 +144,7 @@ function setupFinanceNavigation(){
 function renderGettingStarted(state){
  const guide=$('finance-getting-started');if(!guide)return;
  const accounts=state.accounts||[],transactions=state.transactions||[];
- const nav=$('finance-nav');if(nav)nav.hidden=transactions.length===0;
+ const nav=$('finance-nav');if(nav)nav.hidden=accounts.length===0;
  const dashboard=document.querySelector('.finance-dashboard');if(dashboard)dashboard.hidden=transactions.length===0;
  const categoryHelp=document.querySelector('.finance-category-help');if(categoryHelp)categoryHelp.hidden=transactions.length===0;
  if(transactions.length){guide.hidden=true;return;}
@@ -165,7 +172,8 @@ function openQuickAction(target){
 }
 function openFirstStep(target){
  const config=target==='account'?{tab:'accounts',selector:'form[data-finance-action="account"]',field:'input[name="name"]'}:{tab:'manual',selector:'form[data-finance-action="transaction"]',field:'select[name="type"]'};
- const tab=$('finance-nav')?.querySelector('[data-finance-tab="'+config.tab+'"]');if(tab)tab.click();
+ const nav=$('finance-nav');if(nav)nav.hidden=false;
+ const tab=nav?.querySelector('[data-finance-tab="'+config.tab+'"]');if(tab)tab.click();
  const form=$( 'finance-panel').querySelector(config.selector);if(!form)return;
  const behavior=window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
  form.scrollIntoView({behavior,block:'center'});
@@ -350,7 +358,7 @@ function refresh(){
   $('finance-accounts').innerHTML=v.accounts.filter(a=>a.kind!=='credit_card').map(a=>'<article class="finance-account-card"><span>'+esc(({cash:'Efectivo',bank:'Cuenta bancaria',savings:'Ahorros'}[a.kind]||a.kind))+' · '+esc(a.currency)+'</span><strong>'+esc(a.name)+'</strong><b>Saldo '+money(v.balances[a.id],a.currency)+' '+esc(a.currency)+'</b></article>').join('')||'<div class="finance-empty">Todavía no has creado cuentas de efectivo, banco o ahorro.</div>';
   $('finance-card-accounts').innerHTML=v.accounts.filter(a=>a.kind==='credit_card').map(a=>{const card=W.creditCardStatus(localStorage,a.id);let statement=null;try{statement=W.creditCardStatement(localStorage,a.id,statementMonth);}catch(e){statement={error:e.message};}return '<article class="finance-account-card"><span>Tarjeta de crédito · '+esc(a.currency)+'</span><strong>'+esc(a.name)+'</strong><b>Deuda '+money(card.owed,a.currency)+' '+esc(a.currency)+'</b><small>Disponible '+money(card.available,a.currency)+' '+esc(a.currency)+' / Límite '+money(card.creditLimit,a.currency)+' '+esc(a.currency)+'</small><small>Utilización '+(card.utilizationBps/100).toFixed(2)+'%'+(statement.error?' · '+esc(statement.error):' · Vence '+esc(statement.paymentDueDate))+'</small></article>';}).join('')||'<div class="finance-empty">Todavía no has registrado tarjetas de crédito.</div>';
   document.querySelectorAll('[data-bank-account-options]').forEach(el=>{const old=el.value,accounts=v.accounts.filter(a=>a.kind==='bank');el.innerHTML=accounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+' ('+esc(a.currency)+')</option>').join('');if(accounts.some(a=>a.id===old))el.value=old;});
-  document.querySelectorAll('[data-account-options]').forEach(el=>{const old=el.value;el.innerHTML=v.accounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+' ('+esc(a.currency)+')</option>').join('');if(v.accounts.some(a=>a.id===old))el.value=old;});
+  document.querySelectorAll('[data-account-options]').forEach(el=>{const old=el.value;el.innerHTML='<option value="">Selecciona una cuenta</option>'+v.accounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+' ('+esc(a.currency)+')</option>').join('');if(v.accounts.some(a=>a.id===old))el.value=old;else el.value='';});
   document.querySelectorAll('[data-debt-options]').forEach(el=>{const old=el.value;el.innerHTML=s.debts.map(d=>'<option value=\"'+esc(d.id)+'\">'+esc(d.name)+' · Pendiente '+money(d.principal-d.paid,d.currency||primaryCurrency())+' '+esc(d.currency||primaryCurrency())+'</option>').join('');if(s.debts.some(d=>d.id===old))el.value=old;});
   document.querySelectorAll('[data-rule-options]').forEach(el=>{const old=el.value;el.innerHTML=s.recurrences.map(r=>'<option value=\"'+esc(r.id)+'\">'+esc(r.name||r.category)+' · '+esc(r.type)+'</option>').join('');if(s.recurrences.some(r=>r.id===old))el.value=old;});
   document.querySelectorAll('[data-tx-options]').forEach(el=>{const old=el.value;el.innerHTML=s.transactions.map(t=>'<option value=\"'+esc(t.id)+'\">'+esc(t.date)+' · '+esc(t.type)+' · '+esc(t.category||t.type)+' · '+money(t.amount,s.accounts.find(a=>a.id===t.accountId)?.currency||primaryCurrency())+' '+esc(s.accounts.find(a=>a.id===t.accountId)?.currency||primaryCurrency())+'</option>').join('');if(s.transactions.some(t=>t.id===old))el.value=old;});
@@ -447,7 +455,7 @@ function restoreBackup(raw){
 function submit(form){
  const action=form.dataset.financeAction, f=n=>field(form,n), id=newId();let result;
  switch(action){
- case 'account':{const kind=f('kind')||'cash',currency=f('currency').toUpperCase(),opening=f('opening')?cents(f('opening'),currency,true):0,row={id,name:f('name'),currency,openingBalance:kind==='credit_card'?0:opening,createdAt:date(form),kind};if(kind==='credit_card'){row.openingDebt=opening;row.creditLimit=cents(f('creditLimit'),currency);row.statementClosingDay=Number(f('statementClosingDay'));row.paymentDueDay=Number(f('paymentDueDay'));}result=W.addAccount(localStorage,row);break;}
+ case 'account':{const kind=f('kind');if(!['cash','bank','savings','credit_card'].includes(kind))throw Error('Selecciona dónde guardas tu dinero: cuenta bancaria, ahorros, efectivo o tarjeta.');const currency=f('currency').toUpperCase(),opening=f('opening')?cents(f('opening'),currency,true):0,row={id,name:f('name'),currency,openingBalance:kind==='credit_card'?0:opening,createdAt:date(form),kind};if(kind==='credit_card'){row.openingDebt=opening;row.creditLimit=cents(f('creditLimit'),currency);row.statementClosingDay=Number(f('statementClosingDay'));row.paymentDueDay=Number(f('paymentDueDay'));}result=W.addAccount(localStorage,row);break;}
  case 'rename-account':result=W.renameAccount(localStorage,account(form),f('name'),'audit-'+id,date(form));break;
  case 'transaction':{const accountId=account(form);result=W.postTransaction(localStorage,{id,type:f('type'),accountId,category:f('category'),amount:cents(f('amount'),accountCurrency(accountId)),date:date(form),note:f('note')});break;}
  case 'transfer':{const fromAccountId=account(form,'fromAccountId'),toAccountId=account(form,'toAccountId'),currency=accountCurrency(fromAccountId);if(currency!==accountCurrency(toAccountId))throw Error('Las transferencias internas requieren cuentas de la misma moneda; usa conversión explícita.');result=W.postTransaction(localStorage,{id,type:'transfer',accountId:fromAccountId,toAccountId,amount:cents(f('amount'),currency),date:date(form),note:f('note')});break;}
