@@ -111,3 +111,10 @@ test('el panel calcula tendencias y categorías con el reporte neto, incluidas r
  assert.match(host.innerHTML,/Devolución/);
  assert.match(host.innerHTML,/-50 DOP/);
 });
+
+test('la importación de respaldo usa una variable reasignable al preparar el modo reemplazo',()=>{
+ const handler=ui.slice(ui.indexOf("let backupImportMode='restore'"),ui.indexOf("$('finance-bank-import')"));
+ assert.match(handler,/let raw=await readSelectedFile\(file\)/);
+ assert.match(handler,/else\{raw=MiSueldoStorageAdapter\.prepareStorageBackup\(raw/);
+ assert.doesNotMatch(handler,/const raw=await readSelectedFile\(file\)[\s\S]*?else\{raw=/);
+});
