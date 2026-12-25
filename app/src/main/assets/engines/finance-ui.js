@@ -245,7 +245,7 @@ function openFirstStep(target){
     const destinationHint=draft.destinationHint||'';
     const sourceMatches=sourceHint?sourcePool.filter(a=>score(a,sourceHint)>0):(draft.operation==='deposit'?sourcePool:[]);
     const destinationMatches=destinationHint?accounts.filter(a=>score(a,destinationHint)>0):[];
-    const genericCashHint=/\\b(efectivo|caja)\\b/.test(sourceHint);
+    const genericCashHint=/\b(efectivo|caja)\b/.test(sourceHint);
     const source=sourceMatches.length===1?sourceMatches[0].id:(draft.operation==='deposit'&&sourcePool.length===1&&(!sourceHint||genericCashHint)?sourcePool[0].id:'');
     const destination=destinationMatches.length===1?destinationMatches[0].id:'';
     const sourceAccounts=sourcePool.filter(a=>a.id!==destination);
