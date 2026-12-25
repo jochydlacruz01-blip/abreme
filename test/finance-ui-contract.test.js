@@ -374,6 +374,29 @@ test('la restauración lee archivos con FileReader compatible con WebView y repo
  assert.match(ui,/No se seleccionó ningún respaldo/);
 });
 
+test('el respaldo conserva las colecciones financieras y monedas en una ida y vuelta completa',()=>{
+ const sandbox={console};vm.createContext(sandbox);
+ for(const file of ['engines/currency-catalog.js','engines/finance-engine.js','engines/storage-adapter.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),sandbox,{filename:file});
+ const E=sandbox.MiSueldoFinance,A=sandbox.MiSueldoStorageAdapter,state=E.createState();
+ state.settings.primaryCurrency='DOP';
+ state.accounts=[{id:'cash-dop',name:'Efectivo',currency:'DOP',openingBalance:10000,createdAt:'2026-01-01',kind:'cash'},{id:'bank-usd',name:'Banco USD',currency:'USD',openingBalance:5000,createdAt:'2026-01-01',kind:'bank'}];
+ state.transactions=[{id:'income-1',type:'income',date:'2026-01-02',accountId:'cash-dop',amount:2500,category:'Ventas'}];
+ state.debts=[{id:'debt-1',name:'Préstamo',createdAt:'2026-01-01',currency:'DOP',principal:8000,paid:0}];
+ state.goals=[{id:'goal-1',name:'Reserva',createdAt:'2026-01-01',currency:'USD',target:10000,saved:2000}];
+ state.budgets=[{id:'budget-1',category:'Alimentos',month:'2026-01',currency:'DOP',limit:3000}];
+ state.recurrences=[{id:'recurrence-1',type:'expense',startDate:'2026-01-03',day:3,accountId:'cash-dop',category:'Transporte',amount:500}];
+ E.validateState(state);E.accountBalances(state);
+ const raw=A.exportStorageBackup({app:'MiSueldo',storageSchema:1,data:state,legacyPreserved:{pres:{}}});
+ const restored=A.importStorageBackup(raw);
+ assert.equal(JSON.stringify(restored.data),JSON.stringify(state));
+ assert.deepEqual(restored.data.accounts.map(x=>x.currency),['DOP','USD']);
+ assert.equal(restored.data.transactions[0].amount,2500);
+ assert.equal(restored.data.debts[0].principal,8000);
+ assert.equal(restored.data.goals[0].saved,2000);
+ assert.equal(restored.data.budgets[0].limit,3000);
+ assert.equal(restored.data.recurrences[0].amount,500);
+});
+
 test('la restauración y el reemplazo escriben el respaldo validado en el almacenamiento real',()=>{
  const sandbox={console};
  vm.createContext(sandbox);
