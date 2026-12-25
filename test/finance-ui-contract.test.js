@@ -14,6 +14,16 @@ test('cada formulario financiero tiene manejador y cada llamada existe en el wor
  assert.deepEqual(actions.filter(action=>!cases.includes(action)),[]);
  assert.deepEqual(calls.filter(method=>!api.includes(method)),[]);
 });
+test('restaurar una copia detecta datos existentes y solicita reemplazo explícito y seguro',()=>{
+ assert.match(ui,/function restoreBackup\(raw\)/);
+ assert.match(ui,/const current=localStorage\.getItem\(KEY\)/);
+ assert.match(ui,/W\.replaceBackup\(localStorage,raw,current\)/);
+ assert.match(ui,/W\.restore\(localStorage,raw\)/);
+ assert.match(ui,/Restauración cancelada\. Tus datos actuales siguen intactos/);
+ assert.match(ui,/restoreBackup\(raw\)/);
+ assert.doesNotMatch(ui,/W\.restore\(localStorage,raw\);status\('Copia restaurada/);
+});
+
 test('la interfaz permite cero intereses y conciliación o ajuste con saldo cero',()=>{
  assert.match(ui,/const cents=\(v,currency,allowZero=false\)/);assert.match(ui,/C\.toMinorUnits\(v,code\)/);
  assert.match(ui,/cents\(f\('interestAmount'\)\|\|'0',currency,true\)/);
