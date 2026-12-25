@@ -1,6 +1,5 @@
 package com.isaias.misueldo
 
-import android.app.AlertDialog
 import android.app.KeyguardManager
 import android.os.Build
 import androidx.biometric.BiometricManager
