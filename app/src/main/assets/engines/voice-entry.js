@@ -31,7 +31,8 @@ function parse(transcript,context={}){
  if(!amount)missing.push('importe');
  if(!category)missing.push('categoría');
  const accounts=Array.isArray(context.accounts)?context.accounts:[];
- const matching=accounts.filter(a=>!currency||a.currency===currency);
+ if(!currency)missing.push('moneda principal');
+ const matching=accounts.filter(a=>currency&&a.currency===currency);
  const account=matching.length===1?matching[0]:null;
  if(accounts.length&&matching.length!==1)missing.push('cuenta');
  if(!accounts.length)missing.push('cuenta');
