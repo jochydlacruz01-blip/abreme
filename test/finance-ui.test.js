@@ -35,3 +35,8 @@ test('el CSV neutraliza fórmulas de hojas de cálculo y conserva comillas',()=>
  assert.equal(csvCell('Cuenta "A"'), '"Cuenta ""A"""');
  assert.equal(csvCell('2026-04-01'), '"2026-04-01"');
 });
+
+test('el botón de copiar respaldo solo confirma éxito si el portapapeles lo acepta',()=>{
+ assert.match(ui,/const copied=document\.execCommand\('copy'\);if\(copied\)status\('Copia copiada/);
+ assert.match(ui,/No se pudo copiar automáticamente\. Selecciona el texto y cópialo manualmente/);
+});
