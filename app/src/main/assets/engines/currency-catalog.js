@@ -8,11 +8,12 @@ const CODES=('AED AFN ALL AMD AOA ARS AUD AWG AZN BAM BBD BDT BHD BIF BMD BND BO
 const ZERO=new Set('BIF CLP DJF GNF ISK JPY KMF KRW PYG RWF UGX VND VUV XAF XOF XPF'.split(' '));
 const THREE=new Set('BHD IQD JOD KWD LYD OMR TND'.split(' '));
 const digits=code=>{const normalized=String(code||'').toUpperCase();return ZERO.has(normalized)?0:THREE.has(normalized)?3:2;};
+const COUNTRY_REGIONS={EUR:'AT BE BG HR CY EE FI FR DE GR IE IT LV LT LU MT NL PT SK SI ES'.split(' '),XAF:'CM CF TD CG GQ GA'.split(' '),XOF:'BJ BF CI GW ML NE SN TG'.split(' '),XCD:'AI AG DM GD MS KN LC VC'.split(' '),XPF:'PF NC WF'.split(' '),XCG:'CW SX'.split(' ')};
 const supported=new Set(CODES);
 function valid(code){return typeof code==='string'&&supported.has(code.toUpperCase());}
 function name(code,locale='es'){if(!valid(code))throw new Error('Moneda ISO 4217 no admitida');try{return new Intl.DisplayNames([locale],{type:'currency'}).of(code.toUpperCase())||code.toUpperCase();}catch(_){return code.toUpperCase();}}
 function symbol(code,locale='es-DO'){if(!valid(code))throw new Error('Moneda ISO 4217 no admitida');if(code.toUpperCase()==='DOP')return 'RD$';try{return new Intl.NumberFormat(locale,{style:'currency',currency:code.toUpperCase()}).formatToParts(0).find(x=>x.type==='currency')?.value||code.toUpperCase();}catch(_){return code.toUpperCase();}}
-function region(code,locale='es'){const normalized=String(code||'').toUpperCase();try{const value=new Intl.DisplayNames([locale],{type:'region'}).of(normalized.slice(0,2));return value&&value!==normalized.slice(0,2)?value:'';}catch(_){return '';}}
+function region(code,locale='es'){const normalized=String(code||'').toUpperCase();if(!valid(normalized))return '';const regions=COUNTRY_REGIONS[normalized]||[normalized.slice(0,2)];try{return regions.map(regionCode=>new Intl.DisplayNames([locale],{type:'region'}).of(regionCode)).filter(value=>value&&!/^unknown region$/i.test(value)).join(' · ');}catch(_){return '';}}
 function list(locale='es'){return CODES.map(code=>({code,name:name(code,locale),region:region(code,locale),digits:digits(code)})).sort((a,b)=>a.name.localeCompare(b.name,locale)||a.code.localeCompare(b.code));}
 function search(query,locale='es'){const normalize=value=>String(value||'').normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase(locale),q=normalize(query);return list(locale).filter(x=>!q||normalize(x.code).includes(q)||normalize(x.name).includes(q)||normalize(x.region).includes(q));}
 function toMinorUnits(value,code){
