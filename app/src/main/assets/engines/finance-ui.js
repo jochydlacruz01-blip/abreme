@@ -240,7 +240,8 @@ function openFirstStep(target){
     const accountWords=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[^a-z0-9]+/).filter(word=>word.length>2&&!['cuenta','desde','hacia','depositara','depositar','deposito'].includes(word));
     const score=(account,hint)=>{const words=accountWords(hint);return accountWords(account.name).filter(word=>words.includes(word)).length;};
     const isCash=account=>account.kind==='cash'||/\b(efectivo|caja)\b/i.test(account.name);
-    const sourcePool=draft.operation==='deposit'?accounts.filter(isCash):accounts;\n    const destinationPool=draft.operation==='withdraw'?accounts.filter(isCash):accounts;
+    const sourcePool=draft.operation==='deposit'?accounts.filter(isCash):accounts;
+    const destinationPool=draft.operation==='withdraw'?accounts.filter(isCash):accounts;
     const sourceHint=draft.sourceHint||'';
     const destinationHint=draft.destinationHint||'';
     const sourceMatches=sourceHint?sourcePool.filter(a=>score(a,sourceHint)>0):(draft.operation==='deposit'?sourcePool:[]);
@@ -267,7 +268,8 @@ function openFirstStep(target){
     host.hidden=false;
     $('finance-voice-from').value=source;
     $('finance-voice-to').value=destination;
-    if(!sourcePool.length)say('No hay una cuenta de origen disponible en '+draft.currency+'.');\n    else if(!destinationPool.length)say(draft.operation==='withdraw'?'No existe una cuenta de efectivo o caja donde recibir el retiro. Créala primero.':'No hay una cuenta de destino disponible.');
+    if(!sourcePool.length)say('No hay una cuenta de origen disponible en '+draft.currency+'.');
+    else if(!destinationPool.length)say(draft.operation==='withdraw'?'No existe una cuenta de efectivo o caja donde recibir el retiro. Créala primero.':'No hay una cuenta de destino disponible.');
     else if(source&&destination)say('Reconocí las cuentas indicadas. Revisa los datos y confirma para guardar.');
     else say('No pude identificar con certeza una de las cuentas por su nombre. Selecciónala antes de guardar.');
     $('finance-voice-cancel').addEventListener('click',cancel);
@@ -279,7 +281,8 @@ function openFirstStep(target){
      const currentState=W.getState(localStorage),from=currentState.accounts.find(a=>a.id===fromAccountId),to=currentState.accounts.find(a=>a.id===toAccountId);
      if(!from||!to||from.currency!==draft.currency||to.currency!==draft.currency){say('Las dos cuentas deben existir y usar '+draft.currency+'. No se guardó nada.');return;}
      if(draft.operation==='deposit'&&!(from.kind==='cash'||/\b(efectivo|caja)\b/i.test(from.name))){say('Un depósito debe salir de una cuenta de efectivo o caja. Selecciona el origen correcto.');return;}
-     if(draft.operation==='withdraw'&&!(to.kind==='cash'||/\b(efectivo|caja)\b/i.test(to.name))){say('Un retiro debe llegar a una cuenta de efectivo o caja. Selecciona el destino correcto.');return;}\n     try{cents(amount,from.currency);}catch(err){say(err.message||'Revisa el importe antes de confirmar.');return;}
+     if(draft.operation==='withdraw'&&!(to.kind==='cash'||/\b(efectivo|caja)\b/i.test(to.name))){say('Un retiro debe llegar a una cuenta de efectivo o caja. Selecciona el destino correcto.');return;}
+     try{cents(amount,from.currency);}catch(err){say(err.message||'Revisa el importe antes de confirmar.');return;}
      const form=document.querySelector('form[data-finance-action="transfer"]');
      if(!form){say('No está disponible el formulario de transferencias.');return;}
      form.elements.namedItem('fromAccountId').value=fromAccountId;
@@ -439,7 +442,9 @@ function refresh(){
   const closeRows=W.monthlyCloseHistory(localStorage);const reopenSelect=document.querySelector('form[data-finance-action="month-reopen"] select[name="closeId"]');if(reopenSelect){const previous=reopenSelect.value;const eligible=closeRows.filter(c=>c.status==='closed');reopenSelect.innerHTML='<option value="">'+(eligible.length?'Selecciona un cierre mensual':'No hay periodos cerrados para reabrir')+'</option>'+eligible.slice().reverse().map(c=>'<option value="'+esc(c.id)+'">'+esc(c.month)+' · '+esc(c.currency)+' · '+esc(c.status)+'</option>').join('');if(eligible.some(c=>c.id===previous))reopenSelect.value=previous;reopenSelect.disabled=eligible.length===0;}$('finance-month-close-history').innerHTML=closeRows.length?'<h3>Historial de cierres</h3>'+closeRows.slice().reverse().map(c=>{const snap=c.snapshot||{},rec=snap.reconciliationStatus||{};return '<div class=\"i\"><b>'+esc(c.month)+' · '+esc(c.currency)+' · '+esc(c.status)+'</b><p>'+esc(c.date)+' · Ingresos '+money(snap.report.income,c.currency)+' · Gastos '+money(snap.report.expense,c.currency)+' · Neto '+money(snap.report.net,c.currency)+'</p><p>Cuentas: '+(snap.accounts||[]).length+' · Presupuestos: '+(snap.budgets||[]).length+' · Deudas: '+(snap.debts||[]).length+' · Metas: '+(snap.goals||[]).length+' · Tarjetas: '+(snap.cardStatements||[]).length+'</p><small>Conciliación: '+(rec.notChecked||0)+' cuenta(s) sin comprobar · '+(rec.needsReview||0)+' requieren revisión · Advertencias históricas: '+(snap.historicalWarnings||[]).length+' · ID: '+esc(c.id)+(c.reopenReason?' · Reapertura: '+esc(c.reopenReason):'')+'</small></div>'}).join(''):'<p>Aún no hay cierres mensuales.</p>';
  }catch(e){status(e.message,true);}
 }
-function parseCsv(text){const source=String(text).replace(/^\uFEFF/,''),counts={',':0,';':0,'\t':0};let headerQuoted=false;for(let i=0;i<source.length&&source[i]!=='\n';i++){const ch=source[i];if(ch==='"'&&source[i+1]==='"'&&headerQuoted){i++;continue;}if(ch==='"')headerQuoted=!headerQuoted;else if(!headerQuoted&&Object.prototype.hasOwnProperty.call(counts,ch))counts[ch]++;}const delimiter=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];const rows=[];let row=[],cell='',quoted=false;for(let i=0;i<source.length;i++){const ch=source[i];if(quoted){if(ch==='"'&&source[i+1]==='"'){cell+='"';i++;}else if(ch==='"')quoted=false;else cell+=ch;}else if(ch==='"')quoted=true;else if(ch===delimiter){row.push(cell);cell='';}else if(ch==='\n'){row.push(cell.replace(/\r$/,''));rows.push(row);row=[];cell='';}else cell+=ch;}if(quoted)throw Error('El CSV contiene comillas sin cerrar.');if(cell.length||row.length){row.push(cell.replace(/\r$/,''));rows.push(row);}return rows.filter(r=>r.some(v=>v.trim()!==''));}
+function parseCsv(text){const source=String(text).replace(/^\uFEFF/,''),counts={',':0,';':0,'\t':0};let headerQuoted=false;for(let i=0;i<source.length&&source[i]!=='
+';i++){const ch=source[i];if(ch==='"'&&source[i+1]==='"'&&headerQuoted){i++;continue;}if(ch==='"')headerQuoted=!headerQuoted;else if(!headerQuoted&&Object.prototype.hasOwnProperty.call(counts,ch))counts[ch]++;}const delimiter=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];const rows=[];let row=[],cell='',quoted=false;for(let i=0;i<source.length;i++){const ch=source[i];if(quoted){if(ch==='"'&&source[i+1]==='"'){cell+='"';i++;}else if(ch==='"')quoted=false;else cell+=ch;}else if(ch==='"')quoted=true;else if(ch===delimiter){row.push(cell);cell='';}else if(ch==='
+'){row.push(cell.replace(/\r$/,''));rows.push(row);row=[];cell='';}else cell+=ch;}if(quoted)throw Error('El CSV contiene comillas sin cerrar.');if(cell.length||row.length){row.push(cell.replace(/\r$/,''));rows.push(row);}return rows.filter(r=>r.some(v=>v.trim()!==''));}
 function normalizeBankAmount(value,currency){
  let raw=String(value??'').replace(/[\s\u00a0]/g,'');
  if(raw.includes(',')&&raw.includes('.')){
@@ -575,14 +580,47 @@ function submit(form){
  case 'recurrence-run':{const x=W.generateRecurring(localStorage,f('month')||month());status(x.created+' movimiento(s) recurrente(s) registrado(s).');break;}
  case 'month-close':{
  const m=f('month')||month(),currency=f('currency').toUpperCase(),preview=W.prepareMonthlyClose(localStorage,m,currency),r=preview.reconciliationStatus||{accounts:[],notChecked:0,needsReview:0};
- const accountLines=preview.accounts.map(a=>a.name+': '+money(a.currentBalance,currency)).join('\n')||'Sin cuentas en esta moneda.';
- const budgetLines=preview.budgets.map(b=>b.category+': '+money(b.spent,currency)+' / '+money(b.limit,currency)).join('\n')||'Sin presupuestos.';
- const debtLines=preview.debts.map(d=>d.name+': pendiente '+money(d.remaining,currency)).join('\n')||'Sin deudas.';
- const goalLines=preview.goals.map(g=>g.name+': '+money(g.saved,currency)+' / '+money(g.target,currency)).join('\n')||'Sin metas de ahorro.';
- const cardLines=preview.cardStatements.map(x=>{const a=preview.accounts.find(v=>v.id===x.accountId);return (a?a.name:x.accountId)+': saldo del corte '+money(x.closingBalance,currency)+' · vence '+x.paymentDueDate;}).join('\n')||'Sin tarjetas de crédito.';
- const reconciliationLines=r.accounts.map(a=>a.name+': '+(a.status==='not_checked'?'sin conciliación registrada':a.status==='needs_review'?'requiere revisión':'revisada')+'; confirmados '+a.confirmed+', pendientes '+a.pending+', ignorados '+a.ignored+', sin correspondencia '+a.unmatchedLedger+a.unmatchedBank).join('\n')||'No hay cuentas bancarias en esta moneda.';
+ const accountLines=preview.accounts.map(a=>a.name+': '+money(a.currentBalance,currency)).join('
+')||'Sin cuentas en esta moneda.';
+ const budgetLines=preview.budgets.map(b=>b.category+': '+money(b.spent,currency)+' / '+money(b.limit,currency)).join('
+')||'Sin presupuestos.';
+ const debtLines=preview.debts.map(d=>d.name+': pendiente '+money(d.remaining,currency)).join('
+')||'Sin deudas.';
+ const goalLines=preview.goals.map(g=>g.name+': '+money(g.saved,currency)+' / '+money(g.target,currency)).join('
+')||'Sin metas de ahorro.';
+ const cardLines=preview.cardStatements.map(x=>{const a=preview.accounts.find(v=>v.id===x.accountId);return (a?a.name:x.accountId)+': saldo del corte '+money(x.closingBalance,currency)+' · vence '+x.paymentDueDate;}).join('
+')||'Sin tarjetas de crédito.';
+ const reconciliationLines=r.accounts.map(a=>a.name+': '+(a.status==='not_checked'?'sin conciliación registrada':a.status==='needs_review'?'requiere revisión':'revisada')+'; confirmados '+a.confirmed+', pendientes '+a.pending+', ignorados '+a.ignored+', sin correspondencia '+a.unmatchedLedger+a.unmatchedBank).join('
+')||'No hay cuentas bancarias en esta moneda.';
  const warnings=[...(preview.historicalWarnings||[])];if(r.notChecked)warnings.push(r.notChecked+' cuenta(s) bancaria(s) sin conciliación comprobada.');if(r.needsReview)warnings.push(r.needsReview+' cuenta(s) bancaria(s) con elementos pendientes, ignorados o sin correspondencia.');if(preview.report.net<0)warnings.push('El resultado neto del mes es negativo.');
- const prompt='RESUMEN PARA CIERRE · '+m+' · '+currency+'\nIngresos: '+money(preview.report.income,currency)+'\nGastos: '+money(preview.report.expense,currency)+'\nNeto: '+money(preview.report.net,currency)+'\n\nSALDOS POR CUENTA\n'+accountLines+'\n\nPRESUPUESTOS (gastado / límite)\n'+budgetLines+'\n\nDEUDAS PENDIENTES\n'+debtLines+'\n\nMETAS DE AHORRO\n'+goalLines+'\n\nTARJETAS\n'+cardLines+'\n\nCONCILIACIÓN BANCARIA\n'+reconciliationLines+'\n\nADVERTENCIAS\n'+(warnings.join('\n')||'No se detectaron alertas de conciliación con los datos disponibles.')+'\n\n¿Confirmas el cierre? El periodo quedará bloqueado y la reapertura exigirá motivo y auditoría.'
+ const prompt='RESUMEN PARA CIERRE · '+m+' · '+currency+'
+Ingresos: '+money(preview.report.income,currency)+'
+Gastos: '+money(preview.report.expense,currency)+'
+Neto: '+money(preview.report.net,currency)+'
+
+SALDOS POR CUENTA
+'+accountLines+'
+
+PRESUPUESTOS (gastado / límite)
+'+budgetLines+'
+
+DEUDAS PENDIENTES
+'+debtLines+'
+
+METAS DE AHORRO
+'+goalLines+'
+
+TARJETAS
+'+cardLines+'
+
+CONCILIACIÓN BANCARIA
+'+reconciliationLines+'
+
+ADVERTENCIAS
+'+(warnings.join('
+')||'No se detectaron alertas de conciliación con los datos disponibles.')+'
+
+¿Confirmas el cierre? El periodo quedará bloqueado y la reapertura exigirá motivo y auditoría.'
  if(!confirm(prompt))return;
  result=W.closeMonth(localStorage,m,currency,'month-close-'+m+'-'+currency+'-'+id,date(form));status('Cierre mensual guardado con snapshot auditado.');break;
  }
@@ -591,7 +629,8 @@ function submit(form){
  case 'csv':{const s=W.getState(localStorage),m=f('month')||month(),rows=[['Fecha','Tipo','Cuenta_origen','Cuenta_destino','Deuda','Categoría','Importe_unidades_menores','Capital_unidades_menores','Intereses_unidades_menores','Importe_destino_unidades_menores','Moneda_ISO_4217','Nota']];for(const t of s.transactions.filter(x=>x.date.startsWith(m))){const a=s.accounts.find(x=>x.id===t.accountId),to=s.accounts.find(x=>x.id===t.toAccountId),debt=s.debts.find(x=>x.id===t.debtId);rows.push([t.date,t.type,a?a.name:t.accountId,to?to.name:(t.toAccountId||''),debt?debt.name:(t.debtId||''),t.category||t.type,String(t.amount),t.principalAmount===undefined?'':String(t.principalAmount),t.interestAmount===undefined?'':String(t.interestAmount),t.toAmount===undefined?'':String(t.toAmount),a?a.currency:'',t.note||'']);}
  for(const d of s.debts.filter(x=>x.createdAt?.startsWith(m))){rows.push([d.createdAt,'debt_created','','',d.name,'Capital inicial',String(d.principal),'','','',d.currency||'','Deuda creada']);}
  for(const currency of [...new Set(s.accounts.map(a=>a.currency))]){const report=W.reportByCategory(localStorage,m,currency);for(const d of report.debtBalances||[]){rows.push([m+'-01','debt_balance','','',d.name,'Saldo pendiente al cierre',String(d.remaining),'','','',currency,'Principal '+d.principal+'; capital pagado '+d.paid]);}}
- const csv='\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n');if(window.Android&&Android.guardarCsv){Android.guardarCsv(csv,'PrimordiasFinanc-movimientos-'+m+'.csv');status('Elige dónde guardar el archivo CSV.');}else{const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='PrimordiasFinanc-movimientos-'+m+'.csv';a.click();URL.revokeObjectURL(url);status('Archivo CSV descargado.');}break;}
+ const csv='\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r
+');if(window.Android&&Android.guardarCsv){Android.guardarCsv(csv,'PrimordiasFinanc-movimientos-'+m+'.csv');status('Elige dónde guardar el archivo CSV.');}else{const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='PrimordiasFinanc-movimientos-'+m+'.csv';a.click();URL.revokeObjectURL(url);status('Archivo CSV descargado.');}break;}
  case 'backup':{const raw=W.exportBackup(localStorage),filename='PrimordiasFinanc-respaldo-'+today()+'.json';$('finance-backup-text').value=raw;if(window.Android&&typeof Android.guardarRespaldo==='function'){Android.guardarRespaldo(raw,filename);status('Copia preparada. Elige dónde guardar el archivo y consérvalo fuera del teléfono.');}else{const blob=new Blob([raw],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status('Copia descargada. Guárdala en un lugar seguro fuera de esta aplicación.');}break;}
  case 'restore':{const raw=f('backup');restoreBackup(raw);break;}
  case 'replace':{const raw=MiSueldoStorageAdapter.prepareStorageBackup(f('backup'),{currency:primaryCurrency()||'DOP',migrationDate:today()});if(!confirm('ATENCIÓN: esto reemplazará el espacio financiero actual con el respaldo. Se verificará el estado actual y habrá rollback si falla. ¿Confirmas?'))return;W.replaceBackup(localStorage,raw,localStorage.getItem(KEY));status('Respaldo reemplazado y verificado; se conservó el historial contenido en el respaldo.');break;}
