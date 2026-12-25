@@ -61,16 +61,7 @@ jobs:
         run: |
           set -euo pipefail
           aab="app/build/outputs/bundle/release/app-release.aab"
-          native_libs=$(unzip -Z1 "$aab" | grep -E '[.]so
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: PrimordiasFinanc-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
-          retention-days: 14
- || true)
+          native_libs="$(unzip -Z1 "$aab" | grep -E '[.]so$' || true)"
           if [[ -z "$native_libs" ]]; then
             echo "No native shared libraries are bundled; no ELF LOAD segments require inspection."
             exit 0
@@ -99,7 +90,7 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: MiSueldo-debug-apk
+          name: PrimordiasFinanc-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 14
