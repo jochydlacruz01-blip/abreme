@@ -21,7 +21,9 @@ function migrateLegacyDatabase(legacy,options={}){
  if(!legacy||typeof legacy!=='object'||!Array.isArray(legacy.movs)||!Array.isArray(legacy.fijos)||!legacy.pres||typeof legacy.pres!=='object'||Array.isArray(legacy.pres))fail('Base heredada inválida');
  if(options.migrationDate!==undefined&&!validDate(options.migrationDate))fail('Fecha de migración inválida');
  const currency=options.currency;
- if(!root.MiSueldoCurrencyCatalog?.valid(currency))fail('Moneda ISO 4217 no admitida');
+ const hasLegacyData=legacy.movs.length>0||legacy.fijos.length>0||Object.keys(legacy.pres).length>0;
+ const legacyCurrency=options.legacyCurrency||(hasLegacyData?'DOP':currency);
+ if(!root.MiSueldoCurrencyCatalog?.valid(currency)||!root.MiSueldoCurrencyCatalog?.valid(legacyCurrency))fail('Moneda ISO 4217 no admitida');
  for(const [category,limit] of Object.entries(legacy.pres)){
   if(typeof category!=='string'||!category.trim()||!Number.isSafeInteger(limit)||limit<=0)fail('Presupuesto heredado inválido');
  }
@@ -29,7 +31,7 @@ function migrateLegacyDatabase(legacy,options={}){
  const historicalDates=[...legacy.movs.filter(m=>m&&validDate(m.fecha)).map(m=>m.fecha),...legacy.fijos.filter(f=>f&&validMonth(f.desde)).map(f=>f.desde+'-01')].sort();
  const createdAt=historicalDates[0]||options.migrationDate||'1970-01-01';
  if(!validDate(createdAt))fail('Fecha de migración inválida');
- s.accounts.push({id:'legacy-cash',name:'Efectivo',currency,openingBalance:0,createdAt});
+ s.accounts.push({id:'legacy-cash',name:'Efectivo',currency:legacyCurrency,openingBalance:0,createdAt});
  const fixedById=new Map();
  for(const f of legacy.fijos){
   if(!f||typeof f.id!=='string'||!f.id||fixedById.has(f.id)||!['i','g'].includes(f.tipo)||!Number.isSafeInteger(f.monto)||f.monto<=0||typeof f.cat!=='string'||!f.cat.trim()||!Number.isInteger(f.dia)||f.dia<1||f.dia>31||!validMonth(f.desde)||(f.nota!==undefined&&typeof f.nota!=='string'))fail('Movimiento fijo heredado inválido');
@@ -69,7 +71,7 @@ function loadOrMigrate(storage,legacy,options={}){
 }
 function previewLegacyMigration(legacy,options={}){
  const envelope=migrateLegacyDatabase(legacy,options);
- return {summary:{accounts:envelope.data.accounts.length,transactions:envelope.data.transactions.length,recurrences:envelope.data.recurrences.length,preservedBudgets:Object.keys(envelope.legacyPreserved.pres).length,currency:envelope.data.accounts[0].currency},envelope};
+ return {summary:{accounts:envelope.data.accounts.length,transactions:envelope.data.transactions.length,recurrences:envelope.data.recurrences.length,preservedBudgets:Object.keys(envelope.legacyPreserved.pres).length,currency:envelope.data.settings.primaryCurrency||envelope.data.accounts[0].currency,legacyCurrency:envelope.data.accounts[0].currency},envelope};
 }
 function commitPreparedMigration(storage,envelope){
  if(!storage||typeof storage.getItem!=='function'||typeof storage.setItem!=='function')fail('Almacenamiento no disponible');
