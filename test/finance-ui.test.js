@@ -8,6 +8,16 @@ test('crear una cuenta desde el resumen abre su panel dentro de Inicio',()=>{
  assert.match(html,/<details class="finance-account-management">/);
  assert.doesNotMatch(html,/<h2>Cuentas<\/h2>/);
 });
+test('el reporte PDF incluye el nombre del usuario, metas, presupuestos, cuentas y movimientos programados',()=>{
+ assert.match(html,/id="finance-user-display-name-form"/);
+ assert.match(ui,/function saveReportUserName\(value\)/);
+ assert.match(ui,/finance-report-owner/);
+ assert.match(ui,/Metas de ahorro/);
+ assert.match(ui,/Presupuestos del mes/);
+ assert.match(ui,/Cuentas y saldos actuales/);
+ assert.match(ui,/Movimientos programados/);
+ assert.match(ui,/x\.extras=reportExtras\(m,currency\)/);
+});
 test('la pantalla conserva el modo heredado y carga el espacio financiero después de sus servicios',()=>{
  assert.match(html,/id="finance-activate"/);
  assert.match(html,/data-finance-action="transaction"/);
