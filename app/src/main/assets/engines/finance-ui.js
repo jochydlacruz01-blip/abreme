@@ -386,6 +386,19 @@ function refresh(){
  }catch(e){status(e.message,true);}
 }
 function parseCsv(text){const source=String(text).replace(/^\uFEFF/,''),counts={',':0,';':0,'\t':0};let headerQuoted=false;for(let i=0;i<source.length&&source[i]!=='\n';i++){const ch=source[i];if(ch==='"'&&source[i+1]==='"'&&headerQuoted){i++;continue;}if(ch==='"')headerQuoted=!headerQuoted;else if(!headerQuoted&&Object.prototype.hasOwnProperty.call(counts,ch))counts[ch]++;}const delimiter=Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0];const rows=[];let row=[],cell='',quoted=false;for(let i=0;i<source.length;i++){const ch=source[i];if(quoted){if(ch==='"'&&source[i+1]==='"'){cell+='"';i++;}else if(ch==='"')quoted=false;else cell+=ch;}else if(ch==='"')quoted=true;else if(ch===delimiter){row.push(cell);cell='';}else if(ch==='\n'){row.push(cell.replace(/\r$/,''));rows.push(row);row=[];cell='';}else cell+=ch;}if(quoted)throw Error('El CSV contiene comillas sin cerrar.');if(cell.length||row.length){row.push(cell.replace(/\r$/,''));rows.push(row);}return rows.filter(r=>r.some(v=>v.trim()!==''));}
+function normalizeBankAmount(value,currency){
+ let raw=String(value??'').replace(/[\s\u00a0]/g,'');
+ if(raw.includes(',')&&raw.includes('.')){
+  const comma=raw.lastIndexOf(','),dot=raw.lastIndexOf('.');
+  raw=comma>dot?raw.replace(/\./g,'').replace(',','.'):raw.replace(/,/g,'');
+ }else if(raw.includes(',')){
+  if((raw.match(/,/g)||[]).length!==1)throw Error('El importe CSV tiene separadores decimales ambiguos.');
+  const fraction=raw.split(',')[1]||'';
+  if(fraction.length===3&&C.digits(currency)<3)throw Error('El importe CSV es ambiguo (coma decimal o separador de miles); corrige el formato del archivo antes de importar.');
+  raw=raw.replace(',','.');
+ }
+ return raw;
+}
 function parseBankCsv(text,accountId){
  const currency=accountCurrency(accountId),rows=parseCsv(text);
  if(rows.length<2)throw Error('El extracto no contiene movimientos.');if(rows.length>5001)throw Error('El extracto supera el máximo de 5.000 movimientos por importación. Divide el archivo por periodos.');
@@ -412,7 +425,7 @@ function parseBankCsv(text,accountId){
   if(!direction)throw Error('No reconocemos el tipo de movimiento de la fila '+(i+2)+'. Usa débito/cargo o crédito/abono.');
   const rowCurrency=(get('currency')||currency).toUpperCase();
   if(rowCurrency!==currency)throw Error('La moneda del archivo no coincide con la cuenta bancaria seleccionada.');
-  return {id:'statement-'+(i+1)+'-'+newId(),date:get('date'),amount:cents(get('amount'),currency),direction,reference:get('reference'),description:get('description'),currency};
+  return {id:'statement-'+(i+1)+'-'+newId(),date:get('date'),amount:cents(normalizeBankAmount(get('amount'),currency),currency),direction,reference:get('reference'),description:get('description'),currency};
  });
 }
 function csvCell(value){let s=String(value??'');const first=s.trimStart().charAt(0);if('=+-@'.includes(first))s="'"+s;return '"'+s.replace(/"/g,'""')+'"';}
