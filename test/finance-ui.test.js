@@ -143,3 +143,27 @@ test('la restauración inicial no bloquea un respaldo válido por conservar la b
  assert.doesNotMatch(handler,/localStorage\.getItem\('db'\)/);
  assert.doesNotMatch(handler,/legacy\.movs\.length/);
 });
+
+
+test('la importación bancaria reconoce encabezados y débitos con acentos y espacios',()=>{
+ const start=ui.indexOf('function parseCsv(text){');
+ const end=ui.indexOf('function csvCell',start);
+ assert.ok(start>=0&&end>start,'Deben existir el lector CSV y el analizador bancario');
+ const source=ui.slice(start,end);
+ let sequence=0;
+ const context={
+  C:{digits:()=>2},
+  accountCurrency:()=> 'DOP',
+  cents:(value)=>Math.round(Number(value)*100),
+  newId:()=>String(++sequence)
+ };
+ const parse=vm.runInNewContext(source+';parseBankCsv',context);
+ const rows=parse('Fecha;Importe;Tipo de movimiento;Referencia;Descripción;Moneda\\n2026-12-25;1.250,50;Débito;REF-1;Compra café;DOP','bank-1');
+ assert.equal(rows.length,1);
+ assert.equal(rows[0].date,'2026-12-25');
+ assert.equal(rows[0].amount,125050);
+ assert.equal(rows[0].direction,'debit');
+ assert.equal(rows[0].reference,'REF-1');
+ assert.equal(rows[0].description,'Compra café');
+ assert.equal(rows[0].currency,'DOP');
+});
