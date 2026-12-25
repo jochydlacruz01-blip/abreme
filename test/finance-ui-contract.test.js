@@ -8,9 +8,9 @@ const mainActivity=fs.readFileSync(path.join(__dirname,'..','app','src','main','
 test('budget removal uses a native select and status does not overlay content', () => {
   assert.match(html, /id="finance-budget-remove-category"[^>]*required/);
   assert.doesNotMatch(html, /name="category" list="finance-expense-categories"[^>]*placeholder="Categoría de gasto"/);
-  assert.match(html, /#finance-status\\{position:static;bottom:auto;z-index:auto;/);
-  assert.match(ui, /function populateBudgetRemovalCategories\\(state\\)/);
-  assert.match(ui, /populateBudgetRemovalCategories\\(s\\)/);
+  assert.ok(html.includes('#finance-status{position:static;bottom:auto;z-index:auto;'));
+  assert.ok(ui.includes('function populateBudgetRemovalCategories(state)'));
+  assert.ok(ui.includes('populateBudgetRemovalCategories(s)'));
 });
 
 const test=require('node:test');const assert=require('node:assert/strict');const fs=require('node:fs');const path=require('node:path');const vm=require('node:vm');
