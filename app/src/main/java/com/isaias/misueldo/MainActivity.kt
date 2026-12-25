@@ -23,6 +23,7 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
+import android.view.WindowManager
 import android.widget.Toast
 
 class MainActivity : FragmentActivity() {
@@ -47,6 +48,8 @@ class MainActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // Oculta información financiera en capturas y vistas previas de aplicaciones recientes.
+        window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         // La información financiera no se carga hasta validar la identidad con
         // la biometría o el bloqueo de pantalla que el usuario ya configuró.
         authenticateBeforeOpening()
