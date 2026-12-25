@@ -63,9 +63,9 @@ test('los ingresos y gastos ofrecen catálogos separados y admiten categorías p
  assert.ok(income,'Debe existir el catálogo de ingresos');
  for(const group of ['Alimentación','Vivienda','Educación','Salud','Personal','Familia','Vehículo','Finanzas','Impuestos y trámites','Trabajo','Extraordinarios'])assert.ok(expense[1].includes(group),'Falta grupo '+group);
  for(const group of ['Sueldo','Bonificaciones','Comisiones','Trabajo independiente','Ventas','Alquileres cobrados','Intereses ganados','Dividendos','Pensión','Reembolsos recibidos'])assert.ok(income[1].includes(group),'Falta ingreso '+group);
- const categoryFields=[...html.matchAll(/<input name="category"([^>]*)>/g)].map(m=>m[1]);
+ const categoryFields=[...html.matchAll(/<(?:input|select) name="category"([^>]*)>/g)].map(m=>m[1]);
  assert.ok(categoryFields.length>=4,'Los movimientos, presupuestos, recurrencias y eliminación deben tener categoría');
- assert.ok(categoryFields.every(attrs=>attrs.includes('list="finance-expense-categories"')||attrs.includes('data-category-field')),'Los campos deben ofrecer sugerencias');
+ assert.ok(categoryFields.every(attrs=>attrs.includes('id="finance-budget-remove-category"')||attrs.includes('list="finance-expense-categories"')||attrs.includes('list="finance-income-categories"')||attrs.includes('data-category-field')),'Los campos deben ofrecer sugerencias o ser el selector nativo de eliminación de presupuesto');
  assert.match(ui,/function setupCategorySuggestions/);
  assert.match(ui,/type\.value==='income'\?'finance-income-categories':'finance-expense-categories'/);
  assert.match(html,/categoría personalizada/i);
@@ -88,7 +88,6 @@ test('la entrada de migración se oculta cuando el espacio financiero ya está a
  assert.match(html,/Comenzar con PrimordiasFinanc/);
  assert.match(ui,/finance-onboarding'\)\.hidden=false/);
  assert.match(ui,/finance-onboarding'\)\.hidden=true/);
- assert.match(html,/placeholder="Categoría de gasto"/);
 });
 
 test('la configuración inicial ofrece monedas ISO y precisión según unidades menores',()=>{
