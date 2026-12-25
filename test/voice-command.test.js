@@ -102,3 +102,12 @@ test('reconoce depósito hablado desde efectivo hacia una cuenta nómina por su 
  assert.match(result.draft.description,/efectivo/);
  assert.match(result.draft.description,/nomina/);
 });
+
+test('distingue depósito desde efectivo hacia una cuenta personalizada de transferencia entre cuentas',()=>{
+ const deposit=parser('DOP')('Deposita 3000 desde efectivo a cuenta Nómina');
+ assert.equal(deposit.ok,true);assert.equal(deposit.draft.type,'transfer');assert.equal(deposit.draft.operation,'deposit');
+ assert.equal(deposit.draft.sourceHint,'efectivo');assert.equal(deposit.draft.destinationHint,'nomina');
+ const transfer=parser('DOP')('Transfiere 1200 desde Nómina a Ahorros');
+ assert.equal(transfer.ok,true);assert.equal(transfer.draft.operation,'transfer');
+ assert.equal(transfer.draft.sourceHint,'nomina');assert.equal(transfer.draft.destinationHint,'ahorros');
+});
