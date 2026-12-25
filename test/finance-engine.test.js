@@ -657,6 +657,16 @@ test('el reporte mensual desglosa categorías y refleja reversión en la categor
 });
 
 
+test('validateState rechaza dos movimientos con la misma ocurrencia recurrente',()=>{
+ const state=E.createState();
+ const withAccount=E.addAccount(state,{id:'rec-key-cash',name:'Efectivo',currency:'DOP',openingBalance:1000,createdAt:'2026-01-01',kind:'cash'});
+ const duplicate=JSON.parse(JSON.stringify(withAccount));
+ duplicate.transactions=[
+  {id:'rec-one',type:'expense',accountId:'rec-key-cash',category:'Internet',amount:100,date:'2026-02-01',recurrenceKey:'rule-1@2026-02-01'},
+  {id:'rec-two',type:'expense',accountId:'rec-key-cash',category:'Internet',amount:100,date:'2026-02-01',recurrenceKey:'rule-1@2026-02-01'}
+ ];
+ assert.throws(()=>E.validateState(duplicate),/Clave de movimiento recurrente duplicada/);
+});
 test('la creación de una regla recurrente queda conectada a la auditoría',()=>{
  let state=E.createState();
  state=E.addAccount(state,{id:'audited-rec-cash',name:'Efectivo',currency:'DOP',openingBalance:5000,createdAt:'2026-01-01',kind:'cash'});
