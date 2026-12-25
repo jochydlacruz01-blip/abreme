@@ -1431,3 +1431,19 @@ test('revertir aportes y retiros de una meta sincroniza saldo, cuenta y auditorÃ
  assert.equal(state.audit.at(-2).action,'goal.withdrawal.reversed');
  assert.equal(E.validateState(state),true);
 });
+
+test('transferencias internas y sus reversiones no se contabilizan como ingresos ni gastos',()=>{
+ let s=base();
+ const initialTotals=E.totalByCurrency(s);
+ const moved=E.postTransaction(s,{id:'internal-transfer-report',type:'transfer',accountId:'cash',toAccountId:'bank',amount:25000,date:'2026-04-08',note:'Movimiento entre cuentas propias'});
+ assert.deepEqual(E.monthlyReport(moved,'2026-04','DOP'),{month:'2026-04',currency:'DOP',income:0,expense:0,net:0});
+ assert.deepEqual(E.totalByCurrency(moved),initialTotals);
+ assert.equal(E.accountBalances(moved).cash,75000);
+ assert.equal(E.accountBalances(moved).bank,75000);
+ const reversed=E.reverseTransaction(moved,'internal-transfer-report','internal-transfer-report-reversal','2026-04-09');
+ assert.deepEqual(E.monthlyReport(reversed,'2026-04','DOP'),{month:'2026-04',currency:'DOP',income:0,expense:0,net:0});
+ assert.deepEqual(E.totalByCurrency(reversed),initialTotals);
+ assert.equal(E.accountBalances(reversed).cash,100000);
+ assert.equal(E.accountBalances(reversed).bank,50000);
+ assert.throws(()=>E.reverseTransaction(reversed,'internal-transfer-report','internal-transfer-report-reversal-2','2026-04-10'),/ya fue revertido/);
+});
