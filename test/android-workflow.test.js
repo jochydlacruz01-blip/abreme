@@ -36,3 +36,7 @@ test('CI verifica que el APK universal de release no sea debuggable y mantenga e
  assert.match(workflow,/package: name='com\.isaias\.misueldo' versionCode='1' versionName='1\.0'/);
  assert.match(workflow,/targetSdkVersion:'36'/);
 });
+
+test('CI ejecuta Android Lint además de compilar APK y AAB',()=>{
+ assert.match(workflow,/name: Run Android Lint\s+run: gradle lint/);
+});
