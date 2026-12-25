@@ -271,7 +271,7 @@ function monthlyReportByCategory(s,month,currency){
   else if(t.type==='debt_payment_reversal')add(expense,t.category,-t.interestAmount);
  }
  const rows=map=>Object.entries(map).filter(([,amount])=>amount!==0).map(([category,amount])=>({category,amount})).sort((a,b)=>Math.abs(b.amount)-Math.abs(a.amount)||a.category.localeCompare(b.category));
- return {...totals,incomeCategories:rows(income),expenseCategories:rows(expense)};
+ const cardPayments=s.transactions.filter(t=>t.type==='transfer'&&t.date.slice(0,7)===month&&ids.has(t.accountId)).flatMap(t=>{const source=s.accounts.find(a=>a.id===t.accountId),card=s.accounts.find(a=>a.id===t.toAccountId);return card?.kind==='credit_card'&&source?.kind!=='credit_card'?[{date:t.date,cardName:card.name,sourceName:source.name,amount:t.amount,transactionId:t.id}]:[];}).sort((a,b)=>a.date.localeCompare(b.date)||a.transactionId.localeCompare(b.transactionId)); return {...totals,incomeCategories:rows(income),expenseCategories:rows(expense),cardPayments};
 }
 function prepareMonthlyClose(s,month,currency){
  validateState(s);if(!validMonth(month)||typeof currency!=='string'||!/^[A-Z]{3}$/.test(currency)||!s.accounts.some(a=>a.currency===currency))fail('Mes o moneda del cierre inválidos');
