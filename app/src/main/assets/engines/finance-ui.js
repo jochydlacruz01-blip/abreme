@@ -353,6 +353,21 @@ function renderDashboardInsights(state,selectedMonth){
  if(!currencies.length)host.innerHTML='<div class="finance-insight-card finance-insight-empty">Crea una cuenta para comenzar a visualizar tu evolución financiera.</div>';
 }
 
+
+function renderAccountOverview(accounts,balances){
+ const banks=accounts.filter(a=>a.kind==='bank'),other=accounts.filter(a=>a.kind!=='bank'&&a.kind!=='credit_card');
+ const card=a=>'<article class="finance-account-card"><span>'+esc(({cash:'Efectivo',bank:'Cuenta bancaria',savings:'Ahorros'}[a.kind]||a.kind))+' · '+esc(a.currency)+'</span><strong>'+esc(a.name)+'</strong><b>Saldo '+money(balances[a.id],a.currency)+' '+esc(a.currency)+'</b></article>';
+ const totals=new Map();
+ banks.forEach(a=>{const amount=BigInt(String(balances[a.id]??0));totals.set(a.currency,(totals.get(a.currency)||0n)+amount);});
+ const summary=[...totals.entries()].sort(([a],[b])=>a.localeCompare(b)).map(([currency,total])=>'<span class="finance-bank-total">'+esc(currency)+' · '+moneyBigInt(total,currency)+'</span>').join('');
+ const bankCards=banks.map(card).join('');
+ let bankMarkup='';
+ if(banks.length>2)bankMarkup='<details class="finance-bank-group"><summary><span><strong>Cuentas bancarias · '+banks.length+'</strong><small>Total disponible por moneda: '+summary+'</small></span><span class="finance-bank-toggle">Ver cuentas</span></summary><div class="finance-account-grid">'+bankCards+'</div></details>';
+ else if(banks.length)bankMarkup='<div class="finance-bank-group finance-bank-group-open"><div class="finance-bank-group-heading"><strong>Cuentas bancarias</strong><span>'+summary+'</span></div><div class="finance-account-grid">'+bankCards+'</div></div>';
+ const otherMarkup=other.map(card).join('');
+ return (otherMarkup?'<div class="finance-account-grid">'+otherMarkup+'</div>':'')+bankMarkup||'<div class="finance-empty">Todavía no has creado cuentas de efectivo, banco o ahorro.</div>';
+}
+
 function populateBudgetRemovalCategories(state){
  const select=$('finance-budget-remove-category');if(!select)return;
  const previous=select.value;
@@ -374,7 +389,7 @@ function refresh(){
   $('finance-totals').innerHTML=Object.entries(v.totals).sort(([a],[b])=>a.localeCompare(b)).map(([currency,total])=>'<span class="finance-currency-chip">'+esc(currency)+' · '+money(total,currency)+'</span>').join('')||'<span class="finance-empty">Aún no hay saldos registrados.</span>';
   const query=$('finance-tx-search').value.trim().toLowerCase(),selectedMonth=$('finance-tx-month').value||month();
   $('finance-transactions').innerHTML=s.transactions.filter(t=>t.date.startsWith(selectedMonth)&&[t.category,t.note,t.type].join(' ').toLowerCase().includes(query)).sort((a,b)=>b.date.localeCompare(a.date)).map(t=>{const a=s.accounts.find(x=>x.id===t.accountId);return '<div class=\"i\">'+esc(t.date)+' · '+esc(t.type)+' · '+esc(t.category||t.type)+' · '+money(t.amount,a?.currency||primaryCurrency())+' '+esc(a?.currency||primaryCurrency())+' · '+esc(t.note||'')+'</div>';}).join('')||'Sin movimientos en este periodo.';
-  $('finance-accounts').innerHTML=v.accounts.filter(a=>a.kind!=='credit_card').map(a=>'<article class="finance-account-card"><span>'+esc(({cash:'Efectivo',bank:'Cuenta bancaria',savings:'Ahorros'}[a.kind]||a.kind))+' · '+esc(a.currency)+'</span><strong>'+esc(a.name)+'</strong><b>Saldo '+money(v.balances[a.id],a.currency)+' '+esc(a.currency)+'</b></article>').join('')||'<div class="finance-empty">Todavía no has creado cuentas de efectivo, banco o ahorro.</div>';
+  $('finance-accounts').innerHTML=renderAccountOverview(v.accounts,v.balances);
   $('finance-card-accounts').innerHTML=v.accounts.filter(a=>a.kind==='credit_card').map(a=>{const card=W.creditCardStatus(localStorage,a.id);let statement=null;try{statement=W.creditCardStatement(localStorage,a.id,statementMonth);}catch(e){statement={error:e.message};}return '<article class="finance-account-card"><span>Tarjeta de crédito · '+esc(a.currency)+'</span><strong>'+esc(a.name)+'</strong><b>Deuda '+money(card.owed,a.currency)+' '+esc(a.currency)+'</b><small>Disponible '+money(card.available,a.currency)+' '+esc(a.currency)+' / Límite '+money(card.creditLimit,a.currency)+' '+esc(a.currency)+'</small><small>Utilización '+(card.utilizationBps/100).toFixed(2)+'%'+(statement.error?' · '+esc(statement.error):' · Vence '+esc(statement.paymentDueDate))+'</small></article>';}).join('')||'<div class="finance-empty">Todavía no has registrado tarjetas de crédito.</div>';
   document.querySelectorAll('[data-bank-account-options]').forEach(el=>{const old=el.value,accounts=v.accounts.filter(a=>a.kind==='bank');el.innerHTML='<option value="" disabled>Selecciona una cuenta bancaria</option>'+accounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+' ('+esc(a.currency)+')</option>').join('');if(accounts.some(a=>a.id===old))el.value=old;});
   const operationalAccounts=v.accounts.filter(a=>!s.goals.some(g=>g.savingsAccountId===a.id));document.querySelectorAll('[data-account-options]').forEach(el=>{const old=el.value;el.innerHTML='<option value="">Selecciona una cuenta</option>'+operationalAccounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+' ('+esc(a.currency)+')</option>').join('');if(operationalAccounts.some(a=>a.id===old))el.value=old;else el.value='';});
