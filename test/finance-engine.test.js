@@ -1178,3 +1178,9 @@ test('el calendario de deuda distribuye el principal con división entera exacta
  assert.equal(plan.rows[2].principal,Number.MAX_SAFE_INTEGER-2*Number(BigInt(Number.MAX_SAFE_INTEGER)/3n));
  assert.equal(plan.remainingBalance,0);
 });
+
+test('rechaza extractos bancarios con más de 5.000 filas antes de intentar conciliarlos',()=>{
+ const state=E.addAccount(E.createState(),{id:'bank-large',name:'Banco',currency:'DOP',openingBalance:0,createdAt:'2026-01-01',kind:'bank'});
+ const movements=Array.from({length:5001},(_,i)=>({id:'statement-'+i,date:'2026-01-02',amount:100,direction:'debit'}));
+ assert.throws(()=>E.matchBankStatement(state,{accountId:'bank-large',date:'2026-01-31',movements}),/5\.000 movimientos/);
+});
