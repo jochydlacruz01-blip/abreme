@@ -365,6 +365,15 @@ test('el mes actual se propone automáticamente al abrir el centro de reportes',
  assert.match(ui,/reportMonth\.value=month\(\)/);
 });
 
+test('la restauración lee archivos con FileReader compatible con WebView y reporta cancelaciones',()=>{
+ assert.match(ui,/function readSelectedFile\(file\)/);
+ assert.match(ui,/new FileReader\(\)/);
+ assert.match(ui,/reader\.readAsText\(file,'UTF-8'\)/);
+ assert.match(ui,/if\(typeof file\.text==='function'\)/);
+ assert.match(ui,/await readSelectedFile\(file\)/);
+ assert.match(ui,/No se seleccionó ningún respaldo/);
+});
+
 test('las copias de seguridad se explican con tres acciones claras y conservan recuperación avanzada',()=>{
  assert.match(html,/Copias de seguridad/);
  assert.match(html,/Guardar copia de seguridad/);
