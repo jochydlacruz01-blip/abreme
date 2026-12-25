@@ -11,12 +11,14 @@ test('el borrador exige cuenta compatible, categoría y confirmación explícita
  assert.match(ui,/account\.currency!==draft\.currency/);assert.match(ui,/if\(!accountId\)/);assert.match(ui,/if\(!category\)/);assert.match(ui,/cents\(amount,account\.currency\)/);assert.match(ui,/form\.requestSubmit\(\)/);
  assert.match(ui,/finance-voice-cancel/);assert.match(ui,/Registro cancelado\. No se guardó ningún movimiento/);
 });
-test('Android abre directamente el reconocimiento nativo sin un aviso intermedio de la app',()=>{
- assert.doesNotMatch(native,/setTitle\("Usar reconocimiento de voz"\)/);
- assert.doesNotMatch(native,/setPositiveButton\("Continuar"\)/);
+test('Android solicita consentimiento informado antes de iniciar el reconocimiento nativo',()=>{
+ assert.match(native,/setTitle\("Antes de usar el registro por voz"\)/);
+ assert.match(native,/Según el proveedor, el audio podría procesarse fuera de este teléfono/);
+ assert.match(native,/nada se guarda hasta que revises y confirmes el movimiento/);
+ assert.match(native,/setPositiveButton\("Continuar"\) \{ _, _ -> startVoiceRecognition\(\) \}/);
+ assert.match(native,/setNegativeButton\("Cancelar"\)/);
  assert.match(native,/RecognizerIntent\.ACTION_RECOGNIZE_SPEECH/);
  assert.match(native,/VOICE_REQUEST_CODE/);
- assert.match(native,/runOnUiThread \{ startVoiceRecognition\(\) \}/);
  assert.match(native,/window\.PrimordiasFinancVoiceUI/);
  assert.match(ui,/window\.PrimordiasFinancVoiceUI=window\.MiSueldoVoiceUI/);
 });
