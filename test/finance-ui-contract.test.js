@@ -109,7 +109,8 @@ test('la interfaz audita cambios de presupuesto y permite consultar meses anteri
  assert.match(ui,/finance-budget-month'\)\.addEventListener\('change',refresh\)/);
  assert.match(ui,/W\.setBudget\(localStorage,[\s\S]*?'audit-'\+id,date\(form\)\)/);
  assert.match(workspace,/function setBudget\(storage,budget,auditId,date\)/);
- assert.doesNotMatch(html,/Fecha del cambio de presupuesto/);\n assert.match(ui,/date\(form\)\);break;\}\s*case 'recurrence'/);
+ assert.doesNotMatch(html,/Fecha del cambio de presupuesto/);
+ assert.match(ui,/date\(form\)\);break;\}\s*case 'recurrence'/);
  assert.match(ui,/Cuentas: '\+\(snap\.accounts\|\|\[\]\)\.length/);
 });
 
