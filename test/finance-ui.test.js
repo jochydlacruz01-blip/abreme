@@ -3,7 +3,7 @@ const ui=fs.readFileSync('app/src/main/assets/engines/finance-ui.js','utf8');
 const html=fs.readFileSync('app/src/main/assets/index.html','utf8');
 test('el controlador financiero de interfaz tiene sintaxis JavaScript válida',()=>{assert.doesNotThrow(()=>new vm.Script(ui));});
 test('el resumen ofrece una lectura mensual motivadora basada en cifras reales y separada por moneda',()=>{
- assert.match(ui,/const pulse=currentReport\.net>0/);
+ assert.match(ui,/const pulse=currentReport\.income===0&&currentReport\.expense===0/);
  assert.match(ui,/Tu lectura del mes/);
  assert.match(ui,/currentReport\.income===0&&currentReport\.expense===0/);
  assert.match(ui,/Aún no hay movimientos en /);
