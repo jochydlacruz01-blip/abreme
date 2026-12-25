@@ -1139,6 +1139,14 @@ test('el reporte mensual identifica pagos de tarjeta por separado y no duplica e
  assert.deepEqual(report.cardPayments,[{date:'2026-04-12',cardName:'Visa principal',sourceName:'Banco',amount:5000,transactionId:'report-card-payment'}]);
  assert.equal(E.accountBalances(state).bank,45000);
  assert.equal(E.creditCardStatus(state,'report-card').owed,7000);
+ state=E.reverseTransaction(state,'report-card-payment','report-card-payment-reversal','2026-04-13');
+ const reversedReport=E.monthlyReportByCategory(state,'2026-04','DOP');
+ assert.deepEqual(reversedReport.cardPayments,[
+  {date:'2026-04-12',cardName:'Visa principal',sourceName:'Banco',amount:5000,transactionId:'report-card-payment'},
+  {date:'2026-04-13',cardName:'Visa principal',sourceName:'Banco',amount:-5000,reversal:true,transactionId:'report-card-payment-reversal'}
+ ]);
+ assert.equal(E.accountBalances(state).bank,50000);
+ assert.equal(E.creditCardStatus(state,'report-card').owed,12000);
 });
 
 test('rechaza respaldos con instantáneas mensuales incompletas o manipuladas',()=>{
