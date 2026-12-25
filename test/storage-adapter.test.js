@@ -261,3 +261,9 @@ test('rechaza códigos de moneda con formato válido pero no incluidos en ISO 42
  envelope.data.accounts[0].currency='ZZZ';
  assert.throws(()=>A.importStorageBackup(envelope),/ISO 4217/);
 });
+
+test('rechaza códigos de moneda no ISO dentro del historial de conciliación del respaldo',()=>{
+ const envelope=A.migrateLegacyDatabase(legacy(),{currency:'DOP'});
+ envelope.data.audit.push({id:'audit-bad-currency',action:'bank.statement.reconciled',entityId:'legacy-cash',date:'2026-02-03',currency:'ZZZ'});
+ assert.throws(()=>A.importStorageBackup(envelope),/ISO 4217/);
+});
