@@ -1448,3 +1448,22 @@ test('transferencias internas y sus reversiones no se contabilizan como ingresos
  assert.equal(E.accountBalances(reversed).bank,50000);
  assert.throws(()=>E.reverseTransaction(reversed,'internal-transfer-report','internal-transfer-report-reversal-2','2026-04-10'),/ya fue revertido/);
 });
+
+test('monedas históricas mantienen saldos y reportes separados sin mezclar divisas',()=>{
+ let state=E.createState();
+ for(const [id,name,currency] of [['legacy-bgn','Cuenta BGN','BGN'],['legacy-ang','Cuenta ANG','ANG'],['legacy-zwl','Cuenta ZWL','ZWL']]){
+  state=E.addAccount(state,{id,name,currency,openingBalance:10000,createdAt:'2026-01-01',kind:'bank'});
+ }
+ state=E.postTransaction(state,{id:'legacy-bgn-income',type:'income',accountId:'legacy-bgn',category:'Ingreso histórico',amount:12345,date:'2026-04-01'});
+ state=E.postTransaction(state,{id:'legacy-bgn-expense',type:'expense',accountId:'legacy-bgn',category:'Gasto histórico',amount:2345,date:'2026-04-02'});
+ state=E.postTransaction(state,{id:'legacy-ang-income',type:'income',accountId:'legacy-ang',category:'Ingreso histórico',amount:1000,date:'2026-04-01'});
+ state=E.postTransaction(state,{id:'legacy-zwl-income',type:'income',accountId:'legacy-zwl',category:'Ingreso histórico',amount:500,date:'2026-04-01'});
+ assert.deepEqual(E.totalByCurrency(state),{BGN:20000,ANG:11000,ZWL:10500});
+ assert.deepEqual(E.monthlyReport(state,'2026-04','BGN'),{month:'2026-04',currency:'BGN',income:12345,expense:2345,net:10000});
+ assert.deepEqual(E.monthlyReport(state,'2026-04','ANG'),{month:'2026-04',currency:'ANG',income:1000,expense:0,net:1000});
+ assert.deepEqual(E.monthlyReport(state,'2026-04','ZWL'),{month:'2026-04',currency:'ZWL',income:500,expense:0,net:500});
+ assert.equal(E.accountBalances(state)['legacy-bgn'],20000);
+ assert.equal(E.accountBalances(state)['legacy-ang'],11000);
+ assert.equal(E.accountBalances(state)['legacy-zwl'],10500);
+ assert.equal(E.validateState(state),true);
+});
