@@ -107,11 +107,13 @@ function setBudget(state,budget,auditId,dateValue){
  if(auditId!==undefined||dateValue!==undefined){if(!id(auditId)||s.audit.some(a=>a.id===auditId)||!date(dateValue))fail('Auditoría de presupuesto inválida');s.audit.push({id:auditId,action:'budget.updated',entityId:'budget:'+auditId,budgetCategory:row.category,budgetMonth:row.month,budgetCurrency:row.currency,amount:row.limit,previousLimit,date:dateValue});}
  validateState(s);return s;
 }
-function addRecurrence(state,recurrence){
+function addRecurrence(state,recurrence,auditId,dateValue){
  const s=clone(state),row={...recurrence};
  const recurrenceAccount=s.accounts.find(a=>a.id===row.accountId);if(recurrenceAccount&&(s.monthlyClosures||[]).some(c=>c.status==='closed'&&c.month===String(row.startDate||'').slice(0,7)&&c.currency===recurrenceAccount.currency))fail('El periodo está cerrado; reabre el mes con auditoría antes de crear la regla recurrente.');
  if(s.recurrences.some(x=>x.id===row.id))fail('Regla recurrente duplicada');
- s.recurrences.push(row);validateState(s);return s;
+ s.recurrences.push(row);
+ if(auditId!==undefined||dateValue!==undefined){if(!id(auditId)||s.audit.some(a=>a.id===auditId)||!date(dateValue))fail('Auditoría de regla recurrente inválida');s.audit.push({id:auditId,action:'recurrence.created',entityId:row.id,date:dateValue,amount:row.amount,frequency:row.frequency||'monthly'});}
+ validateState(s);return s;
 }
 function renameAccount(state,accountId,name,auditId,dateValue){
  const s=clone(state),account=s.accounts.find(a=>a.id===accountId);
