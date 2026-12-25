@@ -73,7 +73,7 @@ test('el panel calcula tendencias y categorías con el reporte neto, incluidas r
  const context={W,localStorage:{},$:()=>host,esc:value=>String(value),money:(value,currency)=>String(value)+' '+currency};
  vm.runInNewContext(source+';renderDashboardInsights({accounts:[{id:"cash",currency:"DOP"}],transactions:[]},"2026-06");',context);
  assert.equal(calls.length,7);
- assert.match(host.innerHTML,/Evolución neta de ingresos y gastos/);
+ assert.match(host.innerHTML,/Evolución de ingresos y gastos/);
  assert.match(host.innerHTML,/finance-trend-bar income negative/);
  assert.match(host.innerHTML,/Reversiones netas/);
  assert.match(host.innerHTML,/Devolución/);
