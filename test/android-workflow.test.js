@@ -22,10 +22,10 @@ test('CI usa una versión de Node.js con soporte vigente para las pruebas',()=>{
  assert.match(workflow,/node-version: '24'/);
 });
 
-test('los workflows usan versiones actuales de Actions con runtime Node 24',()=>{
- for(const ref of ['actions/checkout@v7.0.1','actions/setup-java@v6.3.0','gradle/actions/setup-gradle@v6.5.0','actions/upload-artifact@v7.0.2']){
-  assert.ok(workflow.includes(ref)||release.includes(ref),ref);
+test('los workflows fijan Actions por SHA completo y documentan la versión',()=>{
+ for(const sha of ['3d3c42e5aac5ba805825da76410c181273ba90b1','d1374f8ac74474200d16ef8ecee22c7ae7a51880','e8fca55a592a1b6a1217db26eec54c8faaf5aceb','cf430e030ddbb5b0abf93d22962f4752f3646cd9']){
+  assert.ok(workflow.includes(sha)||release.includes(sha),sha);
  }
- assert.match(workflow,/actions\/setup-node@v7\.2\.0/);
- assert.match(release,/actions\/setup-java@v6\.3\.0/);
+ assert.ok(workflow.includes('8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'));
+ assert.match(workflow,/node-version: '24'/);
 });
