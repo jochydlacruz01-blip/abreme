@@ -604,6 +604,9 @@ test('el reporte mensual muestra pagos y saldos de deudas, y CSV conserva el des
  assert.match(ui,/Cuenta_origen/);
  assert.match(ui,/Capital_unidades_menores/);
  assert.match(ui,/Importe_destino_unidades_menores/);
+ assert.match(ui,/debt_created/);
+ assert.match(ui,/debt_balance/);
+ assert.match(ui,/Saldo pendiente al cierre/);
 });
 test('el reporte mensual muestra los pagos de tarjetas por separado y también en el PDF',()=>{
  assert.match(ui,/Pagos de tarjetas de crédito/);
