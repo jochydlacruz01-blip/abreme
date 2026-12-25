@@ -667,6 +667,20 @@ test('validateState rechaza dos movimientos con la misma ocurrencia recurrente',
  ];
  assert.throws(()=>E.validateState(duplicate),/Clave de movimiento recurrente duplicada/);
 });
+test('los movimientos recurrentes alimentan presupuesto, reporte y cierre mensual',()=>{
+ let state=base();
+ state=E.setBudget(state,{id:'rec-budget-may',category:'Internet',month:'2026-05',currency:'DOP',limit:3000});
+ state=E.addRecurrence(state,{id:'rec-internet-may',type:'expense',accountId:'cash',category:'Internet',amount:2500,startDate:'2026-05-01',frequency:'monthly',day:5});
+ const generated=E.generateRecurring(state,'2026-05');
+ assert.equal(generated.created,1);
+ const report=E.monthlyReportByCategory(generated.state,'2026-05','DOP');
+ assert.equal(report.expense,2500);
+ assert.deepEqual(report.expenseCategories,[{category:'Internet',amount:2500}]);
+ assert.equal(E.budgetStatus(generated.state,'2026-05').find(b=>b.category==='Internet').spent,2500);
+ const closed=E.closeMonth(generated.state,'2026-05','DOP','close-recurring-may','2026-05-31');
+ assert.equal(closed.monthlyClosures[0].snapshot.report.expense,2500);
+ assert.equal(closed.monthlyClosures[0].snapshot.budgets.find(b=>b.category==='Internet').spent,2500);
+});
 test('la creación de una regla recurrente queda conectada a la auditoría',()=>{
  let state=E.createState();
  state=E.addAccount(state,{id:'audited-rec-cash',name:'Efectivo',currency:'DOP',openingBalance:5000,createdAt:'2026-01-01',kind:'cash'});
