@@ -652,10 +652,33 @@ button:focus-visible,#finance-nav button:focus-visible{outline-color:#e8bd69!imp
   <label class="finance-field">Nota (opcional)<input name="note" placeholder="Añade un detalle si lo necesitas"></label>
   <button>Guardar movimiento</button>
  </form>
- <h2>Transferencias entre cuentas de la misma moneda</h2><form data-finance-action="transfer"><select name="fromAccountId" data-account-options required></select><select name="toAccountId" data-account-options required></select><input name="amount" required inputmode="decimal" placeholder="Importe"><input name="date" type="date"><input name="note" placeholder="Nota"><button>Transferir</button></form>
- <h2>Ajuste y conciliación de cuentas</h2>
- <form data-finance-action="adjust"><select name="accountId" data-account-options required></select><input name="target" required inputmode="decimal" placeholder="Saldo real contado"><input name="date" type="date"><input name="reason" required placeholder="Motivo del ajuste"><button>Ajustar saldo con auditoría</button></form>
- <form data-finance-action="reconcile"><select name="accountId" data-account-options required></select><input name="reported" required inputmode="decimal" placeholder="Saldo según banco / estado"><input name="date" type="date"><button>Conciliar y registrar resultado</button></form>
+ <h2>Mover dinero entre tus cuentas</h2>
+ <p>Usa esta opción para pasar dinero entre cuentas que tienen la misma moneda. No se registra como ingreso ni como gasto.</p>
+ <form data-finance-action="transfer">
+  <label class="finance-field">¿De qué cuenta sale?<select name="fromAccountId" data-account-options required></select></label>
+  <label class="finance-field">¿A qué cuenta llega?<select name="toAccountId" data-account-options required></select></label>
+  <label class="finance-field">¿Cuánto vas a transferir?<input name="amount" required inputmode="decimal" placeholder="Importe"></label>
+  <label class="finance-field">Nota (opcional)<input name="note" placeholder="Ej. Pasar efectivo al banco"></label>
+  <button>Transferir dinero</button>
+ </form>
+ <h2>Corregir o comparar el saldo de una cuenta</h2>
+ <details><summary>Corregir un saldo contado o verificado</summary>
+  <p>Usa esta opción solo cuando el saldo real de tu cuenta no coincide con el registrado. Se guardará el motivo y el cambio en la auditoría.</p>
+  <form data-finance-action="adjust">
+   <label class="finance-field">¿Qué cuenta deseas corregir?<select name="accountId" data-account-options required></select></label>
+   <label class="finance-field">¿Cuál es el saldo real?<input name="target" required inputmode="decimal" placeholder="Saldo que verificaste"></label>
+   <label class="finance-field">¿Por qué corriges el saldo?<input name="reason" required placeholder="Explica brevemente el motivo"></label>
+   <button>Guardar corrección auditada</button>
+  </form>
+ </details>
+ <details><summary>Comparar con el saldo del banco</summary>
+  <p>Compara el saldo que muestra tu banco con el saldo registrado en la aplicación. Esta comparación no agrega ni elimina movimientos.</p>
+  <form data-finance-action="reconcile">
+   <label class="finance-field">¿Qué cuenta bancaria deseas comparar?<select name="accountId" data-account-options required></select></label>
+   <label class="finance-field">¿Qué saldo muestra el banco?<input name="reported" required inputmode="decimal" placeholder="Saldo del estado de cuenta"></label>
+   <button>Comparar saldos</button>
+  </form>
+ </details>
  <h2>Revisar movimientos del banco</h2>
  <p>Compara el extracto de una cuenta bancaria con los movimientos que ya registraste. Primero solo revisaremos la información: <strong>no cambiaremos tu saldo ni agregaremos movimientos por nuestra cuenta.</strong></p>
  <div class="finance-guide-card"><b>¿Qué necesitas?</b><p>1. Elige la cuenta bancaria que aparece en el extracto.</p><p>2. Selecciona la fecha hasta la que llega el extracto.</p><p>3. Elige el archivo CSV que descargaste de tu banco.</p><p>4. Revisa las coincidencias y confirma únicamente las que reconozcas.</p><small>Los casos dudosos quedan pendientes para que tú decidas. Puedes revisar los resultados antes de guardar.</small></div>
@@ -698,7 +721,16 @@ button:focus-visible,#finance-nav button:focus-visible{outline-color:#e8bd69!imp
   <button>Guardar deuda</button>
   <small>El calendario es una estimación: no incluye comisiones, seguros ni cargos externos. Los pagos reales deben compararse con las condiciones de tu préstamo.</small>
  </form>
- <div id="finance-debts"></div><form data-finance-action="debt-update"><select name="debtId" data-debt-options required></select><input name="principal" required inputmode="decimal" placeholder="Nuevo principal"><input name="date" type="date"><button>Actualizar principal sin reducir lo pagado</button></form><form data-finance-action="debt-pay"><select name="debtId" data-debt-options required></select><select name="accountId" data-account-options required></select><input name="principalAmount" required inputmode="decimal" placeholder="Capital pagado"><input name="interestAmount" inputmode="decimal" placeholder="Intereses (0 si no aplica)"><input name="date" type="date"><button>Registrar capital e intereses</button><p>El capital reduce la deuda; solo los intereses se contabilizan como gasto.</p></form>
+ <div id="finance-debts"></div><form data-finance-action="debt-update"><select name="debtId" data-debt-options required></select><input name="principal" required inputmode="decimal" placeholder="Nuevo principal"><input name="date" type="date"><button>Actualizar principal sin reducir lo pagado</button></form><details><summary>Registrar un pago de deuda</summary>
+  <form data-finance-action="debt-pay">
+   <label class="finance-field">¿Qué deuda estás pagando?<select name="debtId" data-debt-options required></select></label>
+   <label class="finance-field">¿De qué cuenta sale el pago?<select name="accountId" data-account-options required></select></label>
+   <label class="finance-field">¿Cuánto pagaste al capital?<input name="principalAmount" required inputmode="decimal" placeholder="Importe destinado a reducir la deuda"></label>
+   <label class="finance-field">¿Cuánto pagaste de intereses?<input name="interestAmount" inputmode="decimal" placeholder="Escribe 0 si no hubo intereses"></label>
+   <button>Guardar pago de deuda</button>
+   <small>El capital reduce lo que debes; solo los intereses se registran como gasto.</small>
+  </form>
+ </details>
  <h2>Metas de ahorro</h2>
  <p>Define cuánto quieres reunir y lleva el progreso de tu ahorro. Crear una meta no mueve dinero por sí solo.</p>
  <form data-finance-action="goal">
