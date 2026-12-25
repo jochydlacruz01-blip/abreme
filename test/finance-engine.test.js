@@ -818,6 +818,25 @@ test('registro auditado de extracto exige confirmación y selección manual de c
   {statementId:'row-probable',action:'confirm',transactionId:'stmt-probable-tx'}
  ],'audit-statement-2'),/ya fue registrado/);
 });
+test('una coincidencia probable pendiente no se registra como conciliada ni desaparece del libro pendiente',()=>{
+ let s=base();
+ s=E.postTransaction(s,{id:'stmt-pending-probable',type:'expense',accountId:'bank',category:'Compra',amount:7300,date:'2026-05-04',note:'FARMACIA'});
+ const statement={accountId:'bank',date:'2026-05-05',movements:[
+  {id:'row-pending-probable',date:'2026-05-05',amount:7300,direction:'debit',description:'FARMACIA'}
+ ]};
+ const analysis=E.matchBankStatement(s,statement);
+ assert.equal(analysis.results[0].status,'probable');
+ const out=E.recordBankStatementReconciliation(s,statement,[
+  {statementId:'row-pending-probable',action:'pending'}
+ ],'audit-statement-pending');
+ assert.equal(out.record.confirmed.length,0);
+ assert.deepEqual(out.record.pending,[{statementId:'row-pending-probable',status:'probable'}]);
+ assert.deepEqual(out.record.unmatchedLedger,['stmt-pending-probable']);
+ assert.equal(out.record.summary.unmatchedLedger,1);
+ assert.equal(out.analysis.unmatchedLedger[0].transactionId,'stmt-pending-probable');
+ assert.deepEqual(E.accountBalances(out.state),E.accountBalances(s));
+});
+
 test('los periodos cerrados protegen cuentas, nombres y reglas recurrentes',()=>{
  let s=base();
  s=E.closeMonth(s,'2026-05','DOP','close-entity-period','2026-06-01');
