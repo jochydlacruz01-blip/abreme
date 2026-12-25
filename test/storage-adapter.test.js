@@ -113,7 +113,7 @@ test('la vista previa de migración no escribe ni modifica la base heredada',()=
  const old=legacy(),before=JSON.stringify(old),values=new Map([['db',before]]);
  const storage={getItem:k=>values.has(k)?values.get(k):null,setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)};
  const preview=A.previewLegacyMigration(old,{currency:'DOP'});
- assert.deepEqual(preview.summary,{accounts:1,transactions:3,recurrences:1,preservedBudgets:1,currency:'DOP'});
+ assert.deepEqual(preview.summary,{accounts:1,transactions:3,recurrences:1,preservedBudgets:1,currency:'DOP',legacyCurrency:'DOP'});
  assert.equal(values.size,1);
  assert.equal(values.get('db'),before);
  assert.equal(JSON.stringify(old),before);
