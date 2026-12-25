@@ -112,6 +112,15 @@ test('el panel calcula tendencias y categorías con el reporte neto, incluidas r
  assert.match(host.innerHTML,/-50 DOP/);
 });
 
+test('la recuperación de respaldo no confunde metadatos size=0 de Android con un archivo vacío',()=>{
+ const start=ui.indexOf("let backupImportMode='restore'");
+ const end=ui.indexOf("$('finance-bank-import')",start);
+ const handler=ui.slice(start,end);
+ assert.match(handler,/let raw=await readSelectedFile\(file\)/);
+ assert.match(handler,/typeof raw!=='string'\|\|!raw\.trim\(\)/);
+ assert.doesNotMatch(handler,/file\.size===0/);
+ assert.match(handler,/if\(file\.size>10\*1024\*1024\)/);
+});
 test('la importación de respaldo usa una variable reasignable al preparar el modo reemplazo',()=>{
  const handler=ui.slice(ui.indexOf("let backupImportMode='restore'"),ui.indexOf("$('finance-bank-import')"));
  assert.match(handler,/let raw=await readSelectedFile\(file\)/);
