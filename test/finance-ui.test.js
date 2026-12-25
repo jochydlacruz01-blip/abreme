@@ -158,7 +158,7 @@ test('la importación bancaria reconoce encabezados y débitos con acentos y esp
   newId:()=>String(++sequence)
  };
  const parse=vm.runInNewContext(source+';parseBankCsv',context);
- const rows=parse('Fecha;Importe;Tipo de movimiento;Referencia;Descripción;Moneda\\n2026-12-25;1.250,50;Débito;REF-1;Compra café;DOP','bank-1');
+ const rows=parse('Fecha;Importe;Tipo de movimiento;Referencia;Descripción;Moneda\n2026-12-25;1.250,50;Débito;REF-1;Compra café;DOP','bank-1');
  assert.equal(rows.length,1);
  assert.equal(rows[0].date,'2026-12-25');
  assert.equal(rows[0].amount,125050);
