@@ -281,8 +281,12 @@ class MainActivity : FragmentActivity() {
                 return
             }
             try {
+                val backupBytes = content.toByteArray(Charsets.UTF_8)
+                if (backupBytes.size > 10 * 1024 * 1024) {
+                    throw IllegalStateException("La copia supera el tamaño permitido.")
+                }
                 contentResolver.openOutputStream(uri, "w")?.use { output ->
-                    output.write(content.toByteArray(Charsets.UTF_8))
+                    output.write(backupBytes)
                     output.flush()
                 } ?: throw IllegalStateException("No se pudo abrir el archivo seleccionado.")
                 Toast.makeText(this, "Copia de seguridad guardada correctamente.", Toast.LENGTH_LONG).show()
@@ -437,7 +441,9 @@ class MainActivity : FragmentActivity() {
 
         @JavascriptInterface
         fun guardarRespaldo(contenido: String, nombre: String) {
-            if (contenido.isBlank() || contenido.length > 10 * 1024 * 1024) {
+            // El límite se aplica a bytes UTF-8 reales, no a caracteres UTF-16.
+            // Así se evita aceptar respaldos que superen 10 MiB por usar texto multibyte.
+            if (contenido.isBlank() || contenido.toByteArray(Charsets.UTF_8).size > 10 * 1024 * 1024) {
                 runOnUiThread { Toast.makeText(this@MainActivity, "La copia está vacía o supera el tamaño permitido.", Toast.LENGTH_LONG).show() }
                 return
             }
