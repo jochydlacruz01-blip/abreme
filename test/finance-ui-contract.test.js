@@ -275,7 +275,7 @@ test('el dashboard incluye evolución mensual y distribución de gastos por mone
  assert.match(ui,/function renderDashboardInsights\(state,selectedMonth\)/);
  assert.match(ui,/Evolución de ingresos y gastos/);
  assert.match(ui,/Gastos por categoría/);
- assert.match(ui,/accountCurrencies\.get\(t\.accountId\)===currency/);
+ assert.match(ui,/W\.reportByCategory\(localStorage,key,currency\)/);\n assert.match(ui,/expenseCategories/);
 });
 
 
