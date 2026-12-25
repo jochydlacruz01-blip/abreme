@@ -19,6 +19,8 @@ test('la pantalla inicial permite restaurar un respaldo sin activar ni crear dat
  assert.match(ui,/finance-onboarding-backup-file.*?\.click\(\)/s);
  assert.match(ui,/const input=e\.currentTarget,file=input\.files\?\.\[0\]/);
  assert.match(ui,/if\(restoreBackup\(raw\)\)\{refresh\(\)/);
+ assert.match(ui,/Primero completa la migración para conservarlos/);
+ assert.match(ui,/legacy\.movs\.length\|\|legacy\.fijos\.length\|\|Object\.keys\(legacy\.pres\)\.length/);
  assert.match(ui,/finally\{input\.value='';\}/);
  assert.match(ui,/function restoreBackup\(raw\)/);
 });
