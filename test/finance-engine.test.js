@@ -1355,3 +1355,30 @@ test('revertir una transferencia entre tarjetas tampoco crea un pago de tarjeta'
  assert.equal(E.creditCardStatus(state,'card-reverse-target').owed,0);
  assert.equal(E.validateState(state),true);
 });
+
+
+test('revertir aportes y retiros de una meta sincroniza saldo, cuenta y auditoría',()=>{
+ let state=base();
+ state=E.createGoal(state,{id:'goal-reversal',name:'Fondo de emergencia',currency:'DOP',target:30000,createdAt:'2026-01-01'});
+ state=E.contributeFromAccount(state,'goal-reversal','cash',8000,'goal-reversal-save','2026-04-01');
+ const savingsId='goal-savings-goal-reversal';
+ assert.equal(state.goals[0].saved,8000);
+ assert.equal(E.accountBalances(state)[savingsId],8000);
+ state=E.reverseTransaction(state,'goal-reversal-save','goal-reversal-save-undo','2026-04-02','Aporte duplicado');
+ assert.equal(state.goals[0].saved,0);
+ assert.equal(E.accountBalances(state)[savingsId],0);
+ assert.equal(E.accountBalances(state).cash,100000);
+ assert.equal(state.audit.at(-2).action,'goal.contribution.reversed');
+ assert.equal(E.validateState(state),true);
+
+ state=E.contributeFromAccount(state,'goal-reversal','cash',6000,'goal-reversal-save-2','2026-04-03');
+ state=E.withdrawFromGoal(state,'goal-reversal','cash',2500,'goal-reversal-withdraw','2026-04-04');
+ assert.equal(state.goals[0].saved,3500);
+ assert.equal(E.accountBalances(state)[savingsId],3500);
+ state=E.reverseTransaction(state,'goal-reversal-withdraw','goal-reversal-withdraw-undo','2026-04-05','Retiro duplicado');
+ assert.equal(state.goals[0].saved,6000);
+ assert.equal(E.accountBalances(state)[savingsId],6000);
+ assert.equal(E.accountBalances(state).cash,94000);
+ assert.equal(state.audit.at(-2).action,'goal.withdrawal.reversed');
+ assert.equal(E.validateState(state),true);
+});
