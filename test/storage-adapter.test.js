@@ -342,3 +342,17 @@ test('respaldos conservan monedas históricas ISO sin ofrecerlas para cuentas nu
   assert.equal(C.digits(currency),2);
  }
 });
+
+
+test('cierres mensuales y auditoría de conciliación conservan monedas ISO históricas',()=>{
+ const envelope=A.migrateLegacyDatabase(legacy(),{currency:'DOP'});
+ envelope.data.accounts[0].currency='BGN';
+ const closed=E.closeMonth(envelope.data,'2026-02','BGN','historical-close','2026-02-28');
+ const reconciliation=structuredClone(closed);
+ reconciliation.audit.push({id:'historical-reconciliation',action:'bank.statement.reconciled',entityId:'legacy-cash',date:'2026-02-28',amount:0,currency:'BGN',fingerprint:'historical-fingerprint',confirmed:[],pending:[],ignored:[],unmatchedLedger:[]});
+ E.validateState(reconciliation);
+ const restored=A.importStorageBackup(A.exportStorageBackup({...envelope,data:reconciliation}));
+ assert.equal(restored.data.monthlyClosures[0].currency,'BGN');
+ assert.equal(restored.data.monthlyClosures[0].snapshot.currency,'BGN');
+ assert.equal(restored.data.audit.find(x=>x.id==='historical-reconciliation').currency,'BGN');
+});
