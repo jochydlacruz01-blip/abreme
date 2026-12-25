@@ -14,6 +14,7 @@ function validateCurrencies(state){
  (state.goals||[]).forEach(x=>check(x.currency));
  (state.budgets||[]).forEach(x=>check(x.currency));
  (state.monthlyClosures||[]).forEach(x=>check(x.currency));
+ (state.audit||[]).forEach(x=>{check(x.currency);check(x.budgetCurrency);});
 }
 function migrateLegacyDatabase(legacy,options={}){
  const E=root.MiSueldoFinance;
