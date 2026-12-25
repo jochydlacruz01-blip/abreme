@@ -674,3 +674,42 @@ test('el importador CSV limita tamaño y filas antes de analizar extractos grand
  assert.match(ui,/file\.size>10\*1024\*1024/);
  assert.match(ui,/rows\.length>5001/);
 });
+
+
+test('el respaldo conserva auditoría, cierres mensuales y presupuestos heredados sin alterar sus datos',()=>{
+ const sandbox={console};vm.createContext(sandbox);
+ for(const file of ['engines/currency-catalog.js','engines/finance-engine.js','engines/storage-adapter.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),sandbox,{filename:file});
+ const E=sandbox.MiSueldoFinance,A=sandbox.MiSueldoStorageAdapter,state=E.createState();
+ state.settings.primaryCurrency='DOP';
+ state.accounts=[{id:'cash',name:'Efectivo',currency:'DOP',openingBalance:125000,createdAt:'2026-01-01',kind:'cash'}];
+ state.budgets=[{id:'budget-food',category:'Alimentación',month:'2026-11',currency:'DOP',limit:25000}];
+ state.audit=[{id:'audit-budget-existing',action:'budget.updated',entityId:'budget:budget-food',budgetCategory:'Alimentación',budgetMonth:'2026-11',budgetCurrency:'DOP',amount:25000,previousLimit:20000,date:'2026-10-15'}];
+ const closed=E.closeMonth(state,'2026-11','DOP','close-nov-2026','2026-12-01');
+ const reopened=E.reopenMonth(closed,'close-nov-2026','Corrección documentada','audit-reopen-nov','2026-12-02');
+ const legacyPreserved={pres:{Alimentación:18000,Transporte:7000}};
+ const raw=A.exportStorageBackup({app:'MiSueldo',storageSchema:1,migratedFrom:'legacy-db-v1',data:reopened,legacyPreserved});
+ const restored=A.importStorageBackup(raw);
+ assert.deepEqual(JSON.parse(JSON.stringify(restored.data)),JSON.parse(JSON.stringify(reopened)));
+ assert.deepEqual(JSON.parse(JSON.stringify(restored.legacyPreserved)),legacyPreserved);
+ assert.equal(restored.data.monthlyClosures[0].snapshot.month,'2026-11');
+ assert.equal(restored.data.monthlyClosures[0].snapshot.currency,'DOP');
+ assert.equal(restored.data.monthlyClosures[0].status,'reopened');
+ assert.equal(restored.data.monthlyClosures[0].reopenReason,'Corrección documentada');
+ assert.ok(restored.data.audit.some(x=>x.id==='audit-budget-existing'));
+ assert.ok(restored.data.audit.some(x=>x.id==='audit-reopen-nov'));
+});
+
+test('un respaldo corrupto se rechaza sin modificar los datos actuales',()=>{
+ const sandbox={console};vm.createContext(sandbox);
+ for(const file of ['engines/currency-catalog.js','engines/finance-engine.js','engines/storage-adapter.js'])vm.runInContext(fs.readFileSync(path.join(root,file),'utf8'),sandbox,{filename:file});
+ const A=sandbox.MiSueldoStorageAdapter,E=sandbox.MiSueldoFinance,values=new Map();
+ const storage={getItem:key=>values.has(key)?values.get(key):null,setItem:(key,value)=>values.set(key,String(value)),removeItem:key=>values.delete(key)};
+ const state=E.createState();state.settings.primaryCurrency='USD';
+ const original=A.exportStorageBackup({app:'MiSueldo',storageSchema:1,data:state,legacyPreserved:{pres:{}}});
+ storage.setItem(A.STORAGE_KEY,original);
+ const before=storage.getItem(A.STORAGE_KEY);
+ assert.throws(()=>A.replaceStorageBackup(storage,'{"app":"MiSueldo","storageSchema":1,"data":{} }',before),/Versión de datos no compatible/);
+ assert.equal(storage.getItem(A.STORAGE_KEY),before);
+ assert.throws(()=>A.importStorageBackup('{respaldo roto'),/Respaldo ilegible/);
+ assert.equal(storage.getItem(A.STORAGE_KEY),before);
+});
