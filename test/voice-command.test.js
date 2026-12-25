@@ -72,3 +72,14 @@ test('valida importes de voz con la precisión ISO 4217 sin redondear ni perder 
  const zero=parser('DOP')('Gasté 0 en transporte');assert.equal(zero.ok,false);assert.equal(zero.reason,'amount_invalid');
  const huge=parser('USD')('Gasté 999999999999999999999 en transporte');assert.equal(huge.ok,false);assert.equal(huge.reason,'amount_invalid');
 });
+
+test('interpreta tres decimales según la precisión de la moneda principal',()=>{
+ const bhdDot=parser('BHD')('Gasté 18.501 en transporte');
+ assert.equal(bhdDot.ok,true);assert.equal(bhdDot.draft.amount,'18.501');assert.equal(bhdDot.draft.currency,'BHD');
+ const bhdComma=parser('BHD')('Gasté 18,501 en transporte');
+ assert.equal(bhdComma.ok,true);assert.equal(bhdComma.draft.amount,'18.501');
+ const kwd=parser('KWD')('Gasté 1.250 en comida');
+ assert.equal(kwd.ok,true);assert.equal(kwd.draft.amount,'1.250');
+ const dop=parser('DOP')('Gasté 18.501 en transporte');
+ assert.equal(dop.ok,true);assert.equal(dop.draft.amount,'18501');
+});
