@@ -423,17 +423,9 @@ class MainActivity : FragmentActivity() {
     inner class Puente {
         @JavascriptInterface
         fun reconocerVoz() {
-            // El usuario debe aceptar expresamente que el servicio de Android
-            // procese el audio antes de iniciar el reconocimiento.
-            runOnUiThread {
-                AlertDialog.Builder(this@MainActivity)
-                    .setTitle("Antes de usar el registro por voz")
-                    .setMessage("Android abrirá el servicio de reconocimiento de voz disponible en tu dispositivo. Según el proveedor, el audio podría procesarse fuera de este teléfono. PrimordiasFinanc recibe la transcripción para preparar un borrador; nada se guarda hasta que revises y confirmes el movimiento. ¿Deseas continuar?")
-                    .setPositiveButton("Continuar") { _, _ -> startVoiceRecognition() }
-                    .setNegativeButton("Cancelar") { dialog, _ -> dialog.dismiss() }
-                    .setOnCancelListener { }
-                    .show()
-            }
+            // Abrir directamente el reconocimiento del sistema, sin un aviso
+            // intermedio propio de la aplicación cada vez que se usa la función.
+            runOnUiThread { startVoiceRecognition() }
         }
 
         @JavascriptInterface
