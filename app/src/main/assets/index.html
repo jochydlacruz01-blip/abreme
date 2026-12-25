@@ -736,6 +736,21 @@ body{
 .finance-reversal-list>strong{color:#f0c978;font-size:11px}
 .finance-reversal-list>div{display:flex;justify-content:space-between;gap:10px}
 .finance-reversal-list b{color:#f0d79f;font-variant-numeric:tabular-nums}
+
+.finance-bank-group{margin-top:12px;padding:12px;border:1px solid #cfe1ec;border-radius:14px;background:linear-gradient(145deg,#f5fbfd,#fff)}
+.finance-bank-group>summary{display:flex;justify-content:space-between;align-items:center;gap:12px;cursor:pointer;list-style:none}
+.finance-bank-group>summary::-webkit-details-marker{display:none}
+.finance-bank-group>summary>span:first-child{min-width:0}
+.finance-bank-group>summary strong,.finance-bank-group>summary small{display:block}
+.finance-bank-group>summary small{margin-top:4px;color:#536d80;line-height:1.5}
+.finance-bank-toggle{flex:0 0 auto;padding:8px 12px;border-radius:9px;background:#e2f4f8;color:#075c78;font-weight:800;font-size:12px}
+.finance-bank-group[open] .finance-bank-toggle{background:#102d4b;color:#fff}
+.finance-bank-group .finance-account-grid{margin-top:12px}
+.finance-bank-group-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;color:#173f5e}
+.finance-bank-group-heading>span{display:flex;gap:7px;flex-wrap:wrap}
+.finance-bank-total{display:inline-block;padding:7px 10px;border:1px solid #cfe1ec;border-radius:9px;background:#eef8fb;color:#12516b;font-size:12px;font-weight:800}
+@media(max-width:520px){.finance-bank-group{padding:10px}.finance-bank-group>summary{align-items:flex-start}.finance-bank-toggle{padding:7px 9px}.finance-bank-group-heading{align-items:flex-start;flex-direction:column}}
+
 </style></head><body>
 <section id="finance-onboarding" aria-labelledby="finance-onboarding-title">
  <div class="welcome-brand"><span class="welcome-mark" aria-hidden="true">P</span><span>PrimordiasFinanc</span><span class="welcome-edition">FINANZAS PERSONALES</span></div>
@@ -815,7 +830,7 @@ body{
  <button type="button" data-quick-action="expense">－ Registrar gasto</button>
  <button type="button" data-quick-action="account">＋ Añadir cuenta</button>
  </div>
- <div id="finance-dashboard-kpis" class="finance-kpis" aria-live="polite"></div><div id="finance-dashboard-insights" class="finance-dashboard-insights" aria-live="polite"></div><div class="finance-dashboard-section"><h3>Saldo neto de cuentas por moneda</h3><div id="finance-totals" class="finance-currency-totals"></div></div><div class="finance-dashboard-section"><div class="finance-section-head"><h3>Cuentas y tarjetas</h3><label>Estado de tarjeta<input id="finance-card-month" type="month"></label></div><div id="finance-accounts" class="finance-account-grid"></div></div></section>
+ <div id="finance-dashboard-kpis" class="finance-kpis" aria-live="polite"></div><div id="finance-dashboard-insights" class="finance-dashboard-insights" aria-live="polite"></div><div class="finance-dashboard-section"><h3>Saldo neto de cuentas por moneda</h3><div id="finance-totals" class="finance-currency-totals"></div></div><div class="finance-dashboard-section"><div class="finance-section-head"><h3>Cuentas y saldos bancarios</h3><label>Estado de tarjeta<input id="finance-card-month" type="month"></label></div><div id="finance-accounts" class="finance-account-grid"></div></div></section>
  <details class="finance-privacy"><summary>Privacidad y protección de tus datos</summary>
  <p><strong>Tus finanzas se guardan en este teléfono.</strong> Las cuentas, movimientos y demás registros se conservan en el almacenamiento privado de PrimordiasFinanc. La aplicación no ofrece sincronización automática en la nube.</p>
  <p><strong>Copias de seguridad:</strong> solo se crea un archivo cuando tú lo solicitas. Tú eliges dónde guardarlo; si lo compartes o lo subes a otro servicio, se aplican las condiciones de ese servicio. Guarda la copia en un lugar privado.</p>
