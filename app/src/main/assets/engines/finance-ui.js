@@ -185,7 +185,7 @@ function openQuickAction(target){
  const field=form.querySelector('select[name="accountId"]');if(field)setTimeout(()=>field.focus({preventScroll:true}),180);
 }
 function openFirstStep(target){
- const config=target==='account'?{tab:'accounts',selector:'form[data-finance-action="account"]',field:'input[name="name"]'}:{tab:'manual',selector:'form[data-finance-action="transaction"]',field:'select[name="type"]'};
+ const config=target==='account'?{tab:'management',selector:'form[data-finance-action="account"]',field:'input[name="name"]'}:{tab:'manual',selector:'form[data-finance-action="transaction"]',field:'select[name="type"]'};
  const nav=$('finance-nav');if(nav)nav.hidden=false;
  const tab=nav?.querySelector('[data-finance-tab="'+config.tab+'"]');if(tab)tab.click();
  const form=$( 'finance-panel').querySelector(config.selector);if(!form)return;
