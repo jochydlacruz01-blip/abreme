@@ -1140,3 +1140,12 @@ test('el reporte mensual identifica pagos de tarjeta por separado y no duplica e
  assert.equal(E.accountBalances(state).bank,45000);
  assert.equal(E.creditCardStatus(state,'report-card').owed,7000);
 });
+
+test('rechaza respaldos con instantáneas mensuales incompletas o manipuladas',()=>{
+ let state=E.addAccount(E.createState(),{id:'close-cash',name:'Efectivo',currency:'DOP',openingBalance:0,createdAt:'2026-11-01'});
+ state=E.closeMonth(state,'2026-11','DOP','close-november','2026-11-30');
+ const missing=JSON.parse(JSON.stringify(state));missing.monthlyClosures[0].snapshot={};
+ assert.throws(()=>E.validateState(missing),/Instantánea de cierre mensual inválida/);
+ const malformed=JSON.parse(JSON.stringify(state));malformed.monthlyClosures[0].snapshot.transactionIds={};
+ assert.throws(()=>E.validateState(malformed),/Identificadores de movimientos del cierre inválidos/);
+});
