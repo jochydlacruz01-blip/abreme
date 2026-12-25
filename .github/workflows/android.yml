@@ -1,4 +1,4 @@
-name: MiSueldo Android CI
+name: PrimordiasFinanc Android CI
 
 on:
   push:
@@ -41,21 +41,60 @@ jobs:
       - name: Build Android Debug APK
         run: gradle assembleDebug
 
+      - name: Verify APK 16 KB ZIP alignment
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          zipalign="$(find "$sdk_root/build-tools" -type f -name zipalign -perm -u+x | sort -V | tail -n1)"
+          if [[ -z "$zipalign" ]]; then
+            echo "::error::Android zipalign was not found in the installed build tools."
+            exit 1
+          fi
+          "$zipalign" -c -P 16 -v 4 app/build/outputs/apk/debug/app-debug.apk
+
       - name: Validate Release Android App Bundle (unsigned CI build)
         run: gradle bundleRelease
 
-      - name: Inspect native libraries in release bundle
+      - name: Verify native libraries use 16 KB ELF page alignment
         shell: bash
         run: |
           set -euo pipefail
           aab="app/build/outputs/bundle/release/app-release.aab"
-          native_libs=$(unzip -Z1 "$aab" | grep -E '[.]so$' || true)
+          native_libs=$(unzip -Z1 "$aab" | grep -E '[.]so
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PrimordiasFinanc-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
+ || true)
           if [[ -z "$native_libs" ]]; then
-            echo "No native shared libraries are bundled; no packaged ELF libraries require 16 KB alignment checks."
-          else
-            echo "::warning::Native libraries are present. Verify each ELF library's 16 KB page-size compatibility before release."
-            printf '%s\n' "$native_libs"
+            echo "No native shared libraries are bundled; no ELF LOAD segments require inspection."
+            exit 0
           fi
+          tmpdir="$(mktemp -d)"
+          while IFS= read -r library; do
+            [[ -n "$library" ]] || continue
+            extracted="$tmpdir/$(printf '%s' "$library" | tr '/' '_')"
+            unzip -p "$aab" "$library" > "$extracted"
+            mapfile -t alignments < <(readelf -lW "$extracted" | awk '$1 == "LOAD" {print $NF}')
+            if [[ ${#alignments[@]} -eq 0 ]]; then
+              echo "::error::Could not inspect ELF LOAD segments in $library"
+              exit 1
+            fi
+            for alignment in "${alignments[@]}"; do
+              hex="${alignment#0x}"
+              if (( 16#$hex < 16384 )); then
+                echo "::error::Native library $library has LOAD alignment $alignment, below 16 KB."
+                exit 1
+              fi
+            done
+            echo "16 KB ELF alignment verified: $library"
+          done <<< "$native_libs"
+          rm -rf "$tmpdir"
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
