@@ -618,3 +618,8 @@ test('el reporte mensual muestra los pagos de tarjetas por separado y también e
  assert.match(ui,/payment\.sourceName/);
  assert.match(ui,/finance-monthly-report/);
 });
+
+test('el importador CSV limita tamaño y filas antes de analizar extractos grandes',()=>{
+ assert.match(ui,/file\.size>10\*1024\*1024/);
+ assert.match(ui,/rows\.length>5001/);
+});
