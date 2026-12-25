@@ -38,19 +38,19 @@ function parse(text,options){
  const genericRegistration=/\b(registra|registrar|anota|anotar)\b/.test(s);
  let type=movementIntent?'transfer':explicitIncome&&!explicitExpense?'income':explicitExpense&&!explicitIncome?'expense':null;
  if(!type&&explicitIncome===explicitExpense&&genericRegistration&&category)type=category[0]==='Sueldo'||category[0]==='Trabajo independiente'?'income':'expense';
- if(!type)return {ok:false,reason:'type_ambiguous',message:'¿Es un ingreso o un gasto? Si estás moviendo dinero a otra cuenta, di «transferencia» o «depósito a mi cuenta de ahorro».'};
+ if(!type)return {ok:false,reason:'type_ambiguous',message:'¿Es un ingreso o un gasto? Para mover dinero entre cuentas, di transferencia, depósito o retirar dinero del banco a efectivo.'};
  // La voz nunca decide la moneda: se usa exclusivamente la moneda principal elegida en el onboarding.
  if(!currency)return {ok:false,reason:'currency_missing',message:'Primero selecciona tu moneda principal en la configuración inicial.'};
  try{C.toMinorUnits(amount,currency);}catch(error){return {ok:false,reason:'amount_invalid',message:error.message||'El importe no es válido para la moneda principal.'};}
- if(type==='transfer'){
-  const description=s.replace(amountMatches[0][0],' ').replace(/\b(deposito|deposite|depositar|depositara|deposita|transferencia|transferi|transferir|pase|movi|ahorre|ahorrar|dinero|a|al|la|mi|mis|el|en|de|cuenta|banco|bancaria|bancario|hoy|ayer|pesos?|peso|dolares?|dollars?|euros?|yenes?|jpy|usd|dop|eur|mxn|cop|ars|ahorro|ahorros)\b/g,' ').replace(/\s+/g,' ').trim();
-  const routeText=s.replace(amountMatches[0][0],' ').replace(/\b(pesos?|dolares?|dollars?|euros?|yenes?|jpy|usd|dop|eur|mxn|cop|ars|deposito|deposite|depositar|depositara|deposita|transferencia|transferi|transferir|transfiere|dinero|hoy|ayer)\b/g,' ').replace(/\s+/g,' ').trim();
+ if(type==='transfer'){\n  const operation=withdrawalIntent?'withdraw':depositIntent?'deposit':'transfer';
+  const description=s.replace(amountMatches[0][0],' ').replace(/\b(deposito|deposite|depositar|depositara|deposita|retirar|retira|retire|retiro|retirada|sacar|saca|saque|extraccion|extraer|transferencia|transferi|transferir|pase|movi|ahorre|ahorrar|dinero|a|al|la|mi|mis|el|en|de|cuenta|banco|bancaria|bancario|hoy|ayer|pesos?|peso|dolares?|dollars?|euros?|yenes?|jpy|usd|dop|eur|mxn|cop|ars|ahorro|ahorros)\b/g,' ').replace(/\s+/g,' ').trim();
+  const routeText=s.replace(amountMatches[0][0],' ').replace(/\b(pesos?|dolares?|dollars?|euros?|yenes?|jpy|usd|dop|eur|mxn|cop|ars|deposito|deposite|depositar|depositara|deposita|retirar|retira|retire|retiro|retirada|sacar|saca|saque|extraccion|extraer|transferencia|transferi|transferir|transfiere|dinero|hoy|ayer)\b/g,' ').replace(/\s+/g,' ').trim();
   const direction=routeText.match(/\b(?:de|desde)\s+(.+?)\s+a\s+(?:mi\s+)?(?:la\s+)?(?:cuenta\s+)?(.+)$/);
   const destinationOnly=routeText.match(/\b(?:a|hacia|en)\s+(?:mi\s+)?(?:la\s+)?(?:cuenta\s+)?(.+)$/);
   const cleanHint=value=>String(value||'').replace(/\b(la|el|mi|mis|cuenta|de|desde|hacia|a|en)\b/g,' ').replace(/\s+/g,' ').trim();
   const sourceHint=direction?cleanHint(direction[1]):'';
   const destinationHint=direction?cleanHint(direction[2]):cleanHint(destinationOnly&&destinationOnly[1]);
-  return {ok:true,draft:{type,operation:depositIntent?'deposit':'transfer',amount,currency,category:'',description,sourceHint,destinationHint,date:/\bayer\b/.test(s)?'yesterday':'today',accountId:null,toAccountId:null,transferTarget:savingsTarget?'savings':null},needs:['fromAccountId','toAccountId']};
+  return {ok:true,draft:{type,operation,amount,currency,category:'',description,sourceHint,destinationHint,date:/\bayer\b/.test(s)?'yesterday':'today',accountId:null,toAccountId:null,transferTarget:savingsTarget?'savings':null},needs:['fromAccountId','toAccountId']};
  }
  const description=s.replace(amountMatches[0][0],' ').replace(/\b(registra|registrar|anota|anotar|gaste|gasto|recibi|dinero|pague|pago|compre|compra|ingreso|cobre|cobro|me pagaron|hoy|ayer|en|de|pesos?|dolares?|dollars?|euros?|yenes?|jpy|usd|dop|eur|mxn|cop|ars)\b/g,' ').replace(/\b[a-z]{3}\b/g,token=>C&&C.valid(token.toUpperCase())?' ':token).replace(/\s+/g,' ').trim();
  return {ok:true,draft:{type,amount,currency,category:category?category[0]:'',description,date:/\bayer\b/.test(s)?'yesterday':'today',accountId:null},needs:category?['accountId']:['category','accountId']};
