@@ -68,7 +68,7 @@ function loadOrMigrate(storage,legacy,options={}){
   if(verified!==serialized)fail('No se pudo verificar la escritura de la migración');
   const parsed=JSON.parse(verified);root.MiSueldoFinance.validateState(parsed.data);root.MiSueldoFinance.accountBalances(parsed.data);
   return {state:parsed.data,migrated:true,legacyPreserved:parsed.legacyPreserved};
- }catch(error){try{storage.removeItem(STORAGE_KEY);}catch(rollbackError){fail('Falló la migración y no se pudo limpiar la escritura parcial');}throw error;}
+ }catch(error){try{storage.removeItem(STORAGE_KEY);if(storage.getItem(STORAGE_KEY)!==null)fail('Falló la migración y el almacenamiento conservó una escritura parcial');}catch(rollbackError){fail('Falló la migración y no se pudo verificar la limpieza de la escritura parcial');}throw error;}
 }
 function previewLegacyMigration(legacy,options={}){
  const envelope=migrateLegacyDatabase(legacy,options);
@@ -85,7 +85,7 @@ function commitPreparedMigration(storage,envelope){
   if(verified!==serialized)fail('No se pudo verificar la migración; los datos heredados se conservaron');
   const checked=importStorageBackup(verified);
   return {state:checked.data,legacyPreserved:checked.legacyPreserved,committed:true};
- }catch(error){try{storage.removeItem(STORAGE_KEY);}catch(rollbackError){fail('Falló la migración y no se pudo limpiar la escritura parcial');}throw error;}
+ }catch(error){try{storage.removeItem(STORAGE_KEY);if(storage.getItem(STORAGE_KEY)!==null)fail('Falló la migración y el almacenamiento conservó una escritura parcial');}catch(rollbackError){fail('Falló la migración y no se pudo verificar la limpieza de la escritura parcial');}throw error;}
 }
 function validatePreservedBudgets(preserved){
  if(!preserved||typeof preserved!=='object'||!preserved.pres||typeof preserved.pres!=='object'||Array.isArray(preserved.pres))fail('Presupuestos heredados inválidos');
@@ -108,7 +108,7 @@ function restoreStorageBackup(storage,raw){
   if(verified!==serialized)fail('No se pudo verificar la restauración del respaldo');
   const restored=importStorageBackup(verified);
   return {state:restored.data,legacyPreserved:restored.legacyPreserved,restored:true};
- }catch(error){if(attempted){try{storage.removeItem(STORAGE_KEY);}catch(rollbackError){fail('Falló la restauración y no pudo limpiarse la escritura parcial');}}throw error;}
+ }catch(error){if(attempted){try{storage.removeItem(STORAGE_KEY);if(storage.getItem(STORAGE_KEY)!==null)fail('La restauración dejó una escritura parcial');}catch(rollbackError){fail('Falló la restauración y no se pudo verificar la limpieza de la escritura parcial');}}throw error;}
 }
 function replaceStorageBackup(storage,raw,expectedCurrentRaw){
  if(!storage||typeof storage.getItem!=='function'||typeof storage.setItem!=='function')fail('Almacenamiento no disponible');
@@ -116,7 +116,7 @@ function replaceStorageBackup(storage,raw,expectedCurrentRaw){
  if(current===null||typeof expectedCurrentRaw!=='string'||current!==expectedCurrentRaw)fail('El estado actual cambió; no se reemplazará sin una confirmación vigente');
  const envelope=importStorageBackup(raw),serialized=JSON.stringify(envelope);
  try{storage.setItem(STORAGE_KEY,serialized);const verified=storage.getItem(STORAGE_KEY);if(verified!==serialized)fail('No se pudo verificar la recuperación del respaldo');const restored=importStorageBackup(verified);return {state:restored.data,legacyPreserved:restored.legacyPreserved,replaced:true};}
- catch(error){try{storage.setItem(STORAGE_KEY,current);}catch(rollbackError){fail('Falló la recuperación y no se pudo restaurar el contenido anterior');}throw error;}
+ catch(error){try{storage.setItem(STORAGE_KEY,current);if(storage.getItem(STORAGE_KEY)!==current)fail('La recuperación no restauró exactamente el respaldo anterior');}catch(rollbackError){fail('Falló la recuperación y no se pudo verificar la restauración del contenido anterior');}throw error;}
 }
 function prepareStorageBackup(raw,options={}){
  let parsed;try{parsed=typeof raw==='string'?JSON.parse(raw):raw}catch(e){fail('Respaldo ilegible');}
