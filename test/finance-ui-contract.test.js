@@ -160,7 +160,7 @@ test('Android impide capturas y vistas previas de pantallas financieras',()=>{
 test('los valores dinámicos insertados en HTML se escapan antes de renderizarse',()=>{
  assert.match(ui,/esc\(a\.currency\)/);
  assert.match(ui,/esc\(r\.type\)/);
- assert.match(ui,/esc\(r\.day\)/);
+ assert.match(ui,/esc\(recurrenceLabel\(r\)\)/);
  assert.match(ui,/esc\(d\.installments\)/);
  assert.match(ui,/esc\(b\.currency\|\|primaryCurrency\(\)\)/);
  assert.match(ui,/esc\(a\.name\)/);
