@@ -237,36 +237,40 @@ function openFirstStep(target){
    const chosen=accounts.length===1?accounts[0].id:'';
    const opts=accounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+' · '+esc(a.currency)+'</option>').join('');
    if(draft.type==='transfer'){
-    const savingsAccounts=accounts.filter(a=>a.kind==='savings'||/ahorro/i.test(a.name));
-    const destination=savingsAccounts.length===1?savingsAccounts[0].id:'';
+    const accountWords=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[^a-z0-9]+/).filter(word=>word.length>2&&!['cuenta','desde','hacia','efectivo','depositara','depositar','deposito'].includes(word));
+    const spokenWords=accountWords(draft.description);
+    const score=account=>accountWords(account.name).filter(word=>spokenWords.includes(word)).length;
+    const destinationMatches=accounts.filter(a=>score(a)>0);
+    const destination=destinationMatches.length===1?destinationMatches[0].id:'';
+    const sourceMatches=accounts.filter(a=>a.id!==destination&&score(a)>0);
+    const source=sourceMatches.length===1?sourceMatches[0].id:(accounts.filter(a=>a.id!==destination).length===1?accounts.find(a=>a.id!==destination)?.id||'':'');
     const sourceAccounts=accounts.filter(a=>a.id!==destination);
-    const source=sourceAccounts.length===1?sourceAccounts[0].id:'';
+    const destinationAccounts=accounts;
     const sourceOptions=sourceAccounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+' · '+esc(a.currency)+'</option>').join('');
-    const destinationOptions=savingsAccounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+' · '+esc(a.currency)+'</option>').join('');
+    const destinationOptions=destinationAccounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+' · '+esc(a.currency)+'</option>').join('');
     const amountLabel=money(cents(draft.amount,draft.currency,true),draft.currency);
     host.innerHTML='<div class="voice-draft-summary"><div><span class="voice-draft-kind">⇄ Transferencia interna detectada</span><strong class="voice-draft-amount">'+esc(amountLabel)+'</strong><span class="voice-draft-currency">Moneda principal · '+esc(draft.currency)+'</span></div></div>'+
      '<div class="voice-draft-transcript"><b>Lo que dijiste</b>«'+esc(spoken)+'»</div>'+
      '<h3>Confirma el depósito entre tus cuentas</h3><div class="voice-draft-fields">'+
      '<label>Desde la cuenta<select id="finance-voice-from"><option value="">Selecciona la cuenta de origen</option>'+sourceOptions+'</select></label>'+
-     '<label>Hacia la cuenta de ahorro<select id="finance-voice-to"><option value="">Selecciona la cuenta de ahorro</option>'+destinationOptions+'</select></label>'+
+     '<label>Hacia la cuenta de destino<select id="finance-voice-to"><option value="">Selecciona la cuenta de destino</option>'+destinationOptions+'</select></label>'+
      '<label>Importe<input id="finance-voice-amount" inputmode="decimal" value="'+esc(draft.amount)+'"></label>'+
      '<label>Moneda<input value="'+esc(draft.currency)+'" readonly aria-label="Moneda principal"></label>'+
      '<label>Nota<input id="finance-voice-note" value="'+esc(draft.description||'Depósito a cuenta de ahorro')+'" placeholder="Opcional"></label></div>'+
      '<p class="voice-draft-safety">Es una transferencia interna: no contará como ingreso ni como gasto. Revisa ambas cuentas y el importe. No se guardará hasta que confirmes.</p>'+
-     (savingsAccounts.length?'':'<p>No encontré una cuenta de ahorro en '+esc(draft.currency)+'. Crea una cuenta de tipo Ahorro o con «Ahorro» en el nombre.</p>')+
+ 
      '<div class="voice-draft-actions"><button id="finance-voice-confirm" type="button">Confirmar y guardar depósito</button><button id="finance-voice-cancel" type="button">Cancelar</button></div>';
     host.hidden=false;
     $('finance-voice-from').value=source;
     $('finance-voice-to').value=destination;
-    if(!savingsAccounts.length)say('No encontré una cuenta de ahorro compatible. Crea esa cuenta antes de guardar.');
-    else if(!sourceAccounts.length)say('Selecciona otra cuenta de origen; no puedes transferir una cuenta hacia sí misma.');
-    else if(sourceAccounts.length>1)say('Selecciona desde qué cuenta saldrá el dinero y revisa la cuenta de ahorro.');
-    else say('Revisa las cuentas y el importe. El depósito se registrará como transferencia interna.');
+    if(!accounts.length)say('Primero crea las cuentas de origen y destino.');
+    else if(sourceMatches.length===1&&destinationMatches.length===1)say('Reconocí las cuentas por sus nombres. Revisa el depósito y confirma para guardarlo.');
+    else say('Selecciona las cuentas de origen y destino. Puedes usar cualquier cuenta compatible, no solo cuentas de ahorro.');
     $('finance-voice-cancel').addEventListener('click',cancel);
     $('finance-voice-confirm').addEventListener('click',()=>{
      const fromAccountId=$('finance-voice-from').value,toAccountId=$('finance-voice-to').value,amount=$('finance-voice-amount').value.trim(),note=$('finance-voice-note').value.trim();
      if(!fromAccountId){say('Selecciona la cuenta desde la que sale el dinero.');return;}
-     if(!toAccountId){say('Selecciona tu cuenta de ahorro de destino.');return;}
+     if(!toAccountId){say('Selecciona la cuenta de destino.');return;}
      if(fromAccountId===toAccountId){say('La cuenta de origen y destino deben ser diferentes.');return;}
      const currentState=W.getState(localStorage),from=currentState.accounts.find(a=>a.id===fromAccountId),to=currentState.accounts.find(a=>a.id===toAccountId);
      if(!from||!to||from.currency!==draft.currency||to.currency!==draft.currency){say('Las dos cuentas deben existir y usar '+draft.currency+'. No se guardó nada.');return;}
