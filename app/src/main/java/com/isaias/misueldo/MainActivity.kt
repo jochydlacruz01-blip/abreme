@@ -25,13 +25,14 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.view.WindowManager
 import android.widget.Toast
+import java.io.File
 
 class MainActivity : FragmentActivity() {
     private var pendingFileChooser: ValueCallback<Array<Uri>>? = null
     private var financeWebView: WebView? = null
     private var reportPrintWebView: WebView? = null
-    private var pendingBackupContent: String? = null
-    private var pendingCsvContent: String? = null
+    @Volatile private var pendingBackupFile: File? = null
+    @Volatile private var pendingCsvFile: File? = null
     private var pendingBackupFilename: String = "PrimordiasFinanc-respaldo.json"
     private var pendingVoiceResult: String? = null
     private var pendingVoiceError: String? = null
@@ -46,15 +47,29 @@ class MainActivity : FragmentActivity() {
         private const val BACKUP_CREATE_REQUEST_CODE = 4104
         private const val CSV_CREATE_REQUEST_CODE = 4106
         private const val DEVICE_CREDENTIAL_REQUEST_CODE = 4105
+        private const val STATE_PENDING_BACKUP_FILE = "pending_backup_file"
+        private const val STATE_PENDING_CSV_FILE = "pending_csv_file"
+        private const val STATE_PENDING_BACKUP_FILENAME = "pending_backup_filename"
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        pendingBackupFile = savedInstanceState?.getString(STATE_PENDING_BACKUP_FILE)?.let(::File)?.takeIf { it.isFile }
+        pendingCsvFile = savedInstanceState?.getString(STATE_PENDING_CSV_FILE)?.let(::File)?.takeIf { it.isFile }
+        pendingBackupFilename = savedInstanceState?.getString(STATE_PENDING_BACKUP_FILENAME)
+            ?: "PrimordiasFinanc-respaldo.json"
         // Oculta información financiera en capturas y vistas previas de aplicaciones recientes.
         window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
         // La información financiera no se carga hasta validar la identidad con
         // la biometría o el bloqueo de pantalla que el usuario ya configuró.
         authenticateBeforeOpening()
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putString(STATE_PENDING_BACKUP_FILE, pendingBackupFile?.takeIf { it.isFile }?.absolutePath)
+        outState.putString(STATE_PENDING_CSV_FILE, pendingCsvFile?.takeIf { it.isFile }?.absolutePath)
+        outState.putString(STATE_PENDING_BACKUP_FILENAME, pendingBackupFilename)
+        super.onSaveInstanceState(outState)
     }
 
     private fun authenticateBeforeOpening() {
@@ -278,50 +293,50 @@ class MainActivity : FragmentActivity() {
             return
         }
         if (requestCode == CSV_CREATE_REQUEST_CODE) {
-            val content = pendingCsvContent
-            pendingCsvContent = null
+            val source = pendingCsvFile
+            pendingCsvFile = null
             val uri = if (resultCode == RESULT_OK) data?.data else null
-            if (uri == null || content == null) {
+            if (uri == null || source == null || !source.isFile) {
+                source?.delete()
                 Toast.makeText(this, "No se guardó el archivo CSV. Puedes intentarlo de nuevo.", Toast.LENGTH_LONG).show()
                 return
             }
             try {
-                val csvBytes = content.toByteArray(Charsets.UTF_8)
+                val csvBytes = source.readBytes()
                 if (csvBytes.isEmpty() || csvBytes.size > 10 * 1024 * 1024) {
                     throw IllegalStateException("El archivo CSV está vacío o supera el tamaño permitido.")
                 }
-                contentResolver.openOutputStream(uri, "w")?.use { output ->
-                    output.write(csvBytes)
-                    output.flush()
-                } ?: throw IllegalStateException("No se pudo abrir el archivo seleccionado.")
-                Toast.makeText(this, "Archivo CSV guardado correctamente.", Toast.LENGTH_LONG).show()
+                writeAndVerifyDocument(uri, csvBytes)
+                Toast.makeText(this, "Archivo CSV guardado y verificado correctamente.", Toast.LENGTH_LONG).show()
             } catch (error: Exception) {
-                Log.e("PrimordiasFinancCSV", "No se pudo guardar el archivo CSV", error)
-                Toast.makeText(this, "No se pudo guardar el archivo CSV. Elige otra ubicación.", Toast.LENGTH_LONG).show()
+                Log.e("PrimordiasFinancCSV", "No se pudo guardar o verificar el archivo CSV", error)
+                Toast.makeText(this, "No se pudo verificar el archivo CSV. Elige otra ubicación e inténtalo de nuevo.", Toast.LENGTH_LONG).show()
+            } finally {
+                source.delete()
             }
             return
         }
         if (requestCode == BACKUP_CREATE_REQUEST_CODE) {
-            val content = pendingBackupContent
-            pendingBackupContent = null
+            val source = pendingBackupFile
+            pendingBackupFile = null
             val uri = if (resultCode == RESULT_OK) data?.data else null
-            if (uri == null || content == null) {
+            if (uri == null || source == null || !source.isFile) {
+                source?.delete()
                 Toast.makeText(this, "No se guardó la copia. Puedes intentarlo de nuevo.", Toast.LENGTH_LONG).show()
                 return
             }
             try {
-                val backupBytes = content.toByteArray(Charsets.UTF_8)
-                if (backupBytes.size > 10 * 1024 * 1024) {
-                    throw IllegalStateException("La copia supera el tamaño permitido.")
+                val backupBytes = source.readBytes()
+                if (backupBytes.isEmpty() || backupBytes.size > 10 * 1024 * 1024) {
+                    throw IllegalStateException("La copia está vacía o supera el tamaño permitido.")
                 }
-                contentResolver.openOutputStream(uri, "w")?.use { output ->
-                    output.write(backupBytes)
-                    output.flush()
-                } ?: throw IllegalStateException("No se pudo abrir el archivo seleccionado.")
-                Toast.makeText(this, "Copia de seguridad guardada correctamente.", Toast.LENGTH_LONG).show()
+                writeAndVerifyDocument(uri, backupBytes)
+                Toast.makeText(this, "Copia de seguridad guardada y verificada correctamente.", Toast.LENGTH_LONG).show()
             } catch (error: Exception) {
-                Log.e("PrimordiasFinancBackup", "No se pudo guardar la copia", error)
-                Toast.makeText(this, "No se pudo guardar la copia. Elige otra ubicación.", Toast.LENGTH_LONG).show()
+                Log.e("PrimordiasFinancBackup", "No se pudo guardar o verificar la copia", error)
+                Toast.makeText(this, "No se pudo verificar la copia. Elige otra ubicación e inténtalo de nuevo.", Toast.LENGTH_LONG).show()
+            } finally {
+                source.delete()
             }
             return
         }
@@ -335,6 +350,21 @@ class MainActivity : FragmentActivity() {
             return
         }
         super.onActivityResult(requestCode, resultCode, data)
+    }
+
+    private fun writeAndVerifyDocument(uri: Uri, expectedBytes: ByteArray) {
+        if (expectedBytes.isEmpty() || expectedBytes.size > 10 * 1024 * 1024) {
+            throw IllegalStateException("El archivo está vacío o supera el tamaño permitido.")
+        }
+        contentResolver.openOutputStream(uri, "w")?.use { output ->
+            output.write(expectedBytes)
+            output.flush()
+        } ?: throw IllegalStateException("No se pudo abrir el archivo seleccionado.")
+        val storedBytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
+            ?: throw IllegalStateException("No se pudo volver a leer el archivo guardado.")
+        if (!expectedBytes.contentEquals(storedBytes)) {
+            throw IllegalStateException("El contenido leído no coincide con el archivo original.")
+        }
     }
 
     /**
@@ -395,8 +425,12 @@ class MainActivity : FragmentActivity() {
             destroy()
         }
         financeWebView = null
-        pendingBackupContent = null
-        pendingCsvContent = null
+        if (isFinishing && !isChangingConfigurations) {
+            pendingBackupFile?.delete()
+            pendingCsvFile?.delete()
+        }
+        pendingBackupFile = null
+        pendingCsvFile = null
         pendingVoiceResult = null
         pendingVoiceError = null
         voiceDeliveryInFlight = false
@@ -477,21 +511,31 @@ class MainActivity : FragmentActivity() {
                 runOnUiThread { Toast.makeText(this@MainActivity, "La copia está vacía o supera el tamaño permitido.", Toast.LENGTH_LONG).show() }
                 return
             }
-            runOnUiThread {
-                try {
-                    pendingBackupContent = contenido
-                    pendingBackupFilename = nombre.take(80).replace(Regex("[^A-Za-z0-9._-]"), "-")
-                    val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
-                        addCategory(Intent.CATEGORY_OPENABLE)
-                        type = "application/json"
-                        putExtra(Intent.EXTRA_TITLE, pendingBackupFilename)
+            try {
+                val bytes = contenido.toByteArray(Charsets.UTF_8)
+                val temporary = File.createTempFile("primordiasfinanc-backup-", ".json", cacheDir)
+                temporary.writeBytes(bytes)
+                pendingBackupFile?.delete()
+                pendingBackupFile = temporary
+                runOnUiThread {
+                    try {
+                        pendingBackupFilename = nombre.take(80).replace(Regex("[^A-Za-z0-9._-]"), "-")
+                        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                            type = "application/json"
+                            putExtra(Intent.EXTRA_TITLE, pendingBackupFilename)
+                        }
+                        startActivityForResult(intent, BACKUP_CREATE_REQUEST_CODE)
+                    } catch (error: Exception) {
+                        pendingBackupFile?.delete()
+                        pendingBackupFile = null
+                        Log.e("PrimordiasFinancBackup", "No se pudo abrir el selector de ubicación", error)
+                        Toast.makeText(this@MainActivity, "No se pudo abrir el selector para guardar la copia.", Toast.LENGTH_LONG).show()
                     }
-                    startActivityForResult(intent, BACKUP_CREATE_REQUEST_CODE)
-                } catch (error: Exception) {
-                    pendingBackupContent = null
-                    Log.e("PrimordiasFinancBackup", "No se pudo abrir el selector de ubicación", error)
-                    Toast.makeText(this@MainActivity, "No se pudo abrir el selector para guardar la copia.", Toast.LENGTH_LONG).show()
                 }
+            } catch (error: Exception) {
+                Log.e("PrimordiasFinancBackup", "No se pudo preparar el archivo temporal", error)
+                runOnUiThread { Toast.makeText(this@MainActivity, "No se pudo preparar la copia de seguridad.", Toast.LENGTH_LONG).show() }
             }
         }
 
@@ -502,21 +546,30 @@ class MainActivity : FragmentActivity() {
                 runOnUiThread { Toast.makeText(this@MainActivity, "El archivo CSV está vacío o supera el tamaño permitido.", Toast.LENGTH_LONG).show() }
                 return
             }
-            runOnUiThread {
-                try {
-                    pendingCsvContent = contenido
-                    val safeName = nombre.take(80).replace(Regex("[^A-Za-z0-9._-]"), "-")
-                    val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
-                        addCategory(Intent.CATEGORY_OPENABLE)
-                        type = "text/csv"
-                        putExtra(Intent.EXTRA_TITLE, safeName)
+            try {
+                val temporary = File.createTempFile("primordiasfinanc-csv-", ".csv", cacheDir)
+                temporary.writeBytes(csvBytes)
+                pendingCsvFile?.delete()
+                pendingCsvFile = temporary
+                runOnUiThread {
+                    try {
+                        val safeName = nombre.take(80).replace(Regex("[^A-Za-z0-9._-]"), "-")
+                        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+                            addCategory(Intent.CATEGORY_OPENABLE)
+                            type = "text/csv"
+                            putExtra(Intent.EXTRA_TITLE, safeName)
+                        }
+                        startActivityForResult(intent, CSV_CREATE_REQUEST_CODE)
+                    } catch (error: Exception) {
+                        pendingCsvFile?.delete()
+                        pendingCsvFile = null
+                        Log.e("PrimordiasFinancCSV", "No se pudo abrir el selector para guardar CSV", error)
+                        Toast.makeText(this@MainActivity, "No se pudo abrir el selector para guardar el archivo CSV.", Toast.LENGTH_LONG).show()
                     }
-                    startActivityForResult(intent, CSV_CREATE_REQUEST_CODE)
-                } catch (error: Exception) {
-                    pendingCsvContent = null
-                    Log.e("PrimordiasFinancCSV", "No se pudo abrir el selector para guardar CSV", error)
-                    Toast.makeText(this@MainActivity, "No se pudo abrir el selector para guardar el archivo CSV.", Toast.LENGTH_LONG).show()
                 }
+            } catch (error: Exception) {
+                Log.e("PrimordiasFinancCSV", "No se pudo preparar el archivo CSV temporal", error)
+                runOnUiThread { Toast.makeText(this@MainActivity, "No se pudo preparar el archivo CSV.", Toast.LENGTH_LONG).show() }
             }
         }
 
