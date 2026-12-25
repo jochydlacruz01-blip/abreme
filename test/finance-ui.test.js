@@ -233,3 +233,17 @@ test('la voz registra retiros desde cualquier cuenta hacia una cuenta de efectiv
  assert.match(ui,/Un retiro debe llegar a una cuenta de efectivo o caja/);
  assert.match(ui,/Confirmar y guardar retiro/);
 });
+
+test('la voz prepara pagos de tarjeta como transferencia interna y exige origen y tarjeta destino',()=>{
+ assert.match(ui,/draft\.operation==='card_payment'\?accounts\.filter\(a=>a\.kind!=='credit_card'\)/);
+ assert.match(ui,/draft\.operation==='card_payment'\?accounts\.filter\(a=>a\.kind==='credit_card'\)/);
+ assert.match(ui,/to\.kind!=='credit_card'\|\|from\.kind==='credit_card'/);
+ assert.match(ui,/Confirmar y registrar pago de tarjeta/);
+ assert.match(ui,/No se contará como un gasto adicional/);
+ assert.match(ui,/form\.requestSubmit\(\)/);
+});
+test('el historial identifica el abono a tarjeta y muestra ambas cuentas',()=>{
+ assert.match(ui,/t\.type==='transfer'&&to\?\.kind==='credit_card'\?'Pago de tarjeta'/);
+ assert.match(ui,/Desde '\+\(from\?\.name\|\|'cuenta'\)\+' → Hacia '\+\(to\?\.name\|\|'cuenta'\)/);
+ assert.match(ui,/id="finance-transactions"/);
+});
