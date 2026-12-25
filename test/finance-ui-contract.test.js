@@ -534,3 +534,12 @@ test('el borrador de voz conserva contraste legible y superficies azul noche sin
  assert.match(html,/\.finance-voice-card #finance-voice-preview \.voice-draft-fields input,[\s\S]*?background:#0b2031!important;color:#edf7fb!important/);
  assert.match(html,/\.finance-voice-card #finance-voice-preview \.voice-draft-fields input\[readonly\][\s\S]*?background:#17384d!important/);
 });
+
+
+test('los estilos de la interfaz permanecen dentro de style y no se imprimen después del HTML',()=>{
+ const styleClose=html.lastIndexOf('</style>');
+ const htmlClose=html.lastIndexOf('</html>');
+ assert.ok(styleClose>=0&&htmlClose>styleClose,'El documento debe cerrar la hoja de estilos antes de cerrar html');
+ assert.ok(html.indexOf('Registro por voz: mantener el borrador legible')<styleClose,'Los ajustes visuales deben estar dentro de style');
+ assert.doesNotMatch(html.slice(htmlClose+7),/\.finance-voice-card|background:#0b2031/);
+});
