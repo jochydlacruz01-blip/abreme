@@ -28,7 +28,8 @@ function parse(text,options){
  if(!/^\d+(?:\.\d{1,3})?$/.test(amount))return {ok:false,reason:'amount_invalid',message:'El importe no tiene un formato válido.'};
  const amountParts=amount.split('.'),whole=amountParts[0].replace(/^0+(?=\d)/,''),fraction=amountParts[1]||'';
  if(BigInt(whole||'0')===0n&&BigInt(fraction||'0')===0n)return {ok:false,reason:'amount_invalid',message:'El importe debe ser mayor que cero.'};
- const depositIntent=/\b(deposito|deposite|depositar|depositara|deposita)\b/.test(s);\n const withdrawalIntent=/\b(retirar|retira|retire|retiro|retirada|sacar|saca|saque|extraccion|extraer)\b/.test(s);
+ const depositIntent=/\b(deposito|deposite|depositar|depositara|deposita)\b/.test(s);
+ const withdrawalIntent=/\b(retirar|retira|retire|retiro|retirada|sacar|saca|saque|extraccion|extraer)\b/.test(s);
  const transferIntent=/\b(transferencia|transferi|transferir|transfiere|pase|movi)\b/.test(s);
  const movementIntent=depositIntent||withdrawalIntent||transferIntent||/\b(ahorre|ahorrar)\b/.test(s);
  const savingsTarget=/\b(ahorro|ahorros|ahorrar|cuenta de ahorro)\b/.test(s);
@@ -42,10 +43,11 @@ function parse(text,options){
  // La voz nunca decide la moneda: se usa exclusivamente la moneda principal elegida en el onboarding.
  if(!currency)return {ok:false,reason:'currency_missing',message:'Primero selecciona tu moneda principal en la configuración inicial.'};
  try{C.toMinorUnits(amount,currency);}catch(error){return {ok:false,reason:'amount_invalid',message:error.message||'El importe no es válido para la moneda principal.'};}
- if(type==='transfer'){\n  const operation=withdrawalIntent?'withdraw':depositIntent?'deposit':'transfer';
+ if(type==='transfer'){
+  const operation=withdrawalIntent?'withdraw':depositIntent?'deposit':'transfer';
   const description=s.replace(amountMatches[0][0],' ').replace(/\b(deposito|deposite|depositar|depositara|deposita|retirar|retira|retire|retiro|retirada|sacar|saca|saque|extraccion|extraer|transferencia|transferi|transferir|pase|movi|ahorre|ahorrar|dinero|a|al|la|mi|mis|el|en|de|cuenta|banco|bancaria|bancario|hoy|ayer|pesos?|peso|dolares?|dollars?|euros?|yenes?|jpy|usd|dop|eur|mxn|cop|ars|ahorro|ahorros)\b/g,' ').replace(/\s+/g,' ').trim();
   const routeText=s.replace(amountMatches[0][0],' ').replace(/\b(pesos?|dolares?|dollars?|euros?|yenes?|jpy|usd|dop|eur|mxn|cop|ars|deposito|deposite|depositar|depositara|deposita|retirar|retira|retire|retiro|retirada|sacar|saca|saque|extraccion|extraer|transferencia|transferi|transferir|transfiere|dinero|hoy|ayer)\b/g,' ').replace(/\s+/g,' ').trim();
-  const direction=routeText.match(/\b(?:de|desde)\s+(.+?)\s+a\s+(?:mi\s+)?(?:la\s+)?(?:cuenta\s+)?(.+)$/);
+  const direction=routeText.match(/\b(?:de|desde)\s+(.+?)\s+(?:a|hacia|para)\s+(?:mi\s+)?(?:la\s+)?(?:cuenta\s+)?(.+)$/);
   const destinationOnly=routeText.match(/\b(?:a|hacia|en)\s+(?:mi\s+)?(?:la\s+)?(?:cuenta\s+)?(.+)$/);
   const cleanHint=value=>String(value||'').replace(/\b(la|el|mi|mis|cuenta|de|desde|hacia|a|en)\b/g,' ').replace(/\s+/g,' ').trim();
   const sourceHint=direction?cleanHint(direction[1]):'';
