@@ -285,3 +285,26 @@ test('preparar respaldo nuevo conserva su contenido y rechaza JSON ajeno',()=>{
  assert.deepEqual(A.importStorageBackup(prepared),A.importStorageBackup(A.exportStorageBackup(envelope)));
  assert.throws(()=>A.prepareStorageBackup(JSON.stringify({other:'data'}),{currency:'DOP',migrationDate:'2026-06-01'}),/incompatible/);
 });
+
+
+test('detecta rollback silencioso fallido durante la migración automática',()=>{
+ const values=new Map();const storage={getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v.slice(0,15)),removeItem:()=>{}};
+ assert.throws(()=>A.loadOrMigrate(storage,legacy(),{currency:'DOP'}),/no se pudo verificar la limpieza/);
+ assert.equal(values.has(A.STORAGE_KEY),true);
+});
+
+test('detecta rollback silencioso fallido durante la restauración',()=>{
+ const values=new Map();const storage={getItem:k=>values.get(k)||null,setItem:(k,v)=>values.set(k,v.slice(0,15)),removeItem:()=>{}};
+ const raw=A.exportStorageBackup(A.migrateLegacyDatabase(legacy(),{currency:'DOP'}));
+ assert.throws(()=>A.restoreStorageBackup(storage,raw),/no se pudo verificar la limpieza/);
+ assert.equal(values.has(A.STORAGE_KEY),true);
+});
+
+test('detecta rollback silencioso fallido durante la recuperación',()=>{
+ const current=A.exportStorageBackup(A.migrateLegacyDatabase(legacy(),{currency:'DOP'}));
+ const replacement=A.exportStorageBackup(A.migrateLegacyDatabase(legacy(),{currency:'EUR'}));
+ const values=new Map([[A.STORAGE_KEY,current]]);let writes=0;
+ const storage={getItem:k=>values.get(k)||null,setItem:(k,v)=>{writes++;if(writes===1)values.set(k,v.slice(0,20));}};
+ assert.throws(()=>A.replaceStorageBackup(storage,replacement,current),/no se pudo verificar la restauración/);
+ assert.notEqual(values.get(A.STORAGE_KEY),current);
+});
