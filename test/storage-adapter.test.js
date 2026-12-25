@@ -267,3 +267,21 @@ test('rechaza códigos de moneda no ISO dentro del historial de conciliación de
  envelope.data.audit.push({id:'audit-bad-currency',action:'bank.statement.reconciled',entityId:'legacy-cash',date:'2026-02-03',currency:'ZZZ'});
  assert.throws(()=>A.importStorageBackup(envelope),/ISO 4217/);
 });
+
+test('prepara copias heredadas para restaurar sin convertir sus importes DOP',()=>{
+ const old=legacy(),raw=JSON.stringify(old);
+ const prepared=A.prepareStorageBackup(raw,{currency:'EUR',migrationDate:'2026-06-01'});
+ const restored=A.importStorageBackup(prepared);
+ assert.equal(restored.data.settings.primaryCurrency,'EUR');
+ assert.equal(restored.data.accounts[0].currency,'DOP');
+ assert.equal(E.accountBalances(restored.data)['legacy-cash'],92500);
+ assert.equal(restored.data.transactions.length,3);
+ assert.deepEqual(restored.legacyPreserved.pres,{Comida:20000});
+ assert.deepEqual(old,legacy());
+});
+test('preparar respaldo nuevo conserva su contenido y rechaza JSON ajeno',()=>{
+ const envelope=A.migrateLegacyDatabase(legacy(),{currency:'DOP'});
+ const prepared=A.prepareStorageBackup(A.exportStorageBackup(envelope),{currency:'EUR',migrationDate:'2026-06-01'});
+ assert.deepEqual(A.importStorageBackup(prepared),A.importStorageBackup(A.exportStorageBackup(envelope)));
+ assert.throws(()=>A.prepareStorageBackup(JSON.stringify({other:'data'}),{currency:'DOP',migrationDate:'2026-06-01'}),/incompatible/);
+});
