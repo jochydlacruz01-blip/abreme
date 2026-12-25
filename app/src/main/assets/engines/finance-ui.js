@@ -620,33 +620,18 @@ function submit(form){
  const cardLines=preview.cardStatements.map(x=>{const a=preview.accounts.find(v=>v.id===x.accountId);return (a?a.name:x.accountId)+': saldo del corte '+money(x.closingBalance,currency)+' · vence '+x.paymentDueDate;}).join('\n')||'Sin tarjetas de crédito.';
  const reconciliationLines=r.accounts.map(a=>a.name+': '+(a.status==='not_checked'?'sin conciliación registrada':a.status==='needs_review'?'requiere revisión':'revisada')+'; confirmados '+a.confirmed+', pendientes '+a.pending+', ignorados '+a.ignored+', sin correspondencia '+a.unmatchedLedger+a.unmatchedBank).join('\n')||'No hay cuentas bancarias en esta moneda.';
  const warnings=[...(preview.historicalWarnings||[])];if(r.notChecked)warnings.push(r.notChecked+' cuenta(s) bancaria(s) sin conciliación comprobada.');if(r.needsReview)warnings.push(r.needsReview+' cuenta(s) bancaria(s) con elementos pendientes, ignorados o sin correspondencia.');if(preview.report.net<0)warnings.push('El resultado neto del mes es negativo.');
- const prompt='RESUMEN PARA CIERRE · '+m+' · '+currency+'
-Ingresos: '+money(preview.report.income,currency)+'
-Gastos: '+money(preview.report.expense,currency)+'
-Neto: '+money(preview.report.net,currency)+'
-
-SALDOS POR CUENTA
-'+accountLines+'
-
-PRESUPUESTOS (gastado / límite)
-'+budgetLines+'
-
-DEUDAS PENDIENTES
-'+debtLines+'
-
-METAS DE AHORRO
-'+goalLines+'
-
-TARJETAS
-'+cardLines+'
-
-CONCILIACIÓN BANCARIA
-'+reconciliationLines+'
-
-ADVERTENCIAS
-'+(warnings.join('\n')||'No se detectaron alertas de conciliación con los datos disponibles.')+'
-
-¿Confirmas el cierre? El periodo quedará bloqueado y la reapertura exigirá motivo y auditoría.'
+  const prompt='RESUMEN PARA CIERRE · '+m+' · '+currency+'\n'+
+  'Ingresos: '+money(preview.report.income,currency)+'\n'+
+  'Gastos: '+money(preview.report.expense,currency)+'\n'+
+  'Neto: '+money(preview.report.net,currency)+'\n\n'+
+  'SALDOS POR CUENTA\n'+accountLines+'\n\n'+
+  'PRESUPUESTOS (gastado / límite)\n'+budgetLines+'\n\n'+
+  'DEUDAS PENDIENTES\n'+debtLines+'\n\n'+
+  'METAS DE AHORRO\n'+goalLines+'\n\n'+
+  'TARJETAS\n'+cardLines+'\n\n'+
+  'CONCILIACIÓN BANCARIA\n'+reconciliationLines+'\n\n'+
+  'ADVERTENCIAS\n'+(warnings.join('\n')||'No se detectaron alertas de conciliación con los datos disponibles.')+'\n\n'+
+  '¿Confirmas el cierre? El periodo quedará bloqueado y la reapertura exigirá motivo y auditoría.';
  if(!confirm(prompt))return;
  result=W.closeMonth(localStorage,m,currency,'month-close-'+m+'-'+currency+'-'+id,date(form));status('Cierre mensual guardado con snapshot auditado.');break;
  }
@@ -655,7 +640,7 @@ ADVERTENCIAS
  case 'csv':{const s=W.getState(localStorage),m=f('month')||month(),rows=[['Fecha','Tipo','Cuenta_origen','Cuenta_destino','Deuda','Categoría','Importe_unidades_menores','Capital_unidades_menores','Intereses_unidades_menores','Importe_destino_unidades_menores','Moneda_ISO_4217','Nota']];for(const t of s.transactions.filter(x=>x.date.startsWith(m))){const a=s.accounts.find(x=>x.id===t.accountId),to=s.accounts.find(x=>x.id===t.toAccountId),debt=s.debts.find(x=>x.id===t.debtId);rows.push([t.date,t.type,a?a.name:t.accountId,to?to.name:(t.toAccountId||''),debt?debt.name:(t.debtId||''),t.category||t.type,String(t.amount),t.principalAmount===undefined?'':String(t.principalAmount),t.interestAmount===undefined?'':String(t.interestAmount),t.toAmount===undefined?'':String(t.toAmount),a?a.currency:'',t.note||'']);}
  for(const d of s.debts.filter(x=>x.createdAt?.startsWith(m))){rows.push([d.createdAt,'debt_created','','',d.name,'Capital inicial',String(d.principal),'','','',d.currency||'','Deuda creada']);}
  for(const currency of [...new Set(s.accounts.map(a=>a.currency))]){const report=W.reportByCategory(localStorage,m,currency);for(const d of report.debtBalances||[]){rows.push([m+'-01','debt_balance','','',d.name,'Saldo pendiente al cierre',String(d.remaining),'','','',currency,'Principal '+d.principal+'; capital pagado '+d.paid]);}}
- const csv='\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r
+  const csv='\uFEFF'+rows.map(row=>row.map(csvCell).join(',')).join('\r\n');
 ');if(window.Android&&Android.guardarCsv){Android.guardarCsv(csv,'PrimordiasFinanc-movimientos-'+m+'.csv');status('Elige dónde guardar el archivo CSV.');}else{const blob=new Blob([csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='PrimordiasFinanc-movimientos-'+m+'.csv';a.click();URL.revokeObjectURL(url);status('Archivo CSV descargado.');}break;}
  case 'backup':{const raw=W.exportBackup(localStorage),filename='PrimordiasFinanc-respaldo-'+today()+'.json';$('finance-backup-text').value=raw;if(window.Android&&typeof Android.guardarRespaldo==='function'){Android.guardarRespaldo(raw,filename);status('Copia preparada. Elige dónde guardar el archivo y consérvalo fuera del teléfono.');}else{const blob=new Blob([raw],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);status('Copia descargada. Guárdala en un lugar seguro fuera de esta aplicación.');}break;}
  case 'restore':{const raw=f('backup');restoreBackup(raw);break;}
