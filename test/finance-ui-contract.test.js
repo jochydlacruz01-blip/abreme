@@ -568,3 +568,11 @@ test('la navegación del espacio financiero conserva el tema final tras la casca
  assert.ok(html.lastIndexOf('#finance-nav button[aria-selected="true"]{background:linear-gradient(120deg,#087f91')>html.lastIndexOf('#finance-nav button[aria-selected="true"]{background:linear-gradient(135deg,#087f9b'),'La pestaña activa debe conservar el gradiente cian final');
  assert.match(html,/#finance-nav button:focus-visible\{[^}]*outline:3px solid #e0b45e/);
 });
+
+test('el rediseño unifica la pantalla inicial y el espacio financiero con superficies azul noche, cian y dorado',()=>{
+ assert.match(html,/#finance-onboarding\{[\s\S]*?background:linear-gradient\(155deg,#0c2235,#0a1c2c 72%\)/);
+ assert.match(html,/\.finance-dashboard\{[\s\S]*?background:linear-gradient\(155deg,#102b40,#0b2031\)!important/);
+ assert.match(html,/\.finance-pane\{[\s\S]*?background:linear-gradient\(155deg,#0d2436f5,#0a1d2df5\)!important/);
+ assert.match(html,/--ps-cyan:#27c4d0/);
+ assert.match(html,/--ps-gold:#e5b85e/);
+});
