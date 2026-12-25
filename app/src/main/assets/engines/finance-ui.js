@@ -326,24 +326,29 @@ function openFirstStep(target){
 
 function renderDashboardInsights(state,selectedMonth){
  const host=$('finance-dashboard-insights');if(!host)return;
- const accountCurrencies=new Map(state.accounts.map(a=>[a.id,a.currency]));
  const currencies=[...new Set(state.accounts.map(a=>a.currency))].sort();
  const palette=['#36cbbd','#e8bd69','#62a9e8','#bd91e8','#e58c9a','#86c78a','#e69d61','#7bc8df'];
  const [year,monthNumber]=selectedMonth.split('-').map(Number);
- const monthDate=new Date(year,monthNumber-1,1);
  const months=Array.from({length:6},(_,i)=>{const d=new Date(year,monthNumber-5+i,1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');});
  host.innerHTML=currencies.map(currency=>{
-  const rows=state.transactions.filter(t=>accountCurrencies.get(t.accountId)===currency);
-  const trend=months.map(key=>{const entries=rows.filter(t=>String(t.date||'').startsWith(key));return {key,income:entries.filter(t=>t.type==='income').reduce((n,t)=>n+t.amount,0),expense:entries.filter(t=>t.type==='expense').reduce((n,t)=>n+t.amount,0)};});
-  const peak=Math.max(1,...trend.flatMap(x=>[x.income,x.expense]));
-  const trendHtml=trend.map(x=>{const label=new Date(Number(x.key.slice(0,4)),Number(x.key.slice(5,7))-1,1).toLocaleDateString('es',{month:'short'});return '<div class="finance-trend-month"><div class="finance-trend-values"><span class="finance-trend-bar income" title="Ingresos: '+esc(money(x.income,currency))+'" style="height:'+Math.max(x.income?3:0,x.income/peak*100)+'%"></span><span class="finance-trend-bar expense" title="Gastos: '+esc(money(x.expense,currency))+'" style="height:'+Math.max(x.expense?3:0,x.expense/peak*100)+'%"></span></div><small>'+esc(label)+'</small></div>';}).join('');
-  const current=rows.filter(t=>String(t.date||'').startsWith(selectedMonth)&&t.type==='expense');
-  const categories=new Map();current.forEach(t=>{const name=String(t.category||'Otros');categories.set(name,(categories.get(name)||0)+t.amount);});
-  const ranked=[...categories].sort((a,b)=>b[1]-a[1]),total=ranked.reduce((n,x)=>n+x[1],0),top=ranked.slice(0,6);
+  /* El gráfico usa el mismo cálculo contable del reporte: incluye reversiones e intereses. */
+  const trend=months.map(key=>{const report=W.reportByCategory(localStorage,key,currency);return {key,income:report.income,expense:report.expense};});
+  const peak=Math.max(1,...trend.flatMap(x=>[Math.abs(x.income),Math.abs(x.expense)]));
+  const trendHtml=trend.map(x=>{
+   const label=new Date(Number(x.key.slice(0,4)),Number(x.key.slice(5,7))-1,1).toLocaleDateString('es',{month:'short'});
+   const incomeHeight=x.income?Math.max(3,Math.abs(x.income)/peak*100):0,expenseHeight=x.expense?Math.max(3,Math.abs(x.expense)/peak*100):0;
+   return '<div class="finance-trend-month"><div class="finance-trend-values"><span class="finance-trend-bar income'+(x.income<0?' negative':'')+'" title="Ingresos netos: '+esc(money(x.income,currency))+'" style="height:'+incomeHeight+'%"></span><span class="finance-trend-bar expense'+(x.expense<0?' negative':'')+'" title="Gastos netos: '+esc(money(x.expense,currency))+'" style="height:'+expenseHeight+'%"></span></div><small>'+esc(label)+'</small></div>';
+  }).join('');
+  const currentReport=W.reportByCategory(localStorage,selectedMonth,currency);
+  const ranked=(currentReport.expenseCategories||[]).map(row=>[row.category,row.amount]).sort((a,b)=>b[1]-a[1]);
+  const positive=ranked.filter(([,value])=>value>0),reversals=ranked.filter(([,value])=>value<0);
+  const total=positive.reduce((n,x)=>n+x[1],0),top=positive.slice(0,6);
   let cursor=0;const stops=top.map(([name,value],i)=>{const start=cursor;cursor+=total?value/total*100:0;return palette[i%palette.length]+' '+start.toFixed(2)+'% '+cursor.toFixed(2)+'%';});
   const donut=total?'conic-gradient('+stops.join(',')+')':'#29485c';
   const legend=top.map(([name,value],i)=>'<div class="finance-category-row"><span class="finance-category-dot" style="background:'+palette[i%palette.length]+'"></span><span>'+esc(name)+'</span><strong>'+esc(money(value,currency))+'</strong></div>').join('');
-  return '<section class="finance-insight-card"><div class="finance-insight-head"><h3>Evolución de ingresos y gastos</h3><span>'+esc(currency)+'</span></div><div class="finance-trend">'+trendHtml+'</div><div class="finance-chart-legend"><span>Ingresos</span><span class="expense-key">Gastos</span></div></section><section class="finance-insight-card"><div class="finance-insight-head"><h3>Gastos por categoría</h3><span>'+esc(selectedMonth)+'</span></div>'+(total?'<div class="finance-category-chart"><div class="finance-donut" style="background:'+donut+'"><div class="finance-donut-total">'+esc(money(total,currency))+'<small>Total gastado</small></div></div><div class="finance-category-legend">'+legend+(ranked.length>6?'<small>+'+(ranked.length-6)+' categorías más</small>':'')+'</div></div>':'<div class="finance-insight-empty">Todavía no hay gastos registrados en '+esc(currency)+' para este periodo.</div>')+'</section>';
+  const reversalHtml=reversals.length?'<div class="finance-reversal-list"><strong>Reversiones netas</strong>'+reversals.map(([name,value])=>'<div><span>'+esc(name)+'</span><b>'+esc(money(value,currency))+'</b></div>').join('')+'</div>':'';
+  const categoryContent=total?'<div class="finance-category-chart"><div class="finance-donut" style="background:'+donut+'"><div class="finance-donut-total">'+esc(money(total,currency))+'<small>Gastos positivos netos</small></div></div><div class="finance-category-legend">'+legend+(positive.length>6?'<small>+'+(positive.length-6)+' categorías más</small>':'')+'</div></div>'+reversalHtml:reversals.length?'<div class="finance-insight-empty">No hay gastos netos positivos en este periodo.</div>'+reversalHtml:'<div class="finance-insight-empty">Todavía no hay gastos registrados en '+esc(currency)+' para este periodo.</div>';
+  return '<section class="finance-insight-card"><div class="finance-insight-head"><h3>Evolución neta de ingresos y gastos</h3><span>'+esc(currency)+'</span></div><div class="finance-trend">'+trendHtml+'</div><div class="finance-chart-legend"><span>Ingresos netos</span><span class="expense-key">Gastos netos</span></div><small class="finance-chart-note">Los valores negativos reflejan reversiones netas.</small></section><section class="finance-insight-card"><div class="finance-insight-head"><h3>Gastos netos por categoría</h3><span>'+esc(selectedMonth)+'</span></div>'+categoryContent+'</section>';
  }).join('');
  if(!currencies.length)host.innerHTML='<div class="finance-insight-card finance-insight-empty">Crea una cuenta para comenzar a visualizar tu evolución financiera.</div>';
 }
