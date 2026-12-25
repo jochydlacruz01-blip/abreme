@@ -28,7 +28,7 @@ function parse(text,options){
  if(!/^\d+(?:\.\d{1,3})?$/.test(amount))return {ok:false,reason:'amount_invalid',message:'El importe no tiene un formato válido.'};
  const amountParts=amount.split('.'),whole=amountParts[0].replace(/^0+(?=\d)/,''),fraction=amountParts[1]||'';
  if(BigInt(whole||'0')===0n&&BigInt(fraction||'0')===0n)return {ok:false,reason:'amount_invalid',message:'El importe debe ser mayor que cero.'};
- const transferIntent=/\b(deposito|deposite|depositar|deposita|transferencia|transferi|transferir|pase|movi|ahorre|ahorrar)\b/.test(s);
+ const transferIntent=/\b(deposito|deposite|depositar|depositara|deposita|transferencia|transferi|transferir|pase|movi|ahorre|ahorrar)\b/.test(s);
  const savingsTarget=/\b(ahorro|ahorros|ahorrar|cuenta de ahorro)\b/.test(s);
  const category=categories.find(([,words])=>words.some(w=>new RegExp('\\b'+normalize(w)+'\\b').test(s)));
  const explicitIncome=/\b(recibi|ingreso|cobre|cobro|me pagaron|gane|ganancia)\b/.test(s);
@@ -41,7 +41,7 @@ function parse(text,options){
  if(!currency)return {ok:false,reason:'currency_missing',message:'Primero selecciona tu moneda principal en la configuración inicial.'};
  try{C.toMinorUnits(amount,currency);}catch(error){return {ok:false,reason:'amount_invalid',message:error.message||'El importe no es válido para la moneda principal.'};}
  if(type==='transfer'){
-  const description=s.replace(amountMatches[0][0],' ').replace(/\b(deposito|deposite|depositar|deposita|transferencia|transferi|transferir|pase|movi|ahorre|ahorrar|dinero|a|al|la|mi|mis|el|en|de|cuenta|banco|bancaria|bancario|hoy|ayer|pesos?|dolares?|dollars?|euros?|yenes?|jpy|usd|dop|eur|mxn|cop|ars|ahorro|ahorros)\b/g,' ').replace(/\s+/g,' ').trim();
+  const description=s.replace(amountMatches[0][0],' ').replace(/\b(deposito|deposite|depositar|depositara|deposita|transferencia|transferi|transferir|pase|movi|ahorre|ahorrar|dinero|a|al|la|mi|mis|el|en|de|cuenta|banco|bancaria|bancario|hoy|ayer|pesos?|peso|dolares?|dollars?|euros?|yenes?|jpy|usd|dop|eur|mxn|cop|ars|ahorro|ahorros)\b/g,' ').replace(/\s+/g,' ').trim();
   return {ok:true,draft:{type,amount,currency,category:'',description,date:/\bayer\b/.test(s)?'yesterday':'today',accountId:null,toAccountId:null,transferTarget:savingsTarget?'savings':null},needs:['fromAccountId','toAccountId']};
  }
  const description=s.replace(amountMatches[0][0],' ').replace(/\b(registra|registrar|anota|anotar|gaste|gasto|recibi|dinero|pague|pago|compre|compra|ingreso|cobre|cobro|me pagaron|hoy|ayer|en|de|pesos?|dolares?|dollars?|euros?|yenes?|jpy|usd|dop|eur|mxn|cop|ars)\b/g,' ').replace(/\b[a-z]{3}\b/g,token=>C&&C.valid(token.toUpperCase())?' ':token).replace(/\s+/g,' ').trim();
