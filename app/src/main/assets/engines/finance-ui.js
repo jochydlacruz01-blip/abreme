@@ -326,13 +326,21 @@ function renderDashboardInsights(state,selectedMonth){
  if(!currencies.length)host.innerHTML='<div class="finance-insight-card finance-insight-empty">Crea una cuenta para comenzar a visualizar tu evolución financiera.</div>';
 }
 
+function populateBudgetRemovalCategories(state){
+ const select=$('finance-budget-remove-category');if(!select)return;
+ const previous=select.value;
+ const categories=[...new Set((state.budgets||[]).map(b=>String(b.category||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'es'));
+ select.innerHTML='<option value="">'+(categories.length?'Selecciona un presupuesto existente':'No hay presupuestos para quitar')+'</option>'+categories.map(category=>'<option value="'+esc(category)+'">'+esc(category)+'</option>').join('');
+ if(categories.includes(previous))select.value=previous;
+ select.disabled=categories.length===0;
+}
 function refresh(){
  const panel=$('finance-panel'),enabled=active();$('legacy-panel').hidden=enabled;if(!enabled){panel.hidden=true;$('finance-onboarding').hidden=false;$('finance-activate').hidden=false;return;}
  panel.hidden=false;$('finance-onboarding').hidden=true;$('finance-activate').hidden=true;
  const reportMonth=panel.querySelector('form[data-finance-action="report"] input[name="month"]');
  if(reportMonth&&!reportMonth.value)reportMonth.value=month();
  try{
-  const s=W.getState(localStorage),v=W.balances(localStorage);renderGettingStarted(s);const dashboardMonth=$('finance-dashboard-month').value||month();if(!$('finance-dashboard-month').value)$('finance-dashboard-month').value=dashboardMonth;const budgetMonth=$('finance-budget-month').value||month();if(!$('finance-budget-month').value)$('finance-budget-month').value=budgetMonth;const statementMonth=$('finance-card-month').value||month();if(!$('finance-card-month').value)$('finance-card-month').value=statementMonth;
+  const s=W.getState(localStorage),v=W.balances(localStorage);populateBudgetRemovalCategories(s);renderGettingStarted(s);const dashboardMonth=$('finance-dashboard-month').value||month();if(!$('finance-dashboard-month').value)$('finance-dashboard-month').value=dashboardMonth;const budgetMonth=$('finance-budget-month').value||month();if(!$('finance-budget-month').value)$('finance-budget-month').value=budgetMonth;const statementMonth=$('finance-card-month').value||month();if(!$('finance-card-month').value)$('finance-card-month').value=statementMonth;
   const currencies=[...new Set(s.accounts.map(a=>a.currency))].sort();const dashboardCurrencies=currencies;
   $('finance-dashboard-kpis').innerHTML=dashboardCurrencies.map(currency=>{const report=W.reportByCategory(localStorage,dashboardMonth,currency);return '<div class="finance-currency-group"><div class="finance-currency-label">'+esc(currency)+' · '+esc(dashboardMonth)+'</div><div class="finance-kpis"><div class="finance-kpi"><span>Ingresos</span><strong>'+money(report.income,currency)+'</strong></div><div class="finance-kpi"><span>Gastos</span><strong>'+money(report.expense,currency)+'</strong></div><div class="finance-kpi"><span>Balance neto</span><strong>'+money(report.net,currency)+'</strong></div></div></div>';}).join('');
   renderDashboardInsights(s,dashboardMonth);
