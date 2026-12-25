@@ -31,6 +31,15 @@ test('impide sobregiros en efectivo y banco al registrar gastos y pagos de deuda
  assert.equal(E.accountBalances(s)['cash-low'],1000);
  assert.equal(s.debts[0].paid,0);
 });
+test('la generación recurrente no puede saltarse el control de fondos ni guardar parcialmente',()=>{
+ let s=E.createState();
+ s=E.addAccount(s,{id:'cash-rec',name:'Efectivo',currency:'DOP',openingBalance:1000,createdAt:'2026-01-01',kind:'cash'});
+ s=E.addRecurrence(s,{id:'rent-rec',type:'expense',accountId:'cash-rec',category:'Alquiler',amount:700,day:5,startDate:'2026-01-01'});
+ s=E.addRecurrence(s,{id:'service-rec',type:'expense',accountId:'cash-rec',category:'Servicios',amount:500,day:6,startDate:'2026-01-01'});
+ assert.throws(()=>E.generateRecurring(s,'2026-02'),/Fondos insuficientes/);
+ assert.equal(s.transactions.length,0);
+ assert.equal(E.accountBalances(s)['cash-rec'],1000);
+});
 test('evalúa los fondos en la fecha del gasto y no usa ingresos futuros',()=>{
  let s=E.createState();
  s=E.addAccount(s,{id:'cash-time',name:'Efectivo',currency:'DOP',openingBalance:0,createdAt:'2026-01-01',kind:'cash'});
