@@ -440,3 +440,25 @@ test('el cierre mensual explica el bloqueo y mantiene la reapertura auditada com
  assert.match(ui,/W\.closeMonth\(localStorage/);
  assert.match(ui,/W\.reopenMonth\(localStorage/);
 });
+
+
+test('las transferencias y comparaciones de saldo explican su efecto sin convertirlas en ingresos o gastos',()=>{
+ assert.match(html,/<h2>Mover dinero entre tus cuentas<\/h2>/);
+ assert.match(html,/¿De qué cuenta sale\?/);
+ assert.match(html,/¿A qué cuenta llega\?/);
+ assert.match(html,/No se registra como ingreso ni como gasto/);
+ assert.match(html,/<summary>Corregir un saldo contado o verificado<\/summary>/);
+ assert.match(html,/<summary>Comparar con el saldo del banco<\/summary>/);
+ assert.match(html,/no agrega ni elimina movimientos/);
+ assert.match(ui,/W\.transfer\(localStorage/);
+ assert.match(ui,/W\.adjustBalance\(localStorage/);
+ assert.match(ui,/W\.reconcileAccount\(localStorage/);
+});
+
+test('el pago de deuda distingue el capital de los intereses y conserva el registro como opción avanzada',()=>{
+ assert.match(html,/<summary>Registrar un pago de deuda<\/summary>/);
+ assert.match(html,/¿Cuánto pagaste al capital\?/);
+ assert.match(html,/¿Cuánto pagaste de intereses\?/);
+ assert.match(html,/solo los intereses se registran como gasto/);
+ assert.match(ui,/W\.payDebt\(localStorage/);
+});
