@@ -6,7 +6,7 @@ Aplicación Android de finanzas personales para organizar ingresos, gastos, cuen
 
 ## Datos y privacidad
 
-El espacio financiero se guarda localmente en el dispositivo. El registro por voz solicita consentimiento antes de abrir el servicio de reconocimiento de Android; ese servicio puede procesar el audio fuera del teléfono según sus propias condiciones. La aplicación prepara un borrador y no registra ningún movimiento hasta que la persona lo revisa y confirma.
+El espacio financiero se guarda localmente en el dispositivo. Cuando la persona toca el botón de voz, Android abre el servicio de reconocimiento disponible en el dispositivo. Ese servicio puede procesar el audio fuera del teléfono según las condiciones de su proveedor. La aplicación prepara un borrador y no registra ningún movimiento hasta que la persona lo revisa y confirma.
 
 ## Pruebas
 
