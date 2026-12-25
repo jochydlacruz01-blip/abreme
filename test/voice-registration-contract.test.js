@@ -75,7 +75,7 @@ test('los depósitos a ahorro por voz se confirman como transferencias internas 
  assert.match(ui,/data-finance-action="transfer"/);
  assert.match(ui,/finance-voice-from/);
  assert.match(ui,/finance-voice-to/);
- assert.match(ui,/transferencia interna: no contará como ingreso ni como gasto/i);
+ assert.match(ui,/movimiento interno entre tus cuentas: no contará como ingreso ni como gasto/i);
  assert.match(ui,/fromAccountId===toAccountId/);
  assert.match(ui,/from\.currency!==draft\.currency\|\|to\.currency!==draft\.currency/);
  assert.match(ui,/form\.requestSubmit\(\)/);
