@@ -196,3 +196,16 @@ test('las tarjetas se integran en el resumen y no se repiten en otra sección',(
  assert.doesNotMatch(html,/id="finance-card-accounts"/);
  assert.doesNotMatch(html,/<h2>Tarjetas de crédito<\/h2>/);
 });
+
+test('la configuración inicial solicita el nombre, muestra JIDR-Version y contiene ayuda de formularios',()=>{
+ assert.match(html,/id="finance-user-display-name-form"[^>]*welcome-user-name/);
+ assert.match(html,/id="finance-user-display-name"[^>]*required/);
+ assert.match(html,/JIDR-Version/);
+ assert.match(html,/<details class="welcome-help">/);
+ for(const label of ['Crear cuenta','Ingresos y gastos','Transferir','Conciliar banco','Deudas','Metas de ahorro','Presupuestos','Movimientos recurrentes','Reporte','Crear respaldo','Restaurar','Registro por voz'])assert.ok(html.includes(label),`Falta ayuda para: ${label}`);
+ assert.equal((html.match(/id="finance-user-display-name-form"/g)||[]).length,1);
+});
+test('el nombre guardado se carga también en la primera pantalla antes de activar la app',()=>{
+ const start=ui.indexOf('function refresh(){'),end=ui.indexOf('function ',start+20),source=ui.slice(start,end);
+ assert.ok(source.indexOf("nameField.value=reportUserName()")<source.indexOf("if(!enabled)"));
+});
