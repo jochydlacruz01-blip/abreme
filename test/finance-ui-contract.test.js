@@ -389,7 +389,7 @@ test('el respaldo conserva las colecciones financieras y monedas en una ida y vu
  const raw=A.exportStorageBackup({app:'MiSueldo',storageSchema:1,data:state,legacyPreserved:{pres:{}}});
  const restored=A.importStorageBackup(raw);
  assert.equal(JSON.stringify(restored.data),JSON.stringify(state));
- assert.deepEqual(restored.data.accounts.map(x=>x.currency),['DOP','USD']);
+ assert.deepEqual(Array.from(restored.data.accounts,x=>x.currency),['DOP','USD']);
  assert.equal(restored.data.transactions[0].amount,2500);
  assert.equal(restored.data.debts[0].principal,8000);
  assert.equal(restored.data.goals[0].saved,2000);
