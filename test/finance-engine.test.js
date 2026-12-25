@@ -31,6 +31,12 @@ test('impide sobregiros en efectivo y banco al registrar gastos y pagos de deuda
  assert.equal(E.accountBalances(s)['cash-low'],1000);
  assert.equal(s.debts[0].paid,0);
 });
+test('evalúa los fondos en la fecha del gasto y no usa ingresos futuros',()=>{
+ let s=E.createState();
+ s=E.addAccount(s,{id:'cash-time',name:'Efectivo',currency:'DOP',openingBalance:0,createdAt:'2026-01-01',kind:'cash'});
+ s=E.postTransaction(s,{id:'future-income',type:'income',accountId:'cash-time',category:'Sueldo',amount:5000,date:'2026-03-10'});
+ assert.throws(()=>E.postTransaction(s,{id:'past-expense',type:'expense',accountId:'cash-time',category:'Comida',amount:1000,date:'2026-03-01'}),/Fondos insuficientes/);
+});
 test('presupuesto reporta exceso sin alterar movimientos',()=>{let s=base();s.budgets.push({id:'b1',category:'Comida',month:'2026-02',limit:1000});s=E.postTransaction(s,{id:'g',type:'expense',accountId:'cash',category:'Comida',amount:1500,date:'2026-02-02'});assert.equal(E.budgetStatus(s,'2026-02')[0].over,true);assert.equal(E.budgetStatus(s,'2026-02')[0].remaining,-500);});
 test('deuda y meta controlan límites',()=>{let s=base();s.debts.push({id:'d1',name:'Préstamo',principal:10000,paid:0,createdAt:'2026-01-01'});s.goals.push({id:'g1',name:'Ahorro',target:5000,saved:0,createdAt:'2026-01-01'});s=E.addDebtPayment(s,'d1',2000,'p1','2026-02-01');s=E.contribute(s,'g1',1500,'a1','2026-02-01');assert.equal(s.debts[0].paid,2000);assert.equal(s.goals[0].saved,1500);assert.throws(()=>E.addDebtPayment(s,'d1',9000,'p2','2026-02-02'));});
 test('recurrentes no duplican y ajustan fin de mes',()=>{let s=base();s.recurrences.push({id:'r1',type:'expense',accountId:'cash',category:'Alquiler',amount:25000,day:31,startDate:'2026-01-01'});let a=E.generateRecurring(s,'2026-02');assert.equal(a.created,1);assert.equal(a.state.transactions[0].date,'2026-02-28');let b=E.generateRecurring(a.state,'2026-02');assert.equal(b.created,0);});
