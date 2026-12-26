@@ -15,7 +15,7 @@ if (providers.gradleProperty("requireUploadSigning").orNull == "true" && !hasUpl
 android {
     namespace = "com.isaias.misueldo"
     compileSdk = 36
-    defaultConfig { applicationId = "com.isaias.misueldo"; minSdk = 26; targetSdk = 36; versionCode = 1; versionName = "1.0" }
+    defaultConfig { applicationId = "com.isaias.misueldo"; minSdk = 26; targetSdk = 36; versionCode = 1; versionName = "1.0"; manifestPlaceholders["appLabel"] = "PrimordiasFinanc" }
     signingConfigs {
         create("release") {
             if (hasUploadSigning) {
@@ -28,6 +28,12 @@ android {
         }
     }
     buildTypes {
+        getByName("debug") {
+            // La versión de prueba se instala en paralelo y nunca exige borrar los datos del paquete estable.
+            applicationIdSuffix = ".qa"
+            versionNameSuffix = "-qa"
+            manifestPlaceholders["appLabel"] = "PrimordiasFinanc QA"
+        }
         getByName("release") {
             isMinifyEnabled = false
             if (hasUploadSigning) signingConfig = signingConfigs.getByName("release")

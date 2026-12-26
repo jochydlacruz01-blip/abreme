@@ -42,3 +42,14 @@ test('el launcher utiliza el icono adaptativo aprobado de PrimordiasFinanc',()=>
  assert.match(foreground,/#E7B85D/);
  assert.match(colors,/#102D4B/);
 });
+
+test('el APK Debug usa un paquete QA aislado y no reemplaza la instalación estable',()=>{
+ const gradle=fs.readFileSync(path.join(root,'app','build.gradle.kts'),'utf8');
+ const manifest=fs.readFileSync(path.join(root,'app','src','main','AndroidManifest.xml'),'utf8');
+ assert.match(gradle,/applicationId = "com\.isaias\.misueldo"/);
+ assert.match(gradle,/applicationIdSuffix = "\.qa"/);
+ assert.match(gradle,/versionNameSuffix = "-qa"/);
+ assert.match(gradle,/manifestPlaceholders\["appLabel"\] = "PrimordiasFinanc QA"/);
+ assert.match(manifest,/android:label="\$\{appLabel\}"/);
+ assert.match(gradle,/getByName\("release"\)/);
+});
