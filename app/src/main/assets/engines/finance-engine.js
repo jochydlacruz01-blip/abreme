@@ -178,7 +178,7 @@ function contributeFromAccount(state,goalId,accountId,amount,txId,dateValue){
  const current=state.goals.find(x=>x.id===goalId),source=state.accounts.find(a=>a.id===accountId);if(!current)fail('Meta inexistente');if(!source)fail('Cuenta de origen inexistente');
  money(amount);if(!amount||safeAdd(current.saved,amount)>current.target)fail('El aporte supera lo que falta para la meta');
  let prepared=clone(state),goal=prepared.goals.find(x=>x.id===goalId),savingsId=goal.savingsAccountId||('goal-savings-'+goalId);if(goal.currency&&goal.currency!==source.currency)fail('La cuenta de aporte debe usar la misma moneda que la meta');if(!goal.currency)goal.currency=source.currency;
- if(!goal.savingsAccountId){if(prepared.accounts.some(a=>a.id===savingsId))fail('Identificador de cuenta de ahorro ocupado');prepared.accounts.push({id:savingsId,name:'Ahorro: '+goal.name,currency:source.currency,openingBalance:0,createdAt:dateValue});goal.savingsAccountId=savingsId;}
+ if(!goal.savingsAccountId){if(prepared.accounts.some(a=>a.id===savingsId))fail('Identificador de cuenta de ahorro ocupado');prepared.accounts.push({id:savingsId,name:'Ahorro: '+goal.name,kind:'savings',currency:source.currency,openingBalance:0,createdAt:dateValue});goal.savingsAccountId=savingsId;}
  const savings=prepared.accounts.find(a=>a.id===savingsId);if(!savings||savings.currency!==source.currency)fail('La cuenta de origen y la cuenta de ahorro deben usar la misma moneda');
  const next=postTransaction(prepared,{id:txId,type:'transfer',accountId,toAccountId:savingsId,amount,date:dateValue,note:'Aporte a meta: '+current.name,goalOperation:'contribution',goalId});
  const updated=next.goals.find(x=>x.id===goalId);updated.saved=safeAdd(updated.saved,amount);
