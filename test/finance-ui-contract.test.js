@@ -776,7 +776,7 @@ test('efectivo bancos y gastos del mes mantienen etiquetas y cifras en una líne
  assert.match(html,/finance-dashboard \.finance-kpi>strong\{[^}]*white-space:nowrap!important/s);
 });
 test('cuentas llamadas Efectivo o Caja con sufijo se clasifican como efectivo y el retiro se confirma',()=>{
- assert.match(ui,/const isCashAccount=a=>a\.kind==='cash'\|\|\(a\.kind!=='credit_card'&&\/\^\(efectivo\|caja\)\(\?:\\s\|\$\)\/i\.test/);
+ assert.match(ui,/const isCashAccount=a=>a\.kind==='cash'\|\|\(a\.kind!=='bank'&&a\.kind!=='credit_card'&&\/\^\(efectivo\|caja\)\(\?:\\s\|\$\)\/i\.test/);
  assert.match(ui,/message=isCashAccount\(from\)&&!isCashAccount\(to\)/);
  assert.match(ui,/!isCashAccount\(from\)&&isCashAccount\(to\)/);
 });
