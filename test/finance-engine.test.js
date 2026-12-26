@@ -1501,3 +1501,17 @@ test('transferencias y conversiones con monedas históricas exigen igualdad o ta
 });
 
 test('rechaza legacyId arbitrario como bypass de validación de saldo histórico',()=>{let s=base();s.transactions.push({id:'forged-expense',type:'expense',accountId:'cash',category:'Comida',amount:150001,date:'2026-02-01',legacyId:'forged'});assert.throws(()=>E.validateState(s),/Referencia de migración heredada inválida/);});
+
+test('el motor rechaza códigos de moneda que no pertenecen al catálogo ISO admitido',()=>{
+ const state=E.createState();
+ assert.throws(()=>E.addAccount(state,{id:'bad-currency',name:'Cuenta inválida',currency:'ZZZ',openingBalance:0,createdAt:'2026-01-01'}),/Cuenta inválida/);
+ const forged=E.createState();forged.accounts.push({id:'bad-currency',name:'Cuenta inválida',currency:'ZZZ',openingBalance:0,createdAt:'2026-01-01'});
+ assert.throws(()=>E.validateState(forged),/Cuenta inválida/);
+ assert.throws(()=>E.setPrimaryCurrency(state,'ZZZ'),/Moneda principal inválida/);
+});
+test('el motor conserva compatibilidad con códigos históricos reconocidos por el catálogo',()=>{
+ let state=E.addAccount(E.createState(),{id:'historical-ang',name:'Cuenta histórica',currency:'ANG',openingBalance:12500,createdAt:'2026-01-01'});
+ state=E.addAccount(state,{id:'historical-bgn',name:'Cuenta histórica BGN',currency:'BGN',openingBalance:7500,createdAt:'2026-01-01'});
+ assert.deepEqual(E.accountBalances(state),{'historical-ang':12500,'historical-bgn':7500});
+ assert.equal(E.monthlyReport(state,'2026-01','ANG').currency,'ANG');
+});
