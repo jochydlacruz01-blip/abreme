@@ -1498,3 +1498,5 @@ test('transferencias y conversiones con monedas históricas exigen igualdad o ta
  assert.deepEqual(E.accountBalances(restored),E.accountBalances(state));
  assert.deepEqual(E.totalByCurrency(restored),E.totalByCurrency(state));
 });
+
+test('rechaza legacyId arbitrario como bypass de validación de saldo histórico',()=>{let s=base();s.transactions.push({id:'forged-expense',type:'expense',accountId:'cash',category:'Comida',amount:150001,date:'2026-02-01',legacyId:'forged'});assert.throws(()=>E.validateState(s),/Referencia de migración heredada inválida/);});
