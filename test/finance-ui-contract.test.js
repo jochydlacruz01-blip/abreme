@@ -767,6 +767,14 @@ test('disponible y total de gastos permanecen visibles al cambiar de sección',(
  assert.match(html,/\.finance-persistent-summary\{position:sticky/);
 });
 
+test('efectivo bancos y gastos del mes mantienen etiquetas y cifras en una línea',()=>{
+ assert.match(ui,/const fitDashboardKpis=\(\)=>document\.querySelectorAll\('\.finance-dashboard \.finance-kpi'\)/);
+ assert.match(ui,/label\.style\.whiteSpace='nowrap'/);
+ assert.match(ui,/while\(value\.scrollWidth>value\.clientWidth&&size>9\)/);
+ assert.match(html,/\.finance-dashboard \.finance-kpis\{display:grid!important;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important\}/);
+ assert.match(html,/\.finance-dashboard \.finance-kpi>span\{[^}]*white-space:nowrap!important/s);
+ assert.match(html,/\.finance-dashboard \.finance-kpi>strong\{[^}]*white-space:nowrap!important/s);
+});
 test('los saldos largos reducen su tamaño para permanecer completos en una sola línea',()=>{
  assert.match(ui,/const fitLiquidityAmounts=\(\)=>liquidityHost\.querySelectorAll\('\.finance-liquidity-amount'\)/);
  assert.match(ui,/while\(el\.scrollWidth>el\.clientWidth&&size>9\)/);
