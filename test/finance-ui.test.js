@@ -256,19 +256,19 @@ test('el historial identifica el abono a tarjeta y muestra ambas cuentas',()=>{
 });
 
 test('el resumen principal muestra efectivo y bancos por moneda, no ingresos como saldo disponible',()=>{
- assert.match(ui,/<span>Efectivo<\\/span>/);
- assert.match(ui,/<span>Bancos<\\/span>/);
+ assert.match(ui,/<span>Efectivo<\/span>/);
+ assert.match(ui,/<span>Bancos<\/span>/);
  assert.match(ui,/finance-liquidity-accounts/);
- assert.match(ui,/moneyBigInt\\(cash,currency\\)/);
- assert.match(ui,/moneyBigInt\\(banks,currency\\)/);
+ assert.match(ui,/moneyBigInt\(cash,currency\)/);
+ assert.match(ui,/moneyBigInt\(banks,currency\)/);
  assert.match(ui,/finance-liquidity-amount/);
- assert.doesNotMatch(ui,/finance-dashboard-kpis[^;]*<span>Ingresos<\\/span>/);
- assert.match(ui,/dashboard\\.hidden=accounts\\.length===0/);
+ assert.doesNotMatch(ui,/finance-dashboard-kpis[^;]*<span>Ingresos<\/span>/);
+ assert.match(ui,/dashboard\.hidden=accounts\.length===0/);
 });
 test('las transferencias muestran confirmación específica de depósito, retiro o transferencia',()=>{
  assert.match(ui,/Depósito realizado correctamente:/);
  assert.match(ui,/Retiro realizado correctamente:/);
  assert.match(ui,/Transferencia realizada correctamente:/);
- assert.match(ui,/from\\.kind==='cash'&&to\\.kind!=='cash'/);
- assert.match(ui,/from\\.kind!=='cash'&&to\\.kind==='cash'/);
+ assert.match(ui,/from\.kind==='cash'&&to\.kind!=='cash'/);
+ assert.match(ui,/from\.kind!=='cash'&&to\.kind==='cash'/);
 });
