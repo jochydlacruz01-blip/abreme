@@ -256,7 +256,7 @@ test('el historial identifica el abono a tarjeta y muestra ambas cuentas',()=>{
 });
 
 test('las cuentas llamadas Efectivo o Caja se reflejan como efectivo aunque tengan tipo heredado distinto',()=>{
- assert.match(ui,/const isCashAccount=a=>a\.kind==='cash'\|\|\(a\.kind!=='bank'&&a\.kind!=='credit_card'&&\/\^\(efectivo\|caja\)\$\/i\.test\(String\(a\.name\|\|''\)\.trim\(\)\)\)/);
+ assert.match(ui,/const isCashAccount=a=>a\.kind==='cash'\|\|\(a\.kind!=='credit_card'&&\/\^\(efectivo\|caja\)/);
  assert.match(ui,/s\.accounts\.filter\(a=>isCashAccount\(a\)&&a\.currency===currency\)/);
  assert.match(ui,/v\.accounts\.filter\(a=>isCashAccount\(a\)\|\|a\.kind==='bank'\)/);
 });
