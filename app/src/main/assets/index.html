@@ -1007,6 +1007,14 @@ header #det{color:#b9d8e4!important}
 #finance-liquidity-accounts>.finance-account-card{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;overflow:visible!important}
 #finance-liquidity-accounts>.finance-account-card .finance-liquidity-amount{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;margin:8px 0 0!important;padding:0!important;text-align:left!important;line-height:1.35!important;letter-spacing:-.55px!important;white-space:nowrap!important;word-break:normal!important;overflow:visible!important;overflow-wrap:normal!important;font-variant-numeric:tabular-nums}
 @media(min-width:620px){#finance-liquidity-accounts{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+
+/* Tarjetas compactas del resumen: títulos y cifras en una sola línea. */
+.finance-dashboard .finance-kpis{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+.finance-dashboard .finance-kpi{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;gap:5px!important;min-width:0!important;width:100%!important;padding:10px!important;overflow:visible!important}
+.finance-dashboard .finance-kpi>span{display:block!important;width:100%!important;min-width:0!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;font-size:clamp(9px,2.6vw,11px)!important;line-height:1.2!important;letter-spacing:-.2px!important}
+.finance-dashboard .finance-kpi>strong{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;text-align:left!important;white-space:nowrap!important;overflow:visible!important;text-overflow:clip!important;line-height:1.25!important;font-size:clamp(10px,3.8vw,19px)!important;letter-spacing:-.45px!important;font-variant-numeric:tabular-nums}
+@media(max-width:360px){.finance-dashboard .finance-kpis{gap:6px!important}.finance-dashboard .finance-kpi{padding:8px!important}.finance-dashboard .finance-kpi>span{font-size:9px!important}.finance-dashboard .finance-kpi>strong{font-size:11px!important}}
+
 </style></head><body>
 <section id="finance-onboarding" aria-labelledby="finance-onboarding-title">
  <div class="welcome-brand"><span class="welcome-mark" aria-hidden="true">P</span><span>PrimordiasFinanc</span><span class="welcome-edition">JIDR-Version</span></div>
