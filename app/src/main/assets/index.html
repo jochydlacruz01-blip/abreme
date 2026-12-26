@@ -976,6 +976,17 @@ header #det{color:#b9d8e4!important}
 
 /* Confirmaciones visibles sin tener que desplazarse hasta el final de la pantalla. */
 #finance-status:not(:empty){position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:10000;width:min(720px,calc(100% - 28px));margin:0 auto;padding:14px 16px;border-radius:14px;box-shadow:0 14px 36px #020b16a8;font-weight:700;line-height:1.45}
+
+/* Indicadores financieros persistentes en todas las secciones. */
+.finance-persistent-summary{position:sticky;top:0;z-index:6;margin:0 0 12px;padding:12px 14px;border:1px solid #28627a;border-radius:16px;background:linear-gradient(145deg,#081d2c,#12364b);box-shadow:0 12px 28px #020b1680;}
+.finance-persistent-title{font-size:11px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase;color:#9bc7d4;margin-bottom:8px}
+.finance-persistent-values{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:8px}
+.finance-persistent-currency{display:grid;grid-template-columns:auto 1fr 1fr;align-items:center;gap:10px;padding:8px 10px;border:1px solid #2a6074;border-radius:12px;background:#102d43;min-width:0}
+.finance-persistent-currency>span{font-size:12px;font-weight:900;color:#e8bd69}
+.finance-persistent-currency small{display:block;font-size:10px;color:#a9c2ce;font-weight:700}
+.finance-persistent-currency strong{display:block;font-size:clamp(14px,2vw,18px);color:#55e2d1;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#finance-nav{top:118px}
+@media(max-width:520px){.finance-persistent-summary{padding:9px;margin-bottom:8px}.finance-persistent-currency{grid-template-columns:1fr 1fr;gap:6px}.finance-persistent-currency>span{grid-column:1/-1}.finance-persistent-currency strong{font-size:14px}#finance-nav{top:130px}}
 </style></head><body>
 <section id="finance-onboarding" aria-labelledby="finance-onboarding-title">
  <div class="welcome-brand"><span class="welcome-mark" aria-hidden="true">P</span><span>PrimordiasFinanc</span><span class="welcome-edition">JIDR-Version</span></div>
