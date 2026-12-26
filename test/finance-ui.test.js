@@ -278,7 +278,7 @@ test('una cuenta de ahorros llamada Caja no se duplica dentro del efectivo',()=>
 });
 test('las tarjetas individuales distinguen correctamente bancos y ahorros',()=>{
  assert.match(ui,/a\.kind==='savings'\?'AHORROS':'CUENTA BANCARIA'/);
- assert.match(ui,/isBankBalanceAccount\(a\)\?\'Cuenta bancaria\'/);
+ assert.match(ui,/savings:'Cuenta de ahorros'/);
 });
 test('el resumen principal muestra efectivo y bancos por moneda, no ingresos como saldo disponible',()=>{
  assert.match(ui,/<span>Efectivo<\/span>/);
