@@ -1467,3 +1467,25 @@ test('monedas históricas mantienen saldos y reportes separados sin mezclar divi
  assert.equal(E.accountBalances(state)['legacy-zwl'],10500);
  assert.equal(E.validateState(state),true);
 });
+
+test('transferencias y conversiones con monedas históricas exigen igualdad o tasa explícita',()=>{
+ let state=E.createState();
+ for(const [id,name,currency,balance] of [
+  ['bgn-source','Cuenta antigua BGN','BGN',50000],
+  ['bgn-destination','Otra cuenta BGN','BGN',10000],
+  ['ang-destination','Cuenta antigua ANG','ANG',10000],
+  ['usd-destination','Cuenta USD','USD',0]
+ ]) state=E.addAccount(state,{id,name,currency,openingBalance:balance,createdAt:'2026-01-01',kind:'bank'});
+ state=E.postTransaction(state,{id:'historical-same-currency-transfer',type:'transfer',accountId:'bgn-source',toAccountId:'bgn-destination',amount:5000,date:'2026-04-10'});
+ assert.equal(E.accountBalances(state)['bgn-source'],45000);
+ assert.equal(E.accountBalances(state)['bgn-destination'],15000);
+ assert.throws(()=>E.postTransaction(state,{id:'historical-cross-currency-transfer',type:'transfer',accountId:'bgn-source',toAccountId:'ang-destination',amount:1000,date:'2026-04-11'}),/monedas distintas/);
+ state=E.postCurrencyExchange(state,{id:'historical-explicit-exchange',fromAccountId:'bgn-source',toAccountId:'usd-destination',fromAmount:10000,toAmount:580,rateNumerator:29,rateDenominator:500,date:'2026-04-12'});
+ assert.equal(E.accountBalances(state)['bgn-source'],35000);
+ assert.equal(E.accountBalances(state)['usd-destination'],580);
+ assert.deepEqual(E.totalByCurrency(state),{BGN:50000,ANG:10000,USD:580});
+ assert.equal(E.validateState(state),true);
+ const restored=E.importBackup(E.exportBackup(state));
+ assert.deepEqual(E.accountBalances(restored),E.accountBalances(state));
+ assert.deepEqual(E.totalByCurrency(restored),E.totalByCurrency(state));
+});
