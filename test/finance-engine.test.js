@@ -1504,9 +1504,9 @@ test('rechaza legacyId arbitrario como bypass de validación de saldo histórico
 
 test('el motor rechaza códigos de moneda que no pertenecen al catálogo ISO admitido',()=>{
  const state=E.createState();
- assert.throws(()=>E.addAccount(state,{id:'bad-currency',name:'Cuenta inválida',currency:'ZZZ',openingBalance:0,createdAt:'2026-01-01'}),/Cuenta inválida/);
+ assert.throws(()=>E.addAccount(state,{id:'bad-currency',name:'Cuenta inválida',currency:'ZZZ',openingBalance:0,createdAt:'2026-01-01'}),/ISO 4217/);
  const forged=E.createState();forged.accounts.push({id:'bad-currency',name:'Cuenta inválida',currency:'ZZZ',openingBalance:0,createdAt:'2026-01-01'});
- assert.throws(()=>E.validateState(forged),/Cuenta inválida/);
+ assert.throws(()=>E.validateState(forged),/ISO 4217/);
  assert.throws(()=>E.setPrimaryCurrency(state,'ZZZ'),/Moneda principal inválida/);
 });
 test('el motor conserva compatibilidad con códigos históricos reconocidos por el catálogo',()=>{
