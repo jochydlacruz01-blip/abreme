@@ -214,7 +214,7 @@ test('resumen financiero usa etiquetas compactas y tarjetas adaptadas a móvil',
  assert.match(html,/\.finance-kpi:last-child\{grid-column:1\/-1\}/);
  assert.match(ui,/Balance neto/);
  assert.match(ui,/<span>Efectivo<\/span>/);
- assert.match(ui,/<span>Bancos<\/span>/);
+ assert.match(ui,/<span>Bancos y ahorros<\/span>/);
  assert.match(ui,/<span>Gastos del mes<\/span>/);
 });
 
