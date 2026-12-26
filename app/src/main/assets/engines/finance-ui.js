@@ -182,7 +182,7 @@ function renderGettingStarted(state){
  const guide=$('finance-getting-started');if(!guide)return;
  const accounts=state.accounts||[],transactions=state.transactions||[];
  const nav=$('finance-nav');if(nav)nav.hidden=accounts.length===0;
- const dashboard=document.querySelector('.finance-dashboard');if(dashboard)dashboard.hidden=transactions.length===0;
+ const dashboard=document.querySelector('.finance-dashboard');if(dashboard)dashboard.hidden=accounts.length===0;
  const categoryHelp=document.querySelector('.finance-category-help');if(categoryHelp)categoryHelp.hidden=transactions.length===0;
  if(transactions.length){guide.hidden=true;return;}
  guide.hidden=false;
