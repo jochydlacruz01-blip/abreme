@@ -757,3 +757,14 @@ test('un respaldo corrupto se rechaza sin modificar los datos actuales',()=>{
  assert.throws(()=>A.importStorageBackup('{respaldo roto'),/Respaldo ilegible/);
  assert.equal(storage.getItem(A.STORAGE_KEY),before);
 });
+
+test('disponible y total de gastos permanecen visibles al cambiar de sección',()=>{
+ const ui=fs.readFileSync(path.join(root,'app/src/main/assets/engines/finance-ui.js'),'utf8');
+ const html=fs.readFileSync(path.join(root,'app/src/main/assets/index.html'),'utf8');
+ assert.match(ui,/id='finance-persistent-summary'/);
+ assert.match(ui,/finance-persistent-values/);
+ assert.match(ui,/Disponible/);
+ assert.match(ui,/Total de gastos/);
+ assert.match(ui,/kind!=='credit_card'/);
+ assert.match(html,/\.finance-persistent-summary\{position:sticky/);
+});
