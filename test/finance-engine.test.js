@@ -152,6 +152,7 @@ test('aporte a meta transfiere fondos a cuenta de ahorro y no se contabiliza com
  assert.equal(E.accountBalances(saved)[savingsId],4000);
  assert.equal(saved.goals[0].saved,4000);
  assert.equal(saved.goals[0].savingsAccountId,savingsId);
+ assert.equal(saved.accounts.find(a=>a.id===savingsId).kind,'savings');
  assert.equal(saved.transactions[0].type,'transfer');
  assert.equal(saved.transactions[0].toAccountId,savingsId);
  assert.equal(E.monthlyReport(saved,'2026-03','DOP').expense,0);
