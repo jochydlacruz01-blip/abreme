@@ -41,7 +41,7 @@ test('la generación recurrente no puede saltarse el control de fondos ni guarda
  assert.equal(s.transactions.length,0);
  assert.equal(E.accountBalances(s)['cash-rec'],1000);
 });
-test('evalúa los fondos en la fecha del gasto y no usa ingresos futuros',()=>{
+test('la validación del estado y los respaldos rechaza gastos históricos sin fondos',()=>{\n let s=E.createState();\n s=E.addAccount(s,{id:'cash-history',name:'Efectivo histórico',currency:'DOP',openingBalance:1000,createdAt:'2026-01-01',kind:'cash'});\n const corrupt=structuredClone(s);\n corrupt.transactions.push({id:'historical-overdraft',type:'expense',accountId:'cash-history',category:'Comida',amount:1500,date:'2026-02-01'});\n corrupt.audit.push({id:'audit-historical-overdraft',action:'transaction.posted',entityId:'historical-overdraft',date:'2026-02-01'});\n assert.throws(()=>E.validateState(corrupt),/fondos insuficientes/);\n assert.throws(()=>E.importBackup({app:'MiSueldo',schema:E.SCHEMA,data:corrupt}),/fondos insuficientes/);\n});\ntest('evalúa los fondos en la fecha del gasto y no usa ingresos futuros',()=>{
  let s=E.createState();
  s=E.addAccount(s,{id:'cash-time',name:'Efectivo',currency:'DOP',openingBalance:0,createdAt:'2026-01-01',kind:'cash'});
  s=E.postTransaction(s,{id:'future-income',type:'income',accountId:'cash-time',category:'Sueldo',amount:5000,date:'2026-03-10'});
