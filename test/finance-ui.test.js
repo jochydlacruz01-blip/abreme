@@ -127,7 +127,7 @@ test('las tarjetas de crédito aparecen dentro del resumen de cuentas con deuda,
  const end=ui.indexOf('function populateBudgetRemovalCategories',start);
  assert.ok(start>=0&&end>start,'Debe existir el renderizador de cuentas');
  const source=ui.slice(start,end);
- const context={esc:value=>String(value),money:(value,currency)=>value+' '+currency,moneyBigInt:(value,currency)=>value.toString()+' '+currency,localStorage:{},month:()=> '2026-12',W:{creditCardStatus:()=>({owed:5000,available:15000,creditLimit:20000,utilizationBps:2500}),creditCardStatement:()=>({paymentDueDate:'2026-12-30'})}};
+ const context={esc:value=>String(value),money:(value,currency)=>value+' '+currency,moneyBigInt:(value,currency)=>value.toString()+' '+currency,isBankBalanceAccount:a=>a.kind==='bank'||a.kind==='savings',localStorage:{},month:()=> '2026-12',W:{creditCardStatus:()=>({owed:5000,available:15000,creditLimit:20000,utilizationBps:2500}),creditCardStatement:()=>({paymentDueDate:'2026-12-30'})}};
  const render=vm.runInNewContext('('+source.replace(/^function renderAccountOverview/,'function')+')',context);
  const html=render([{id:'card',kind:'credit_card',name:'Visa principal',currency:'USD'}],{card:-5000},'2026-12');
  assert.match(html,/Visa principal/);
