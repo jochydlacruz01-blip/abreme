@@ -403,7 +403,7 @@ function renderAccountOverview(accounts,balances,statementMonth){
    try{statement=W.creditCardStatement(localStorage,a.id,statementMonth||month());}catch(error){statement={error:error.message};}
    return '<article class="finance-account-card"><span>Tarjeta de crédito · '+esc(a.currency)+'</span><strong>'+esc(a.name)+'</strong><b>Deuda '+money(status.owed,a.currency)+' '+esc(a.currency)+'</b><small>Disponible '+money(status.available,a.currency)+' '+esc(a.currency)+' / Límite '+money(status.creditLimit,a.currency)+' '+esc(a.currency)+'</small><small>Utilización '+(status.utilizationBps/100).toFixed(2)+'%'+(statement.error?' · '+esc(statement.error):' · Vence '+esc(statement.paymentDueDate))+'</small></article>';
   }
-  return '<article class="finance-account-card"><span>'+esc(({cash:'Efectivo',bank:'Cuenta bancaria',savings:'Ahorros'}[a.kind]||a.kind))+' · '+esc(a.currency)+'</span><strong>'+esc(a.name)+'</strong><b>Saldo '+money(balances[a.id],a.currency)+' '+esc(a.currency)+'</b></article>';
+  return '<article class="finance-account-card"><span>'+esc(isCashAccount(a)?'Efectivo':({bank:'Cuenta bancaria',savings:'Ahorros'}[a.kind]||a.kind))+' · '+esc(a.currency)+'</span><strong>'+esc(a.name)+'</strong><b>Saldo '+money(balances[a.id],a.currency)+' '+esc(a.currency)+'</b></article>';
  };
  const totals=new Map();
  banks.forEach(a=>{const amount=BigInt(String(balances[a.id]??0));totals.set(a.currency,(totals.get(a.currency)||0n)+amount);});
