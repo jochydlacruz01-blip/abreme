@@ -31,7 +31,7 @@ function parse(text,options){
  const cardPaymentIntent=/\b(pagar|pague|pago|realizar|hacer|efectuar)\b.*\btarjetas?\b.*\bcredito\b|\btarjetas?\b.*\bcredito\b.*\b(pagar|pague|pago)\b/.test(s);
  const depositIntent=/\b(deposito|deposite|depositar|depositara|deposita)\b/.test(s);
  const withdrawalIntent=/\b(retirar|retira|retire|retiro|retirada|sacar|saca|saque|extraccion|extraer)\b/.test(s);
- const transferIntent=/\b(transferencia|transferi|transferir|transfiere|pase|movi)\b/.test(s);
+ const transferIntent=/\b(transferencia|transferi|transferir|transfiere|pase|movi|mover|muevo|mueve|moviendo|movido)\b/.test(s);
  const movementIntent=cardPaymentIntent||depositIntent||withdrawalIntent||transferIntent||/\b(ahorre|ahorrar)\b/.test(s);
  const savingsTarget=/\b(ahorro|ahorros|ahorrar|cuenta de ahorro)\b/.test(s);
  const category=categories.find(([,words])=>words.some(w=>new RegExp('\\b'+normalize(w)+'\\b').test(s)));
