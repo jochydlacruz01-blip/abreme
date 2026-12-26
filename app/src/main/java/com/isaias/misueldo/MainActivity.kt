@@ -376,8 +376,21 @@ class MainActivity : FragmentActivity() {
             output.write(expectedBytes)
             output.flush()
         } ?: throw IllegalStateException("No se pudo abrir el archivo seleccionado.")
-        val storedBytes = contentResolver.openInputStream(uri)?.use { it.readBytes() }
-            ?: throw IllegalStateException("No se pudo volver a leer el archivo guardado.")
+        val storedBytes = contentResolver.openInputStream(uri)?.use { input ->
+            val output = ByteArrayOutputStream(minOf(expectedBytes.size, 8192))
+            val buffer = ByteArray(8192)
+            var total = 0
+            while (true) {
+                val count = input.read(buffer)
+                if (count < 0) break
+                total += count
+                if (total > expectedBytes.size) {
+                    throw IllegalStateException("El archivo guardado supera el tamaño del contenido original.")
+                }
+                output.write(buffer, 0, count)
+            }
+            output.toByteArray()
+        } ?: throw IllegalStateException("No se pudo volver a leer el archivo guardado.")
         if (!expectedBytes.contentEquals(storedBytes)) {
             throw IllegalStateException("El contenido leído no coincide con el archivo original.")
         }
