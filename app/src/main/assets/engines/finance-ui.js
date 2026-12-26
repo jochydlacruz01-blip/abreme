@@ -144,16 +144,6 @@ function setupFinanceNavigation(){
  if(guide)panel.insertBefore(nav,guide.nextSibling);else panel.insertBefore(nav,panel.firstChild);
  const persistent=document.createElement('section');persistent.id='finance-persistent-summary';persistent.className='finance-persistent-summary';persistent.setAttribute('aria-label','Disponible y total de gastos');persistent.innerHTML='<div class="finance-persistent-title">Resumen siempre visible</div><div id="finance-persistent-values" class="finance-persistent-values" aria-live="polite"></div>';panel.insertBefore(persistent,nav);
  groups.forEach(g=>panel.appendChild(panes[g.id]));
- const originalVoiceButton=$('finance-voice-start');
- if(originalVoiceButton&&!$('finance-voice-floating')){
-  const floatingVoice=originalVoiceButton.cloneNode(true);
-  floatingVoice.id='finance-voice-floating';
-  floatingVoice.classList.add('finance-voice-floating');
-  floatingVoice.setAttribute('aria-label','Abrir registro por voz');
-  floatingVoice.title='Registrar movimiento por voz';
-  panel.appendChild(floatingVoice);
-  floatingVoice.addEventListener('click',()=>originalVoiceButton.click());
- }
  const manualVoiceShortcut=document.createElement('button');
  manualVoiceShortcut.type='button';
  manualVoiceShortcut.dataset.openHomeVoice='true';
