@@ -215,7 +215,7 @@ test('resumen financiero usa etiquetas compactas y tarjetas adaptadas a móvil',
  assert.match(ui,/Balance neto/);
  assert.match(ui,/<span>Efectivo<\/span>/);
  assert.match(ui,/<span>Bancos<\/span>/);
- assert.match(ui,/<span>Gastos<\/span>/);
+ assert.match(ui,/<span>Gastos del mes<\/span>/);
 });
 
 test('después de comenzar, la pantalla guía al usuario a crear una cuenta y luego su primer movimiento',()=>{
