@@ -10,8 +10,9 @@ test('los archivos de respaldo y CSV pendientes sobreviven a la recreación de A
  assert.match(source,/File\.createTempFile\("primordiasfinanc-csv-/);
  assert.doesNotMatch(source,/pendingBackupContent|pendingCsvContent/);
 });
-test('Android relee y compara los bytes del archivo antes de confirmar que se guardó',()=>{
- assert.match(source,/contentResolver\.openInputStream\(uri\).*?readBytes\(\)/s);
+test('Android relee y compara los bytes del archivo con un límite de tamaño antes de confirmar que se guardó',()=>{
+ assert.match(source,/contentResolver\.openInputStream\(uri\).*?input\.read\(buffer\)/s);
+ assert.match(source,/total > expectedBytes\.size/);
  assert.match(source,/expectedBytes\.contentEquals\(storedBytes\)/);
  assert.match(source,/writeAndVerifyDocument\(uri, backupBytes\)/);
  assert.match(source,/writeAndVerifyDocument\(uri, csvBytes\)/);
