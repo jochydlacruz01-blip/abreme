@@ -110,6 +110,8 @@ test('el resumen agrupa más de dos cuentas bancarias y mantiene los totales sep
  ],{b1:10000,b2:25000,b3:7000,sav:4000,cash:5000});
  assert.match(html,/<details class="finance-bank-group">/);
  assert.match(html,/DOP · 39000 DOP/);
+ assert.match(html,/Bancos y ahorros/);
+ assert.match(html,/Cuenta de ahorros/);
  assert.match(html,/USD · 7000 USD/);
  assert.match(html,/Ver cuentas/);
  assert.match(html,/Banco Tres/);
@@ -273,6 +275,10 @@ test('una cuenta de ahorros llamada Caja no se duplica dentro del efectivo',()=>
  assert.equal(isCash({kind:'bank',name:'Efectivo principal'}),false);
  assert.equal(isCash({kind:'cash',name:'Mi efectivo'}),true);
  assert.equal(isCash({kind:'legacy',name:'Caja principal'}),true);
+});
+test('las tarjetas individuales distinguen correctamente bancos y ahorros',()=>{
+ assert.match(ui,/a\.kind==='savings'\?'AHORROS':'CUENTA BANCARIA'/);
+ assert.match(ui,/isBankBalanceAccount\(a\)\?\'Cuenta bancaria\'/);
 });
 test('el resumen principal muestra efectivo y bancos por moneda, no ingresos como saldo disponible',()=>{
  assert.match(ui,/<span>Efectivo<\/span>/);
