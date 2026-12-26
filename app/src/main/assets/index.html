@@ -1002,12 +1002,11 @@ header #det{color:#b9d8e4!important}
 }
 
 
-/* Ajuste final: los importes completos deben caber y nunca quedar recortados. */
+/* Importes completos en una sola línea: reducir tipografía según el ancho real de cada tarjeta. */
 #finance-liquidity-accounts{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:10px!important;width:100%;min-width:0}
 #finance-liquidity-accounts>.finance-account-card{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;overflow:visible!important}
-#finance-liquidity-accounts>.finance-account-card .finance-liquidity-amount{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;padding:0!important;margin:8px 0 0!important;text-align:left!important;font-size:clamp(12px,4.1vw,21px)!important;line-height:1.35!important;letter-spacing:-.45px!important;white-space:normal!important;overflow:visible!important;overflow-wrap:anywhere!important;word-break:break-all!important;font-variant-numeric:tabular-nums}
-@media(min-width:620px){#finance-liquidity-accounts{grid-template-columns:repeat(2,minmax(0,1fr))!important}#finance-liquidity-accounts>.finance-account-card .finance-liquidity-amount{font-size:clamp(15px,2vw,21px)!important}}
-
+#finance-liquidity-accounts>.finance-account-card .finance-liquidity-amount{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important;margin:8px 0 0!important;padding:0!important;text-align:left!important;line-height:1.35!important;letter-spacing:-.55px!important;white-space:nowrap!important;word-break:normal!important;overflow:visible!important;overflow-wrap:normal!important;font-variant-numeric:tabular-nums}
+@media(min-width:620px){#finance-liquidity-accounts{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 </style></head><body>
 <section id="finance-onboarding" aria-labelledby="finance-onboarding-title">
  <div class="welcome-brand"><span class="welcome-mark" aria-hidden="true">P</span><span>PrimordiasFinanc</span><span class="welcome-edition">JIDR-Version</span></div>
