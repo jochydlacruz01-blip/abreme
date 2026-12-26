@@ -298,8 +298,12 @@ test('las transferencias muestran confirmación específica de depósito, retiro
  assert.match(ui,/!isCashAccount\(from\)&&isCashAccount\(to\)/);
 });
 
-test('Inicio muestra un único micrófono principal y contrae los saldos de liquidez por defecto',()=>{
+test('Inicio conserva un único botón grande rectangular de registro por voz y contrae los saldos',()=>{
  assert.equal((html.match(/id="finance-voice-start"/g)||[]).length,1);
+ assert.match(html,/id="finance-voice-start" class="finance-voice-main-button"/);
+ assert.match(html,/<span>Iniciar registro por voz<\/span>/);
+ assert.match(html,/\.finance-voice-main-button\{display:flex;[^}]*width:100%;[^}]*min-height:76px;[^}]*border-radius:16px/s);
+ assert.doesNotMatch(html,/finance-voice-icon-button/);
  assert.doesNotMatch(html,/id="finance-voice-floating"/);
  assert.doesNotMatch(ui,/finance-voice-floating/);
  assert.match(html,/<details class="finance-dashboard-section finance-liquidity-section">/);
