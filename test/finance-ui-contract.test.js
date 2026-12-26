@@ -767,15 +767,11 @@ test('disponible y total de gastos permanecen visibles al cambiar de sección',(
  assert.match(html,/\.finance-persistent-summary\{position:sticky/);
 });
 
-test('los saldos de efectivo y bancos no se recortan en tarjetas estrechas',()=>{
- assert.match(html,/#finance-liquidity-accounts\{display:grid!important;grid-template-columns:minmax\(0,1fr\)!important/);
- assert.match(html,/#finance-liquidity-accounts>\.finance-account-card\{[^}]*overflow:visible!important/s);
- assert.match(html,/#finance-liquidity-accounts>\.finance-account-card \.finance-liquidity-amount\{[^}]*word-break:break-all!important/s);
- assert.match(html,/#finance-liquidity-accounts>\.finance-account-card \.finance-liquidity-amount\{[^}]*white-space:normal!important/s);
+test('los saldos largos reducen su tamaño para permanecer completos en una sola línea',()=>{
+ assert.match(ui,/const fitLiquidityAmounts=\(\)=>liquidityHost\.querySelectorAll\('\.finance-liquidity-amount'\)/);
+ assert.match(ui,/while\(el\.scrollWidth>el\.clientWidth&&size>9\)/);
+ assert.match(ui,/window\.addEventListener\('resize',fitLiquidityAmounts\)/);
+ assert.match(html,/#finance-liquidity-accounts>\.finance-account-card \.finance-liquidity-amount\{[^}]*white-space:nowrap!important/s);
+ assert.match(html,/#finance-liquidity-accounts>\.finance-account-card \.finance-liquidity-amount\{[^}]*overflow:visible!important/s);
 });
-test('los importes de las tarjetas se ajustan al ancho y no se desbordan en móvil',()=>{
- assert.match(html,/\.finance-account-card\{min-width:0;max-width:100%;overflow:hidden\}/);
- assert.match(html,/\.finance-account-card b\{[^}]*overflow-wrap:anywhere/s);
- assert.match(html,/\.finance-liquidity-amount\{display:block;width:100%;min-width:0;max-width:100%/);
- assert.match(html,/@media\(max-width:380px\)/);
-});
+
