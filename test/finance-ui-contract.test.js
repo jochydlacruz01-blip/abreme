@@ -767,6 +767,12 @@ test('disponible y total de gastos permanecen visibles al cambiar de sección',(
  assert.match(html,/\.finance-persistent-summary\{position:sticky/);
 });
 
+test('los saldos de efectivo y bancos no se recortan en tarjetas estrechas',()=>{
+ assert.match(html,/#finance-liquidity-accounts\{display:grid!important;grid-template-columns:minmax\(0,1fr\)!important/);
+ assert.match(html,/#finance-liquidity-accounts>\.finance-account-card\{[^}]*overflow:visible!important/s);
+ assert.match(html,/#finance-liquidity-accounts>\.finance-account-card \.finance-liquidity-amount\{[^}]*word-break:break-all!important/s);
+ assert.match(html,/#finance-liquidity-accounts>\.finance-account-card \.finance-liquidity-amount\{[^}]*white-space:normal!important/s);
+});
 test('los importes de las tarjetas se ajustan al ancho y no se desbordan en móvil',()=>{
  assert.match(html,/\.finance-account-card\{min-width:0;max-width:100%;overflow:hidden\}/);
  assert.match(html,/\.finance-account-card b\{[^}]*overflow-wrap:anywhere/s);
