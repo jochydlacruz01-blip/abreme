@@ -1515,3 +1515,20 @@ test('el motor conserva compatibilidad con códigos históricos reconocidos por 
  assert.deepEqual(E.accountBalances(state),{'historical-ang':12500,'historical-bgn':7500});
  assert.equal(E.monthlyReport(state,'2026-01','ANG').currency,'ANG');
 });
+
+test('el vencimiento de tarjeta nunca coincide ni precede al corte cuando ambos días se ajustan al fin de febrero',()=>{
+ const cases=[
+  {closing:31,due:31,expected:'2026-03-31'},
+  {closing:28,due:31,expected:'2026-03-31'},
+  {closing:31,due:28,expected:'2026-03-28'},
+  {closing:31,due:30,expected:'2026-03-30'}
+ ];
+ for(const [index,item] of cases.entries()){
+  let s=E.createState();
+  s=E.addAccount(s,{id:'card-due-edge-'+index,name:'Tarjeta '+index,currency:'DOP',openingBalance:0,createdAt:'2026-01-01',kind:'credit_card',creditLimit:100000,statementClosingDay:item.closing,paymentDueDay:item.due});
+  const statement=E.creditCardStatement(s,'card-due-edge-'+index,'2026-02');
+  assert.equal(statement.closingDate,'2026-02-'+String(Math.min(item.closing,28)).padStart(2,'0'));
+  assert.equal(statement.paymentDueDate,item.expected);
+  assert.ok(statement.paymentDueDate>statement.closingDate);
+ }
+});
