@@ -23,3 +23,11 @@ test('los temporales de exportación usan almacenamiento privado no purgable y l
  assert.match(source,/cleanupStaleExportFiles\(\)/);
  assert.match(source,/24L \* 60L \* 60L \* 1000L/);
 });
+
+test('el puente JavaScript abre el selector de compartir en el hilo principal',()=>{
+ const method=source.match(/fun compartir\(texto: String\) \{([\s\S]*?)\n        \}/);
+ assert.ok(method,'debe existir el método compartir del puente Android');
+ assert.match(method[1],/runOnUiThread\s*\{/);
+ assert.ok(method[1].indexOf('runOnUiThread')<method[1].indexOf('startActivity'),'startActivity debe ejecutarse dentro de runOnUiThread');
+ assert.match(method[1],/toByteArray\(Charsets\.UTF_8\)\.size > 10 \* 1024 \* 1024/);
+});
