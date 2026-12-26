@@ -620,10 +620,27 @@ class MainActivity : FragmentActivity() {
 
         @JavascriptInterface
         fun compartir(texto: String) {
-            val envio = Intent(Intent.ACTION_SEND)
-                .setType("text/plain")
-                .putExtra(Intent.EXTRA_TEXT, texto)
-            startActivity(Intent.createChooser(envio, "Compartir"))
+            if (texto.isBlank() || texto.length > 10 * 1024 * 1024 ||
+                texto.toByteArray(Charsets.UTF_8).size > 10 * 1024 * 1024
+            ) {
+                runOnUiThread {
+                    Toast.makeText(this@MainActivity, "El contenido está vacío o supera el tamaño permitido para compartir.", Toast.LENGTH_LONG).show()
+                }
+                return
+            }
+            // Los métodos de JavascriptInterface se ejecutan fuera del hilo UI.
+            // La apertura del selector de Android debe realizarse en el hilo principal.
+            runOnUiThread {
+                try {
+                    val envio = Intent(Intent.ACTION_SEND)
+                        .setType("text/plain")
+                        .putExtra(Intent.EXTRA_TEXT, texto)
+                    startActivity(Intent.createChooser(envio, "Compartir"))
+                } catch (error: Exception) {
+                    Log.e("PrimordiasFinancShare", "No se pudo abrir el selector para compartir", error)
+                    Toast.makeText(this@MainActivity, "No se pudo abrir la opción para compartir.", Toast.LENGTH_LONG).show()
+                }
+            }
         }
     }
 }
