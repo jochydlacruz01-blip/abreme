@@ -352,11 +352,13 @@ test('el reporte mensual es legible, adaptable y explica sus límites con transp
 
 
 test('el reporte mensual usa el saldo real devuelto por W.balances para cada cuenta',()=>{
- const block=ui.match(/function reportExtras\\(monthKey,currency\\)\\{[\\s\\S]*?\\n\\}/)?.[0];
- assert.ok(block,'reportExtras debe estar definido');
- assert.match(block,/const state=W\\.getState\\(localStorage\\),balances=W\\.balances\\(localStorage\\)/);
- assert.match(block,/balance:balances\\.balances\\[a\\.id\\]\\?\\?0/);
- assert.doesNotMatch(block,/balance:balances\\[a\\.id\\]/);
+ const start=ui.indexOf('function reportExtras(monthKey,currency){');
+ const end=ui.indexOf('\n}',start);
+ assert.ok(start>=0&&end>start,'reportExtras debe estar definido');
+ const block=ui.slice(start,end);
+ assert.ok(block.includes('const state=W.getState(localStorage),balances=W.balances(localStorage)'));
+ assert.ok(block.includes('balance:balances.balances[a.id]??0'));
+ assert.ok(!block.includes('balance:balances[a.id]??0'));
 });
 
 test('el reporte mensual ofrece exportación real a PDF mediante el puente Android',()=>{
