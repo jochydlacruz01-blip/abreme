@@ -973,6 +973,9 @@ header #det{color:#b9d8e4!important}
 .finance-dashboard .finance-liquidity-card span{color:#9bc7d4!important;letter-spacing:.08em;font-weight:700}
 .finance-dashboard .finance-liquidity-card strong{color:#f2fbff!important;font-size:15px}
 .finance-dashboard .finance-liquidity-card .finance-liquidity-amount{color:#55e2d1!important;font-size:clamp(22px,3vw,30px);line-height:1.25;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+
+/* Confirmaciones visibles sin tener que desplazarse hasta el final de la pantalla. */
+#finance-status:not(:empty){position:fixed;left:14px;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:10000;width:min(720px,calc(100% - 28px));margin:0 auto;padding:14px 16px;border-radius:14px;box-shadow:0 14px 36px #020b16a8;font-weight:700;line-height:1.45}
 </style></head><body>
 <section id="finance-onboarding" aria-labelledby="finance-onboarding-title">
  <div class="welcome-brand"><span class="welcome-mark" aria-hidden="true">P</span><span>PrimordiasFinanc</span><span class="welcome-edition">JIDR-Version</span></div>
