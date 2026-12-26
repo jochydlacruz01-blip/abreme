@@ -261,9 +261,18 @@ test('el historial identifica el abono a tarjeta y muestra ambas cuentas',()=>{
 });
 
 test('las cuentas llamadas Efectivo o Caja se reflejan como efectivo aunque tengan tipo heredado distinto',()=>{
- assert.match(ui,/const isCashAccount=a=>a\.kind==='cash'\|\|\(a\.kind!=='bank'&&a\.kind!=='credit_card'&&\/\^\(efectivo\|caja\)/);
+ assert.match(ui,/const isCashAccount=a=>a\.kind==='cash'\|\|\(a\.kind!=='bank'&&a\.kind!=='savings'&&a\.kind!=='credit_card'&&\/\^\(efectivo\|caja\)/);
  assert.match(ui,/s\.accounts\.filter\(a=>isCashAccount\(a\)&&a\.currency===currency\)/);
  assert.match(ui,/v\.accounts\.filter\(a=>isCashAccount\(a\)\|\|isBankBalanceAccount\(a\)\)/);
+});
+test('una cuenta de ahorros llamada Caja no se duplica dentro del efectivo',()=>{
+ const helper=ui.match(/const isCashAccount=.*?;\n/);
+ assert.ok(helper,'Debe existir el clasificador de efectivo');
+ const isCash=vm.runInNewContext(helper[0]+'isCashAccount',{});
+ assert.equal(isCash({kind:'savings',name:'Caja de ahorros'}),false);
+ assert.equal(isCash({kind:'bank',name:'Efectivo principal'}),false);
+ assert.equal(isCash({kind:'cash',name:'Mi efectivo'}),true);
+ assert.equal(isCash({kind:'legacy',name:'Caja principal'}),true);
 });
 test('el resumen principal muestra efectivo y bancos por moneda, no ingresos como saldo disponible',()=>{
  assert.match(ui,/<span>Efectivo<\/span>/);
