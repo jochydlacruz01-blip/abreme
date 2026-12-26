@@ -99,21 +99,26 @@ test('el resumen agrupa más de dos cuentas bancarias y mantiene los totales sep
  const end=ui.indexOf('function populateBudgetRemovalCategories',start);
  assert.ok(start>=0&&end>start,'Debe existir el renderizador de cuentas');
  const source=ui.slice(start,end);
- const context={esc:value=>String(value),money:(value,currency)=>value+' '+currency,moneyBigInt:(value,currency)=>value.toString()+' '+currency,isCashAccount:a=>a.kind==='cash'||(a.kind!=='bank'&&a.kind!=='credit_card'&&/^(efectivo|caja)(?:\s|$)/i.test(String(a.name||'').trim())),localStorage:{},month:()=> '2026-12',W:{creditCardStatus:()=>({owed:5000,available:15000,creditLimit:20000,utilizationBps:2500}),creditCardStatement:()=>({paymentDueDate:'2026-12-30'})}};
+ const context={esc:value=>String(value),money:(value,currency)=>value+' '+currency,moneyBigInt:(value,currency)=>value.toString()+' '+currency,isCashAccount:a=>a.kind==='cash'||(a.kind!=='bank'&&a.kind!=='credit_card'&&/^(efectivo|caja)(?:\s|$)/i.test(String(a.name||'').trim())),isBankBalanceAccount:a=>a.kind==='bank'||a.kind==='savings',localStorage:{},month:()=> '2026-12',W:{creditCardStatus:()=>({owed:5000,available:15000,creditLimit:20000,utilizationBps:2500}),creditCardStatement:()=>({paymentDueDate:'2026-12-30'})}};
  const render=vm.runInNewContext('('+source.replace(/^function renderAccountOverview/,'function')+')',context);
  const html=render([
   {id:'b1',kind:'bank',name:'Banco Uno',currency:'DOP'},
   {id:'b2',kind:'bank',name:'Banco Dos',currency:'DOP'},
   {id:'b3',kind:'bank',name:'Banco Tres',currency:'USD'},
+  {id:'sav',kind:'savings',name:'Ahorros',currency:'DOP'},
   {id:'cash',kind:'cash',name:'Efectivo',currency:'DOP'}
- ],{b1:10000,b2:25000,b3:7000,cash:5000});
+ ],{b1:10000,b2:25000,b3:7000,sav:4000,cash:5000});
  assert.match(html,/<details class="finance-bank-group">/);
- assert.match(html,/DOP · 35000 DOP/);
+ assert.match(html,/DOP · 39000 DOP/);
  assert.match(html,/USD · 7000 USD/);
  assert.match(html,/Ver cuentas/);
  assert.match(html,/Banco Tres/);
  assert.match(html,/Efectivo/);
  assert.doesNotMatch(html,/DOP · 42000/);
+});
+test('el total Bancos incluye cuentas bancarias y de ahorros, separado por moneda',()=>{
+ assert.match(ui,/const isBankBalanceAccount=a=>a\.kind==='bank'\|\|a\.kind==='savings'/);
+ assert.match(ui,/s\.accounts\.filter\(a=>isBankBalanceAccount\(a\)&&a\.currency===currency\)/);
 });
 test('las tarjetas de crédito aparecen dentro del resumen de cuentas con deuda, disponible y vencimiento',()=>{
  const start=ui.indexOf('function renderAccountOverview(accounts,balances,statementMonth){');
