@@ -761,10 +761,18 @@ test('un respaldo corrupto se rechaza sin modificar los datos actuales',()=>{
 test('disponible y total de gastos permanecen visibles al cambiar de sección',()=>{
  const ui=fs.readFileSync(path.join(root,'app/src/main/assets/engines/finance-ui.js'),'utf8');
  const html=fs.readFileSync(path.join(root,'app/src/main/assets/index.html'),'utf8');
- assert.match(ui,/id='finance-persistent-summary'/);
+ assert.match(ui,/persistent\.id='finance-persistent-summary'/);
  assert.match(ui,/finance-persistent-values/);
  assert.match(ui,/Disponible/);
  assert.match(ui,/Total de gastos/);
  assert.match(ui,/kind!=='credit_card'/);
  assert.match(html,/\.finance-persistent-summary\{position:sticky/);
+});
+
+test('los importes de las tarjetas se ajustan al ancho y no se desbordan en móvil',()=>{
+ const html=fs.readFileSync(path.join(root,'app/src/main/assets/index.html'),'utf8');
+ assert.match(html,/\.finance-account-card\{min-width:0;max-width:100%;overflow:hidden\}/);
+ assert.match(html,/\.finance-account-card b\{[^}]*overflow-wrap:anywhere/s);
+ assert.match(html,/\.finance-liquidity-amount\{display:block;width:100%;min-width:0;max-width:100%/);
+ assert.match(html,/@media\(max-width:380px\)/);
 });
