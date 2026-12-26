@@ -143,3 +143,36 @@ test('reconoce la frase natural «estoy moviendo dinero de efectivo a mi cuenta 
  assert.equal(result.draft.sourceHint,'efectivo');
  assert.equal(result.draft.destinationHint,'nomina');
 });
+
+test('el reconocimiento de cuentas por voz prioriza el nombre más específico',()=>{
+ const context={MiSueldoCurrencyCatalog:currencyCatalog};
+ vm.runInNewContext(source,context);
+ const rank=context.MiSueldoVoiceCommand.rankAccountMatches;
+ const accounts=[
+  {id:'cash',name:'Efectivo principal',kind:'cash'},
+  {id:'payroll',name:'Cuenta Nómina Principal',kind:'bank'},
+  {id:'current',name:'Cuenta Corriente de Negocio',kind:'bank'}
+ ];
+ assert.deepEqual(Array.from(rank(accounts,'nomina principal'),a=>a.id),['payroll']);
+ assert.deepEqual(Array.from(rank(accounts,'corriente negocio'),a=>a.id),['current']);
+});
+
+test('el reconocimiento por voz conserva la ambigüedad cuando dos cuentas empatan',()=>{
+ const context={MiSueldoCurrencyCatalog:currencyCatalog};
+ vm.runInNewContext(source,context);
+ const rank=context.MiSueldoVoiceCommand.rankAccountMatches;
+ const accounts=[
+  {id:'cash',name:'Efectivo principal'},
+  {id:'bank',name:'Banco principal'}
+ ];
+ assert.deepEqual(Array.from(rank(accounts,'principal'),a=>a.id),['cash','bank']);
+ assert.deepEqual(Array.from(rank(accounts,'cuenta inexistente'),a=>a.id),[]);
+});
+
+test('el reconocimiento por voz ignora acentos y diferencias entre mayúsculas y minúsculas',()=>{
+ const context={MiSueldoCurrencyCatalog:currencyCatalog};
+ vm.runInNewContext(source,context);
+ const rank=context.MiSueldoVoiceCommand.rankAccountMatches;
+ const accounts=[{id:'payroll',name:'Cuenta Nómina'}];
+ assert.deepEqual(Array.from(rank(accounts,'NOMINA'),a=>a.id),['payroll']);
+});

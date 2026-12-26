@@ -311,3 +311,10 @@ test('Inicio conserva el botón circular original de micrófono, grande y accesi
  assert.match(html,/Ver saldos/);
  assert.match(html,/Ocultar saldos/);
 });
+
+test('el borrador de voz utiliza coincidencia más específica para resolver cuentas por nombre',()=>{
+ assert.match(ui,/window\.MiSueldoVoiceCommand\.rankAccountMatches\(sourcePool,sourceHint\)/);
+ assert.match(ui,/window\.MiSueldoVoiceCommand\.rankAccountMatches\(destinationPool,destinationHint\)/);
+ assert.doesNotMatch(ui,/sourcePool\.filter\(a=>score\(a,sourceHint\)>0\)/);
+ assert.doesNotMatch(ui,/destinationPool\.filter\(a=>score\(a,destinationHint\)>0\)/);
+});

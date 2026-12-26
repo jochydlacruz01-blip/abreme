@@ -240,15 +240,13 @@ function openFirstStep(target){
    const chosen=accounts.length===1?accounts[0].id:'';
    const opts=accounts.map(a=>'<option value="'+esc(a.id)+'">'+esc(a.name)+' · '+esc(a.currency)+'</option>').join('');
    if(draft.type==='transfer'){
-    const accountWords=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().split(/[^a-z0-9]+/).filter(word=>word.length>2&&!['cuenta','desde','hacia','depositara','depositar','deposito'].includes(word));
-    const score=(account,hint)=>{const words=accountWords(hint);return accountWords(account.name).filter(word=>words.includes(word)).length;};
     const isCash=account=>account.kind==='cash'||/\b(efectivo|caja)\b/i.test(account.name);
     const sourcePool=draft.operation==='deposit'?accounts.filter(isCash):draft.operation==='card_payment'?accounts.filter(a=>a.kind!=='credit_card'):accounts;
     const destinationPool=draft.operation==='withdraw'?accounts.filter(isCash):draft.operation==='card_payment'?accounts.filter(a=>a.kind==='credit_card'):accounts;
     const sourceHint=draft.sourceHint||'';
     const destinationHint=draft.destinationHint||'';
-    const sourceMatches=sourceHint?sourcePool.filter(a=>score(a,sourceHint)>0):(draft.operation==='deposit'?sourcePool:[]);
-    const destinationMatches=destinationHint?destinationPool.filter(a=>score(a,destinationHint)>0):[];
+    const sourceMatches=sourceHint?window.MiSueldoVoiceCommand.rankAccountMatches(sourcePool,sourceHint):(draft.operation==='deposit'?sourcePool:[]);
+    const destinationMatches=destinationHint?window.MiSueldoVoiceCommand.rankAccountMatches(destinationPool,destinationHint):[];
     const genericCashHint=/\b(efectivo|caja)\b/.test(sourceHint);
     const source=sourceMatches.length===1?sourceMatches[0].id:((draft.operation==='deposit'&&sourcePool.length===1&&(!sourceHint||genericCashHint))||(draft.operation==='card_payment'&&sourcePool.length===1)?sourcePool[0].id:'');
     const destination=destinationMatches.length===1?destinationMatches[0].id:(draft.operation==='withdraw'&&destinationPool.length===1?destinationPool[0].id:draft.operation==='card_payment'&&destinationPool.length===1?destinationPool[0].id:'');

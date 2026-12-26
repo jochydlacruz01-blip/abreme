@@ -3,6 +3,21 @@
 'use strict';
 const C=root.MiSueldoCurrencyCatalog;
 const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+const ACCOUNT_STOP_WORDS=new Set(['cuenta','desde','hacia','depositara','depositar','deposito','de','la','el','mi','mis','a','en','para']);
+const accountWords=value=>new Set(normalize(value).split(/[^a-z0-9]+/).filter(word=>word.length>2&&!ACCOUNT_STOP_WORDS.has(word)));
+function rankAccountMatches(accounts,hint){
+ const wanted=accountWords(hint);
+ if(!Array.isArray(accounts)||wanted.size===0)return [];
+ const scored=accounts.map(account=>{
+  const name=accountWords(account&&account.name);
+  let score=0;
+  for(const word of name)if(wanted.has(word))score++;
+  return {account,score};
+ }).filter(item=>item.score>0);
+ if(!scored.length)return [];
+ const highest=Math.max(...scored.map(item=>item.score));
+ return scored.filter(item=>item.score===highest).map(item=>item.account);
+}
 const categories=[
  ['Transporte',['pasaje','transporte','taxi','autobus','bus','metro','gasolina','combustible']],
  ['Alimentación',['comida','almuerzo','desayuno','cena','supermercado','alimentos','merienda']],
@@ -58,5 +73,5 @@ function parse(text,options){
  const description=s.replace(amountMatches[0][0],' ').replace(/\b(registra|registrar|anota|anotar|gaste|gasto|recibi|dinero|pague|pago|compre|compra|ingreso|cobre|cobro|me pagaron|hoy|ayer|en|de|pesos?|dolares?|dollars?|euros?|yenes?|jpy|usd|dop|eur|mxn|cop|ars)\b/g,' ').replace(/\b[a-z]{3}\b/g,token=>C&&C.valid(token.toUpperCase())?' ':token).replace(/\s+/g,' ').trim();
  return {ok:true,draft:{type,amount,currency,category:category?category[0]:'',description,date:/\bayer\b/.test(s)?'yesterday':'today',accountId:null},needs:category?['accountId']:['category','accountId']};
 }
-root.MiSueldoVoiceCommand={parse};
+root.MiSueldoVoiceCommand={parse,rankAccountMatches};
 })(typeof window!=='undefined'?window:globalThis);
