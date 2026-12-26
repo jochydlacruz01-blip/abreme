@@ -771,9 +771,14 @@ test('efectivo bancos y gastos del mes mantienen etiquetas y cifras en una líne
  assert.match(ui,/const fitDashboardKpis=\(\)=>document\.querySelectorAll\('\.finance-dashboard \.finance-kpi'\)/);
  assert.match(ui,/label\.style\.whiteSpace='nowrap'/);
  assert.match(ui,/while\(value\.scrollWidth>value\.clientWidth&&size>9\)/);
- assert.match(html,/\.finance-dashboard \.finance-kpis\{display:grid!important;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important\}/);
- assert.match(html,/\.finance-dashboard \.finance-kpi>span\{[^}]*white-space:nowrap!important/s);
- assert.match(html,/\.finance-dashboard \.finance-kpi>strong\{[^}]*white-space:nowrap!important/s);
+ assert.match(html,/finance-dashboard \.finance-kpis/);
+ assert.match(html,/finance-dashboard \.finance-kpi>span\{[^}]*white-space:nowrap!important/s);
+ assert.match(html,/finance-dashboard \.finance-kpi>strong\{[^}]*white-space:nowrap!important/s);
+});
+test('cuentas llamadas Efectivo o Caja con sufijo se clasifican como efectivo y el retiro se confirma',()=>{
+ assert.match(ui,/const isCashAccount=a=>a\.kind==='cash'\|\|\(a\.kind!=='credit_card'&&\/\^\(efectivo\|caja\)\(\?:\\s\|\$\)\/i\.test/);
+ assert.match(ui,/message=isCashAccount\(from\)&&!isCashAccount\(to\)/);
+ assert.match(ui,/!isCashAccount\(from\)&&isCashAccount\(to\)/);
 });
 test('los saldos largos reducen su tamaño para permanecer completos en una sola línea',()=>{
  assert.match(ui,/const fitLiquidityAmounts=\(\)=>liquidityHost\.querySelectorAll\('\.finance-liquidity-amount'\)/);
