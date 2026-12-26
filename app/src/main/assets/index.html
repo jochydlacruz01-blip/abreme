@@ -987,6 +987,20 @@ header #det{color:#b9d8e4!important}
 .finance-persistent-currency strong{display:block;font-size:clamp(14px,2vw,18px);color:#55e2d1;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #finance-nav{top:118px}
 @media(max-width:520px){.finance-persistent-summary{padding:9px;margin-bottom:8px}.finance-persistent-currency{grid-template-columns:1fr 1fr;gap:6px}.finance-persistent-currency>span{grid-column:1/-1}.finance-persistent-currency strong{font-size:14px}#finance-nav{top:130px}}
+
+/* Importes en tarjetas: mantener las cifras dentro del ancho disponible, sin empujarlas al borde. */
+.finance-account-card{min-width:0;max-width:100%;overflow:hidden}
+.finance-account-card strong,.finance-account-card b,.finance-account-card small{display:block;min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere;word-break:normal;line-height:1.4}
+.finance-account-card b{margin-top:7px;text-align:left;font-size:clamp(13px,3.7vw,16px);font-variant-numeric:tabular-nums}
+.finance-account-card small{margin-top:5px;font-size:12px}
+.finance-dashboard .finance-liquidity-card .finance-liquidity-amount{display:block;width:100%;min-width:0;max-width:100%;margin-top:8px;text-align:left;font-size:clamp(17px,5vw,25px);line-height:1.3;letter-spacing:-.35px;white-space:normal;overflow-wrap:anywhere;word-break:normal}
+@media(max-width:380px){
+ .finance-account-card{padding:12px!important}
+ .finance-account-card b{font-size:13px}
+ .finance-account-card small{font-size:11px}
+ .finance-dashboard .finance-liquidity-card .finance-liquidity-amount{font-size:clamp(16px,4.8vw,20px);letter-spacing:-.5px}
+}
+
 </style></head><body>
 <section id="finance-onboarding" aria-labelledby="finance-onboarding-title">
  <div class="welcome-brand"><span class="welcome-mark" aria-hidden="true">P</span><span>PrimordiasFinanc</span><span class="welcome-edition">JIDR-Version</span></div>
