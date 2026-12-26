@@ -133,3 +133,13 @@ test('reconoce el pago de una tarjeta de crédito como transferencia hacia la ta
  assert.equal(result.draft.amount,'2500');
  assert.equal(result.draft.currency,'DOP');
 });
+
+test('reconoce la frase natural «estoy moviendo dinero de efectivo a mi cuenta de nómina» como transferencia',()=>{
+ const result=parser('DOP')('Estoy moviendo dinero de efectivo a mi cuenta de nómina 3000');
+ assert.equal(result.ok,true);
+ assert.equal(result.draft.type,'transfer');
+ assert.equal(result.draft.operation,'transfer');
+ assert.equal(result.draft.amount,'3000');
+ assert.equal(result.draft.sourceHint,'efectivo');
+ assert.equal(result.draft.destinationHint,'nomina');
+});
