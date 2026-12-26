@@ -356,3 +356,14 @@ test('cierres mensuales y auditoría de conciliación conservan monedas ISO hist
  assert.equal(restored.data.monthlyClosures[0].snapshot.currency,'BGN');
  assert.equal(restored.data.audit.find(x=>x.id==='historical-reconciliation').currency,'BGN');
 });
+
+test('respaldos conservan una moneda principal histórica sin ofrecerla como opción nueva',()=>{
+ for(const currency of ['BGN','ANG','ZWL']){
+  const envelope=A.migrateLegacyDatabase(legacy(),{currency:'DOP'});
+  envelope.data.settings.primaryCurrency=currency;
+  const restored=A.importStorageBackup(A.exportStorageBackup(envelope));
+  assert.equal(restored.data.settings.primaryCurrency,currency);
+  assert.equal(C.valid(restored.data.settings.primaryCurrency),true);
+  assert.equal(C.list().some(row=>row.code===currency),false);
+ }
+});
