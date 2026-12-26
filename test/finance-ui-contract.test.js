@@ -213,7 +213,7 @@ test('resumen financiero usa etiquetas compactas y tarjetas adaptadas a móvil',
  assert.match(html,/grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/);
  assert.match(html,/\.finance-kpi:last-child\{grid-column:1\/-1\}/);
  assert.match(ui,/Balance neto/);
- assert.match(ui,/<span>Ingresos<\/span>/);
+ assert.match(ui,/<span>Efectivo<\/span>/);\n assert.match(ui,/<span>Bancos<\/span>/);
  assert.match(ui,/<span>Gastos<\/span>/);
 });
 
@@ -234,7 +234,7 @@ test('después de comenzar, la pantalla guía al usuario a crear una cuenta y lu
 test('el primer uso muestra solo la siguiente acción y oculta la navegación hasta registrar un movimiento',()=>{
  assert.match(ui,/if\(nav\)nav\.hidden=accounts\.length===0/);
  assert.match(ui,/const nav=\$\('finance-nav'\);if\(nav\)nav\.hidden=false/);
- assert.match(ui,/dashboard\.hidden=transactions\.length===0/);
+ assert.match(ui,/dashboard\.hidden=accounts\.length===0/);
  assert.match(ui,/if\(firstRunBefore&&action==='account'\)openFirstStep\('transaction'\)/);
  assert.match(ui,/firstRunBefore&&action==='transaction'/);
  assert.match(ui,/pane\.id='finance-pane-'\+g\.id/);
