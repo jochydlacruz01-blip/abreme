@@ -263,11 +263,11 @@ test('el historial identifica el abono a tarjeta y muestra ambas cuentas',()=>{
 test('las cuentas llamadas Efectivo o Caja se reflejan como efectivo aunque tengan tipo heredado distinto',()=>{
  assert.match(ui,/const isCashAccount=a=>a\.kind==='cash'\|\|\(a\.kind!=='bank'&&a\.kind!=='credit_card'&&\/\^\(efectivo\|caja\)/);
  assert.match(ui,/s\.accounts\.filter\(a=>isCashAccount\(a\)&&a\.currency===currency\)/);
- assert.match(ui,/v\\.accounts\\.filter\\(a=>isCashAccount\\(a\\)\\|\\|isBankBalanceAccount\\(a\\)\\)/);
+ assert.match(ui,/v\.accounts\.filter\(a=>isCashAccount\(a\)\|\|isBankBalanceAccount\(a\)\)/);
 });
 test('el resumen principal muestra efectivo y bancos por moneda, no ingresos como saldo disponible',()=>{
  assert.match(ui,/<span>Efectivo<\/span>/);
- assert.match(ui,/<span>Bancos<\/span>/);
+ assert.match(ui,/<span>Bancos y ahorros<\/span>/);
  assert.match(ui,/finance-liquidity-accounts/);
  assert.match(ui,/moneyBigInt\(cash,currency\)/);
  assert.match(ui,/moneyBigInt\(banks,currency\)/);
