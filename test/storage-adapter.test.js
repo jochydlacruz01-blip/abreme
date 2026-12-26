@@ -367,3 +367,24 @@ test('respaldos conservan una moneda principal histórica sin ofrecerla como opc
   assert.equal(C.list().some(row=>row.code===currency),false);
  }
 });
+
+test('respaldos conservan movimientos reales y reportes de cuentas con monedas históricas',()=>{
+ let envelope=A.migrateLegacyDatabase(legacy(),{currency:'DOP'});
+ let state=envelope.data;
+ state.accounts[0].currency='BGN';
+ state=E.addAccount(state,{id:'legacy-ang-backup',name:'Cuenta ANG antigua',currency:'ANG',openingBalance:7000,createdAt:'2026-01-01',kind:'bank'});
+ state=E.addAccount(state,{id:'legacy-zwl-backup',name:'Cuenta ZWL antigua',currency:'ZWL',openingBalance:9000,createdAt:'2026-01-01',kind:'bank'});
+ state=E.postTransaction(state,{id:'legacy-ang-backup-income',type:'income',accountId:'legacy-ang-backup',category:'Ingreso anterior',amount:1200,date:'2026-02-10'});
+ state=E.postTransaction(state,{id:'legacy-zwl-backup-expense',type:'expense',accountId:'legacy-zwl-backup',category:'Gasto anterior',amount:500,date:'2026-02-11'});
+ E.validateState(state);
+ const restored=A.importStorageBackup(A.exportStorageBackup({...envelope,data:state}));
+ assert.equal(restored.data.transactions.some(t=>t.id==='legacy-ang-backup-income'),true);
+ assert.equal(restored.data.transactions.some(t=>t.id==='legacy-zwl-backup-expense'),true);
+ assert.equal(E.accountBalances(restored.data)['legacy-cash'],92500);
+ assert.equal(E.accountBalances(restored.data)['legacy-ang-backup'],8200);
+ assert.equal(E.accountBalances(restored.data)['legacy-zwl-backup'],8500);
+ assert.deepEqual(E.totalByCurrency(restored.data),{BGN:92500,ANG:8200,ZWL:8500});
+ assert.deepEqual(E.monthlyReport(restored.data,'2026-02','BGN'),{month:'2026-02',currency:'BGN',income:125000,expense:32500,net:92500});
+ assert.deepEqual(E.monthlyReport(restored.data,'2026-02','ANG'),{month:'2026-02',currency:'ANG',income:1200,expense:0,net:1200});
+ assert.deepEqual(E.monthlyReport(restored.data,'2026-02','ZWL'),{month:'2026-02',currency:'ZWL',income:0,expense:500,net:-500});
+});
