@@ -274,6 +274,6 @@ test('las transferencias muestran confirmación específica de depósito, retiro
  assert.match(ui,/Depósito realizado correctamente:/);
  assert.match(ui,/Retiro realizado correctamente:/);
  assert.match(ui,/Transferencia realizada correctamente:/);
- assert.match(ui,/from\.kind==='cash'&&to\.kind!=='cash'/);
- assert.match(ui,/from\.kind!=='cash'&&to\.kind==='cash'/);
+ assert.match(ui,/message=isCashAccount\(from\)&&!isCashAccount\(to\)/);
+ assert.match(ui,/!isCashAccount\(from\)&&isCashAccount\(to\)/);
 });
